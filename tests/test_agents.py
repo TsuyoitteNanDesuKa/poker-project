@@ -1,0 +1,255 @@
+"""Ajan testleri: yasallik, denge oracle'i ve kiyaslamali basari."""
+
+from __future__ import annotations
+
+import random
+
+import pytest
+
+from poker.agents import AGENT_METADATA, agent_catalog, create_agent
+from poker.agents.cfr import CFRAgent
+from poker.agents.heuristic import HeuristicAgent, HeuristicProfile
+from poker.agents.minimax import MinimaxAgent
+from poker.agents.mcts import MCTSAgent
+from poker.agents.random_agent import RandomAgent
+from poker.core.actions import ActionKind
+from poker.core.games import KUHN, LEDUC
+from poker.match.metrics import profile_value
+from poker.match.runner import play_match
+from tests.helpers import iter_tree, kuhn_deal
+
+KUHN_GAME_VALUE = -1 / 18
+
+
+def _cheap_agents() -> list:
+    return [RandomAgent(), HeuristicAgent(), MinimaxAgent(), MCTSAgent(iterations=30)]
+
+
+@pytest.mark.parametrize("agent", _cheap_agents(), ids=lambda a: a.key)
+def test_agent_always_returns_legal_action(agent):
+    rng = random.Random(11)
+    checked = 0
+    for deal in LEDUC.enumerate_deals()[:20]:
+        for state in iter_tree(LEDUC.state_from_deal(deal)):
+            if state.is_terminal:
+                continue
+            player = state.current_player()
+            action = agent.act(state, player, rng)
+            assert action in state.legal_actions()
+            checked += 1
+    assert checked > 50
+
+
+def test_create_agent_rejects_unknown_key():
+    with pytest.raises(KeyError):
+        create_agent("yok-boyle-ajan", "kuhn")
+
+
+def test_agent_metadata_matches_catalog():
+    keys = {item["key"] for item in AGENT_METADATA}
+    assert keys == {"random", "heuristic", "minimax", "mcts", "cfr", "equity"}
+
+
+def test_holdem_catalog_excludes_cfr_and_minimax():
+    keys = set(agent_catalog("holdem"))
+    assert keys == {"random", "heuristic", "equity", "mcts"}
+
+
+def test_heuristic_profile_validates_probabilities():
+    with pytest.raises(ValueError):
+        HeuristicProfile(aggression=(0.0, 1.5, 0.5))
+    with pytest.raises(ValueError):
+        HeuristicProfile(call=(0.0, 0.5))
+
+
+def test_heuristic_raises_with_strong_hand_more_often():
+    """Guclu elle (K) saldirganlik, zayif elle (J) gore daha yuksek olmali."""
+    agent = HeuristicAgent(profile=HeuristicProfile(aggression=(0.0, 0.5, 1.0), call=(1, 1, 1)))
+    strong_bets = 0
+    weak_bets = 0
+    trials = 40
+    for seed in range(trials):
+        rng = random.Random(seed)
+        strong = KUHN.state_from_deal(kuhn_deal(13, 11))
+        weak = KUHN.state_from_deal(kuhn_deal(11, 13))
+        if agent.act(strong, 0, rng).kind is ActionKind.BET:
+            strong_bets += 1
+        if agent.act(weak, 0, rng).kind is ActionKind.BET:
+            weak_bets += 1
+    assert strong_bets > weak_bets
+
+
+def test_minimax_value_is_consistent_with_its_choice():
+    """Minimax'in sectigi hamle, yasal hamleler icindeki en iyi deger olmali."""
+    agent = MinimaxAgent()
+    state = LEDUC.state_from_deal(LEDUC.enumerate_deals()[5])
+    player = state.current_player()
+    chosen = agent.act(state, player, random.Random(3))
+    values = {
+        action: agent._value(state.apply(action), player, float("-inf"), float("inf"))
+        for action in state.legal_actions()
+    }
+    assert values[chosen] == max(values.values())
+
+
+def test_cfr_reproduces_known_kuhn_game_value():
+    """Kuhn oyun degeri -1/18'dir; CFR profili buna yakinsamalidir (test oracle)."""
+    agent = CFRAgent(iterations=2000, seed=3, game=KUHN)
+    agent.train()
+    value, _ = profile_value(KUHN, agent.policy)
+    assert value == pytest.approx(KUHN_GAME_VALUE, abs=0.01)
+
+
+def test_cfr_policy_is_a_distribution():
+    agent = CFRAgent(iterations=300, seed=1, game=KUHN)
+    agent.train()
+    state = KUHN.state_from_deal(kuhn_deal(13, 11))
+    policy = agent.policy(state, 0)
+    assert set(policy) == set(state.legal_actions())
+    assert sum(policy.values()) == pytest.approx(1.0)
+
+
+def test_cfr_beats_random_agent_significantly():
+    cfr = CFRAgent(iterations=2000, seed=3, game=KUHN)
+    cfr.train()
+    report = play_match(KUHN, cfr, RandomAgent(), hands=400, seed=99)
+    assert report.ev_per_hand["a"] > 0.02
+    low, high = report.confidence()["a"]
+    assert low > 0.0
+
+
+def test_minimax_beats_random_agent_on_kuhn():
+    report = play_match(KUHN, MinimaxAgent(), RandomAgent(), hands=200, seed=5)
+    assert report.ev_per_hand["a"] > 0.0
+
+
+def test_match_is_zero_sum_overall():
+    report = play_match(KUHN, RandomAgent(), HeuristicAgent(), hands=100, seed=7)
+    assert report.ev["a"] + report.ev["b"] == pytest.approx(0.0)
+
+
+def test_seat_swapping_keeps_totals_balanced():
+    """Koltuklar degisirken de toplam net sifir olmali."""
+    report = play_match(LEDUC, RandomAgent(), HeuristicAgent(), hands=40, seed=4, swap_seats=True)
+    assert report.ev["a"] + report.ev["b"] == pytest.approx(0.0)
+    assert report.wins["a"] + report.losses["a"] + report.pushes["a"] == 40
+
+# --- Texas Hold'em ajan testleri ----------------------------------------
+def _by_kind(state, *kinds):
+    """Yasal aksiyonlardan istenen turde olani dondurur."""
+    from poker.core.actions import ActionKind
+
+    wanted = {ActionKind[kind.upper()] for kind in kinds}
+    for action in state.legal_actions():
+        if action.kind in wanted:
+            return action
+    raise AssertionError(f"yasal aksiyon yok: {kinds}")
+
+
+def test_holdem_agents_always_return_legal_actions():
+    """Hold'em'de (52 kart, 4 sokak) tum ajanlar yasal aksiyon dondurmeli."""
+    from poker.core.games import HOLDEM
+
+    rng = random.Random(21)
+    for key in ("random", "heuristic", "equity", "mcts"):
+        agent = create_agent(key, "holdem")
+        for seed in range(3):
+            state = HOLDEM.initial_state(random.Random(seed))
+            while not state.is_terminal:
+                player = state.current_player()
+                action = agent.act(state, player, rng)
+                assert action in state.legal_actions(), (key, action)
+                state = state.apply(state.legal_actions()[0])
+
+
+def test_equity_agent_raises_with_monster_hand_without_bet():
+    """Flop'ta ilk konusan (BB) uclu as ile bahis acmali."""
+    from poker.core.actions import ActionKind
+    from poker.core.cards import Card, Suit
+    from poker.core.engine import Deal
+    from poker.core.games import HOLDEM
+
+    deal = Deal(
+        private=(
+            Card(3, Suit.CLUBS),
+            Card(4, Suit.DIAMONDS),
+            Card(14, Suit.SPADES),
+            Card(14, Suit.HEARTS),
+        ),
+        public=(
+            Card(14, Suit.DIAMONDS),
+            Card(7, Suit.CLUBS),
+            Card(2, Suit.SPADES),
+            Card(9, Suit.HEARTS),
+            Card(5, Suit.DIAMONDS),
+        ),
+        cards_per_player=2,
+    )
+    agent = create_agent("equity", "holdem")
+    state = HOLDEM.state_from_deal(deal)
+    state = state.apply(_by_kind(state, "call"))  # SB gördü
+    state = state.apply(_by_kind(state, "check"))  # BB opsiyonunu kullanmadi
+    assert state.round_index == 1
+    player = state.current_player()
+    assert player == 1  # BB postflop ilk konusur, elinde uclu as var
+    action = agent.act(state, player, random.Random(1))
+    assert action.kind in (ActionKind.BET, ActionKind.RAISE)
+
+
+def test_equity_agent_folds_when_equity_is_far_below_pot_odds():
+    """River'da umutsuz elde (dort as board'da, kicker dusuk) cekilmeli.
+
+    Board A A A A 2, oyuncunun eli 3-4 => kicker 4. Rakibin 4'ten buyuk
+    herhangi bir karti kazanir; kazanma sansi ~%4. Pot odds ~%33.
+    """
+    from poker.core.actions import ActionKind
+    from poker.core.cards import Card, Suit
+    from poker.core.engine import Deal
+    from poker.core.games import HOLDEM
+    from poker.core.equity import estimate_equity
+
+    deal = Deal(
+        private=(
+            Card(3, Suit.CLUBS),
+            Card(4, Suit.DIAMONDS),
+            Card(13, Suit.SPADES),
+            Card(6, Suit.HEARTS),
+        ),
+        public=(
+            Card(14, Suit.SPADES),
+            Card(14, Suit.HEARTS),
+            Card(14, Suit.DIAMONDS),
+            Card(14, Suit.CLUBS),
+            Card(2, Suit.SPADES),
+        ),
+        cards_per_player=2,
+    )
+    state = HOLDEM.state_from_deal(deal)
+    state = state.apply(_by_kind(state, "call"))
+    state = state.apply(_by_kind(state, "check"))
+    for _ in range(2):  # flop ve turn paslasma
+        state = state.apply(_by_kind(state, "check"))
+        state = state.apply(_by_kind(state, "check"))
+    # River: BB bahis acar, sira SB'ye gecer
+    state = state.apply(_by_kind(state, "bet"))
+    assert state.current_player() == 0
+    assert state.to_call == 4
+
+    equity = estimate_equity(state, 0, samples=300, seed=1)
+    pot_odds = state.to_call / (state.pot + state.to_call)
+    assert equity < pot_odds - 0.1  # on kosul: matematiksel olarak kayipli
+
+    agent = create_agent("equity", "holdem")
+    action = agent.act(state, 0, random.Random(5))
+    assert action.kind is ActionKind.FOLD
+
+
+def test_equity_agent_works_on_kuhn_and_leduc():
+    from poker.core.games import KUHN, LEDUC
+
+    for game in (KUHN, LEDUC):
+        agent = create_agent("equity", game.rules.name)
+        state = game.initial_state(random.Random(4))
+        action = agent.act(state, 0, random.Random(2))
+        assert action in state.legal_actions()
+        assert agent.rationale(state, 0, action)

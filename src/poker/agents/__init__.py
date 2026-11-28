@@ -1,0 +1,112 @@
+"""Ajan kayit defteri.
+
+Web arayuzu ve karsilastirma kosucusu ajanlari buradan isimle uretir.
+Her ajanin fabrikasi sayesinde ayni ajan tipinden birden fazla masa
+olusturulabilir (her biri kendi durumuyla).
+
+Oyun bazli kisitlar:
+    * ``cfr``    : yalnizca kucuk oyunlarda (Kuhn, Leduc). Texas Hold'em'de bilgi
+                   kumesi sayisi patlar; guvenilir bir denge stratejisi cikmaz.
+    * ``minimax``: yalnizca kucuk oyunlarda. Hold'em'de tam agac cok buyuk;
+                   yaniltici sonuc verecegi icin sunulmaz.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from poker.agents.base import BaseAgent
+from poker.agents.cfr import CFRAgent, get_cfr_agent
+from poker.agents.equity_agent import EquityAgent
+from poker.agents.heuristic import HeuristicAgent, HeuristicProfile
+from poker.agents.mcts import MCTSAgent
+from poker.agents.minimax import MinimaxAgent
+from poker.agents.random_agent import RandomAgent
+
+AgentFactory = Callable[[], BaseAgent]
+
+
+def agent_catalog(game_name: str = "leduc") -> dict[str, AgentFactory]:
+    """Oyun icin kullanilabilir ajanlarin fabrika sozlugu."""
+    from poker.core.games import get_game
+
+    game = get_game(game_name)
+    catalog: dict[str, AgentFactory] = {
+        RandomAgent.key: RandomAgent,
+        HeuristicAgent.key: HeuristicAgent,
+        EquityAgent.key: EquityAgent,
+        MCTSAgent.key: MCTSAgent,
+    }
+    if game.enumerable:
+        iterations = 3000 if game.rules.name == "leduc" else 6000
+        catalog[MinimaxAgent.key] = MinimaxAgent
+        catalog[CFRAgent.key] = lambda: get_cfr_agent(game, iterations=iterations)
+    return catalog
+
+
+def create_agent(key: str, game_name: str = "leduc") -> BaseAgent:
+    catalog = agent_catalog(game_name)
+    try:
+        factory = catalog[key]
+    except KeyError as exc:
+        raise KeyError(f"bilinmeyen ajan '{key}'. Gecerli: {sorted(catalog)}") from exc
+    return factory()
+
+
+_META: dict[str, dict[str, str]] = {
+    RandomAgent.key: {
+        "key": RandomAgent.key,
+        "label": RandomAgent.label_tr,
+        "description": RandomAgent.description_tr,
+    },
+    HeuristicAgent.key: {
+        "key": HeuristicAgent.key,
+        "label": HeuristicAgent.label_tr,
+        "description": HeuristicAgent.description_tr,
+    },
+    EquityAgent.key: {
+        "key": EquityAgent.key,
+        "label": EquityAgent.label_tr,
+        "description": EquityAgent.description_tr,
+    },
+    MCTSAgent.key: {
+        "key": MCTSAgent.key,
+        "label": MCTSAgent.label_tr,
+        "description": MCTSAgent.description_tr,
+    },
+    MinimaxAgent.key: {
+        "key": MinimaxAgent.key,
+        "label": MinimaxAgent.label_tr,
+        "description": MinimaxAgent.description_tr,
+    },
+    CFRAgent.key: {
+        "key": CFRAgent.key,
+        "label": CFRAgent.label_tr,
+        "description": CFRAgent.description_tr,
+    },
+}
+
+
+def agent_metadata(game_name: str = "leduc") -> list[dict[str, str]]:
+    """Oyun icin sunulabilen ajanlarin gorunum bilgileri (UI icin)."""
+    return [_META[key] for key in agent_catalog(game_name)]
+
+
+# Geriye donuk uyumluluk: Leduc icin tam liste.
+AGENT_METADATA: list[dict[str, str]] = agent_metadata("leduc")
+
+__all__ = [
+    "BaseAgent",
+    "RandomAgent",
+    "HeuristicAgent",
+    "HeuristicProfile",
+    "EquityAgent",
+    "MinimaxAgent",
+    "MCTSAgent",
+    "CFRAgent",
+    "get_cfr_agent",
+    "agent_catalog",
+    "agent_metadata",
+    "create_agent",
+    "AGENT_METADATA",
+]

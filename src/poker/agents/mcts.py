@@ -1,0 +1,129 @@
+"""MCTS ajan (determinizasyonlu UCT).
+
+Eksik bilgiyle basa cikmak icin her simulasyonda, oyuncunun gozlemiyle
+tutarli rastgele bir "dunya" (dagitim) orneklenir; agac bu dunya uzerinde
+UCT ile buyutulur. Bu yaklasim literaturde *determinized MCTS* olarak bilinir.
+
+Not: Paylasilan agac, farkli dunyalardan gelen degerleri ortalar
+(strategy fusion riski). Bu bilincli bir sadelestirmedir; ogretici amacla
+``explain`` ciktisinda belirtilir.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+from dataclasses import dataclass, field
+
+from poker.agents.base import BaseAgent
+from poker.core.actions import Action
+from poker.core.engine import LimitPokerState
+
+EXPLORATION = 1.4
+
+
+class _Node:
+    __slots__ = ("visits", "total", "children")
+
+    def __init__(self) -> None:
+        self.visits = 0
+        self.total = 0.0
+        self.children: dict[Action, "_Node"] = {}
+
+
+@dataclass
+class MCTSAgent(BaseAgent):
+    key = "mcts"
+    label_tr = "MCTS (Monte Carlo Agac Aramasi)"
+    description_tr = (
+        "Her simulasyonda gizli kartlari rastgele ornekler, UCT ile umut verici "
+        "hamleleri daha cok dener. Eksik bilgiye saygi duyar."
+    )
+    iterations: int = 400
+    exploration: float = EXPLORATION
+
+    def act(self, state: LimitPokerState, player: int, rng: random.Random) -> Action:
+        legal = state.legal_actions()
+        if not legal:
+            raise RuntimeError("terminal durumda aksiyon istenemez")
+        if len(legal) == 1:
+            return legal[0]
+
+        game = state.game
+        if game.enumerable:
+            worlds = game.consistent_deals(state, player)
+
+            def sample_deal() -> object:
+                return worlds[rng.randrange(len(worlds))]
+
+            if not worlds:  # pragma: no cover - savunma amacli
+                return legal[rng.randrange(len(legal))]
+        else:
+            # 52 kartli oyunlarda numaralandirma imkansiz: her simulasyonda
+            # gozleme uygun tek bir dunya orneklenir.
+            def sample_deal() -> object:
+                return game.sample_consistent_deal(state, player, rng)
+
+        root = _Node()
+        for _ in range(self.iterations):
+            deal = sample_deal()
+            det = game.state_from_deal(deal, state.history)
+            self._simulate(root, det, player, rng)
+
+        if not root.children:  # pragma: no cover - savunma amacli
+            return legal[0]
+        return max(root.children.items(), key=lambda item: item[1].visits)[0]
+
+    # -- yardimcilar ----------------------------------------------------
+    def _simulate(
+        self, node: _Node, state: LimitPokerState, player: int, rng: random.Random
+    ) -> float:
+        if state.is_terminal:
+            return state.returns()[player]
+
+        if not node.children:
+            for action in state.legal_actions():
+                node.children[action] = _Node()
+            action = state.legal_actions()[rng.randrange(len(state.legal_actions()))]
+        else:
+            action = self._select(node, rng)
+
+        child = node.children[action]
+        next_state = state.apply(action)
+        if child.visits == 0:
+            value = self._rollout(next_state, player, rng)
+        else:
+            value = self._simulate(child, next_state, player, rng)
+
+        node.visits += 1
+        node.total += value
+        return value
+
+    def _select(self, node: _Node, rng: random.Random) -> Action:
+        log_n = math.log(node.visits) if node.visits > 1 else 0.0
+        best_action: Action | None = None
+        best_score = float("-inf")
+        for action, child in node.children.items():
+            if child.visits == 0:
+                return action
+            mean = child.total / child.visits
+            bonus = self.exploration * math.sqrt(log_n / child.visits)
+            score = mean + bonus
+            if score > best_score:
+                best_score = score
+                best_action = action
+        assert best_action is not None
+        return best_action
+
+    def _rollout(self, state: LimitPokerState, player: int, rng: random.Random) -> float:
+        while not state.is_terminal:
+            legal = state.legal_actions()
+            state = state.apply(legal[rng.randrange(len(legal))])
+        return state.returns()[player]
+
+    def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
+        return (
+            f"{self.iterations} simulasyon yapildi; her birinde gizli kartlar "
+            "gozleme uygun rastgele dagitimlardan orneklendi ve rastgele "
+            "oynanisin ortalama sonucu olculdu."
+        )

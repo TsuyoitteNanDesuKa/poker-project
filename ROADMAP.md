@@ -1,0 +1,222 @@
+# Yol Haritasi (Roadmap)
+
+Bu belge projenin teknik planini, test stratejisini ve olcum hedeflerini tutar.
+Ozet tanitim icin [README.md](README.md).
+
+---
+
+## 1. Amac ve kapsam
+
+Tek oyunculu, ogretici bir poker uygulamasi gelistirmek:
+
+1. **Oyun**: Insan oyuncuya karsi AI rakipler; dogru poker kurallari.
+2. **Ogrenme**: Her hamlenin "hangi yaklasima gore" yapildigini aciklayan koc katmani.
+3. **Test**: ISTQB CTFL + ISTQB AI Testing tekniklerinin gercek kod uzerinde uygulanmasi.
+4. **Olcum**: Ajanlarin basarisini istatistiksel olarak anlamli bicimde kiyaslamak.
+
+## 2. Alinan kararlar (karar kaydi)
+
+| # | Karar | Gerekce |
+| --- | --- | --- |
+| D1 | **Python-first** (motor + ajanlar + testler tek dilde), web icin FastAPI + sade JS | Ajan ve test gelistirme dongusu cok daha hizli; ayri TS/Node/Python servisleri ogrenme yukunu artiriyordu. Mevcut `.gitignore` da Python odakliydi. |
+| D2 | **Kuhn + Leduc** ile basla, sonra Texas Hold'em | Oyun agaci kucuk, optimal strateji hesaplanabilir; MCTS/minimax/CFR kiyasi ve metamorfik testler icin ideal olcak. |
+| D3 | **Durum = (kural, dagitim, gecmis)**, saf gecisler | MCTS/CFR/testler ayni nesneyi paylasabilir; onbelleklenebilir, tekrar uretilebilir. |
+| D4 | Sonuclar **koltuk rolu (a/b)** ile anahtarlanir | Iki koltukta ayni ajan tipi oynayinca olcumler karismasin. |
+| D5 | CFR **test oracle** olarak kullanilir | Kuhn'un bilinen oyun degeri (-1/18) ile mutlak dogrulama saglar. |
+| D6 | Koltuklar eller arasi **degistirilir** | Ilk oynayan avantaji olcumu bozmasin. |
+| D7 | Hold'em **heads-up limit** (blinds 1/2, bahis 2/2/4/4) | No-limit icin stack yonetimi ve all-in gerekir; limit varyanti motoru korur ve odagi strateji/test uzerinde tutar. |
+| D8 | `PokerRules` **tek** motor: ante ya da blinds + sokak plani | Kuhn, Leduc ve Hold'em ayni durum makinesini kullanir; tek yerde test edilen tek davranis. |
+| D9 | 52 kartli oyunda **ornekleme**, kucuk oyunda **numaralandirma** | `enumerable` bayragi; `sample_consistent_deal` her varyantta calisir. |
+| D10 | Hold'em'de minimax/CFR **sunulmaz** | Yaniltici sonuc vermemek icin katalog oyun bazli filtrelenir. |
+
+## 3. Mimari
+
+```
+core.cards     saf fonksiyonlar (kart, deste, el kategorisi)
+core.actions   Action (fold/check/call/bet/raise)
+core.hand_eval 7 karttan en iyi 5'li el (kategori + tie-break tuple'i)
+core.equity    Monte Carlo kazanma olasiligi (ayni zamanda ajanlar icin)
+core.engine    LimitPokerState: degismez, gecmisten turetilen durum
+               blinds/ante, sokak plani, BB opsiyonu, pot muhasebesi
+               apply() -> yeni durum, legal_actions(), returns(), information_set()
+core.games     PokerRules + KUHN / LEDUC / HOLDEM
+agents.*       BaseAgent.act(state, player, rng) -> Action
+agents.equity  pot odds ajani (her varyantta calisir)
+explain.coach  equity, pot odds, yaklasim karsilastirmasi
+match.*        play_hand / play_match / profile_value / %95 GA
+api.*          oturum yonetimi + REST + statik arayuz
+```
+
+Temel ilke: **ajanlar yasal olmayan aksiyon uretemez.** Motor reddeder, `play_hand`
+ayrica dogrular (`IllegalAgentAction`). Bu, ajanlar icin bir "sozlesme testi"dir.
+
+## 4. Fazlar
+
+### Faz 0 - Temel (TAMAMLANDI)
+- [x] Depo yapisi, `pyproject.toml`, venv, lint/tip temizligi
+- [x] Kart modeli, deste, Leduc el kategorisi
+- [x] Genel limit poker motoru (Kuhn + Leduc ayni motordan)
+- [x] Yasal aksiyon dogrulamasi + savunma katmani
+- [x] Onbellegi gecmis cozumleme (CFR/MCTS icin ~10x hiz)
+
+### Faz 1 - Ajanlar (TAMAMLANDI)
+- [x] Rastgele ajan (baseline)
+- [x] Kural tabanli ajan (parametreli esik profili)
+- [x] Equity / pot odds ajani (her varyantta calisir, ogretim icin ideal)
+- [x] Minimax (alfa-beta) - mukemmel bilgi ust siniri
+- [x] MCTS (determinizasyonlu UCT)
+- [x] CFR (chance-sampled, CFR+ iyilestirmeleri)
+- [x] `get_cfr_agent` onbellegi + is parcacigi kilidi
+- [ ] ISMCTS (information-set MCTS) - strategy fusion'i azaltir
+- [ ] Deep CFR / neural network yaklasimi (Faz 5)
+
+### Faz 2 - Ogretici katman (TAMAMLANDI - v1)
+- [x] Monte Carlo equity (gozleme saygili, gizli kart sizdirmaz)
+- [x] Pot odds hesabi ve tavsiye metni
+- [x] 4 yaklasimin karsilastirmasi + anlasmazlik vurgusu
+- [x] Rakip aksiyonlari icin Turkce gerekce akisi
+- [ ] Kisisel ilerleme takibi (hata tekrar analizi, "en cok kaybettigin durum")
+- [ ] Ders modu: senaryo kutuphanesi ("cift ile yuzlesme", "bluff yakalama")
+
+### Faz 3 - Texas Hold'em (TAMAMLANDI - heads-up limit)
+- [x] 7 kartli el degerlendirici (kategori + tie-break, 21 kombinasyon)
+- [x] Heads-up **limit** Hold'em motoru (blinds 1/2, 2/2/4/4)
+- [x] 4 sokak + kademeli board acilimi (0/3/4/5)
+- [x] BB opsiyonu, sokak basina ilk konusan oyuncu, 3 yukseltme capi
+- [x] 52 kartli destede ornekleme tabanli determinizasyon
+- [ ] **No-limit** Hold'em (stack, all-in, pot-limit kurallari)
+- [ ] Kart soyutlama / el gucu tablolari (buyuk oyunlar icin)
+- [ ] Preflop tablo tabanli strateji + postflop arama
+- [ ] 3-6 kisilik masa
+
+### Faz 4 - Test derinlestirme (DEVAM EDIYOR)
+- [x] Birim + motor + API testleri
+- [x] Metamorfik testler (MR1..MR7)
+- [x] Kombinatoryal (pairwise) kapsama
+- [x] Karar tablosu ve durum gecis kapsami
+- [x] Istatistiksel anlamlilik (guven araligi)
+- [x] CI (Python 3.12/3.13/3.14, kapsam esigi %85)
+- [ ] Mutation testing (ornegin `mutmut`) ile test gucu olcumu
+- [ ] Ozellik tabanli (property-based) testler (`hypothesis`)
+- [ ] Yuke dayaniklilik: es zamanli oturumlar, bellek siniri
+
+### Faz 5 - Ileri AI (ARASTIRMA)
+- [ ] Deep CFR (regret agi)
+- [ ] NFSP (Neural Fictitious Self-Play)
+- [ ] DQN / PPO tabanli ajan
+- [ ] Rakip modelleyen ajan (Bayesian / istatistiksel profil)
+- [ ] Insan loglarindan taklit ogrenmesi (behavioral cloning)
+
+### Faz 6 - Urunlesme
+- [ ] Oturum kaliciligi (SQLite/Postgres), skor tablolari
+- [ ] Erisilebilirlik (klavye, ekran okuyucu, kontrast)
+- [ ] Docker imaji + tek komutla calistirma
+- [ ] I18n (TR/EN)
+
+---
+
+## 5. Test stratejisi ve ISTQB AI Testing teknikleri
+
+### 5.1 Uygulanan teknikler
+
+| Teknik | Uygulama | Durum |
+| --- | --- | --- |
+| **Metamorfik test (MR)** | 7 iliski: renk izomorfizmi, katki monotonlugu, kural genisletmesi, equity monotonlugu, tekrarlanabilirlik, deste permutasyonu, determinizasyon tutarliligi | Uygulandi |
+| **Kombinatoryal (pairwise) test** | Ajan esik parametreleri 3x3 kafes; her cift en az bir profilde | Uygulandi |
+| **Karar tablosu** | (borc var mi x yukseltme hakki var mi) -> yasal aksiyon kumesi | Uygulandi |
+| **Durum gecis testi** | Tum agac dolasimi; her tur ve her aksiyon tipi kapsandi | Uygulandi |
+| **Sinir degeri / denklik sinifi** | Rank sinirlari, gecersiz girdiler, gecersiz kart sayilari | Uygulandi |
+| **Sozlesme (API) testi** | FastAPI uclari, hata kodlari, oturum yasam dongusu | Uygulandi |
+| **Istatistiksel oracle** | El basi getiri + %95 GA + anlamlilik karari | Uygulandi |
+| **Kesin oracle** | CFR profili vs Kuhn oyun degeri (-1/18) | Uygulandi |
+| **Referans oracle (el sirasi)** | Standard poker el kategorileri + tie-break | Uygulandi |
+| **Degismezlik testi** | El degerlendirici kart sirasindan bagimsiz | Uygulandi |
+| **Mutasyon testi** | Testlerin hata yakalama gucu | Planli |
+| **Ozellik tabanli test** | Rastgele gecerli/gecersiz aksiyon dizileri (`hypothesis`) | Planli |
+| **Back-to-back test** | Ayni durumu iki farkli yoldan uretip karsilastirma | Kismi (replay vs apply) |
+| **A/B ve karsilastirmali test** | Ajan maclari, koltuk degistirmeli | Uygulandi |
+| **Veri kalitesi / onyargi kontrolu** | Dagitim sayimlari, olasilik tutarliligi | Uygulandi |
+| **Performans / kaynak davranisi** | `elapsed_ms`, simulasyon maliyeti | Kismi |
+| **Drift izleme** | Yeni ajan surumlerinde regresyon | Planli |
+
+### 5.2 Metamorfik iliskiler (ayrintili)
+
+| ID | Iliski | Ne dogrular? |
+| --- | --- | --- |
+| MR1 | Renk izomorfizmi: ayni ranklar, farkli renkler | Bilgi kumesi ve kararlar degismemeli |
+| MR2 | Katki monotonlugu: oyun ilerledikce katkilar | Katkilar asla azalmamali |
+| MR3 | Kural genisletmesi: `max_raises` artisi | Yasal aksiyon kumesi buyumeli (ust kume) |
+| MR4 | Equity monotonlugu: kart gucu artisi | Kazanma sansi artmali |
+| MR5 | Tekrarlanabilirlik: ayni tohum | Ayni el, ayni sonuc |
+| MR6 | Deste permutasyonu | Dagitim kumesi ayni olmali |
+| MR7 | Determinizasyon tutarliligi | `consistent_deals` dunyalari ayni bilgi kumesine dusmeli |
+| MR8 | **Kuresel renk permutasyonu** | Tum kartlara ayni renk permutasyonu uygulanirsa kazanan degismemeli |
+| MR9 | **Board monotonlugu** | Board buyudukce en iyi 5'li el kategorisi azalmamali |
+
+### 5.3 Olcum hedefleri
+
+| Metrik | Hedef | Simdiki |
+| --- | --- | --- |
+| Satir kapsami (poker) | >= %85 | ~%91 |
+| Motor (core) kapsami | >= %95 | %93 |
+| Test sayisi | >= 100 | 190+ |
+| CFR vs rastgele anlamlilik | %95 GA'da > 0 | Saglandi |
+| Kuhn oyun degeri hatasi | < 0.01 | ~0.002 |
+| MCTS yanit suresi (400 sim.) | < 300 ms | ~7 ms |
+| Tek el oynatma (Hold'em) | < 10 ms | ~2 ms |
+| Equity ajani el basi (Hold'em) | < 50 ms | ~33 ms |
+
+---
+
+## 6. Ajan ailesi (arastirma ve plan)
+
+```
+Temel / baseline
+  Rastgele ajan ............................... [var]
+  Kural tabanli (esik profili) ................. [var]
+  Equity / pot odds ............................ [var]
+
+Arama tabanli
+  Minimax + alfa-beta (mukemmel bilgi) ........ [var]  (Kuhn/Leduc; adil degil)
+  MCTS / UCT (determinizasyonlu) .............. [var]  (tum varyantlar)
+  ISMCTS (information-set MCTS) ............... [planli]
+  CFR / CFR+ (denge stratejisi) ............... [var]  (Kuhn/Leduc)
+
+Derin ogrenme
+  Deep CFR (regret agi) ....................... [planli]
+  NFSP (Neural Fictitious Self-Play) .......... [planli]
+  DQN / PPO ................................... [planli]
+
+Uyarlanabilir / davranissal
+  Rakip modelleyen (Bayesian / frekans profili) [planli]
+  Bandit tabanli karma (LinUCB) ................ [planli]
+  Insan loglarindan taklit (behavioral cloning) [planli]
+
+Meta
+  Koc / aciklama ajani ........................ [var]
+```
+
+**Neden bu ailesi?** Projenin amaci "en guclu poker botu" degil; **farkli
+yaklasimlarin ayni duruma nasil baktigini olcerek ogretmek**. Bu yuzden her
+aileden en az bir temsilci var ve hepsi ayni arayuzu (`BaseAgent`) kullaniyor.
+
+---
+
+## 7. Riskler ve azaltma
+
+| Risk | Etki | Azaltma |
+| --- | --- | --- |
+| Eksik bilgi oyununda MCTS'in "strategy fusion" sorunu | Yaniltici oneriler | Determinizasyon + dokumantasyon + CFR referansi |
+| CFR egitimi yavasligi | Kotu kullanici deneyimi | Onbellek + acilista on egitim (~5 sn) + is parcacigi kilidi |
+| Testlerin yavaslamasi (CFR) | CI suresi | Testlerde kucuk iterasyon; agir testler ayri isaretlenebilir |
+| Kucuk oyunlardan Hold'em'e gecis | Yeniden yazim | Motor soyutlamasi + kademeli soyutlama (Faz 3) |
+| Skorlarin bellekte tutulmasi | Veri kaybi | Faz 6'da kalicilik |
+
+---
+
+## 8. Katkida bulunma kurallari
+
+1. Yeni ajan: `BaseAgent` turet, `key/label_tr/description_tr` ver, `act` yasal aksiyon dondur.
+2. Yeni kural: `PokerRules` ile tanimla; `tests/helpers.py` icin dagitim yardimcisi ekle.
+3. Her yeni davranis icin test: en az bir birim testi + gerekliyse bir metamorfik iliski.
+4. `pytest` yesil ve kapsam %85'in altina dusmemeli (CI bunu zorunlu kilar).

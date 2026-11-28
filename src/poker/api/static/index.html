@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Poker Egitim Masasi</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">&#9824;</span>
+        <div>
+          <h1>Poker Egitim Masasi</h1>
+          <p class="tagline">AI ajanlariyla oyna, her hamlenin gerekcesini ogren</p>
+        </div>
+      </div>
+      <div class="setup">
+        <label>
+          Varyant
+          <select id="variant"></select>
+        </label>
+        <label>
+          Rakip
+          <select id="opponent"></select>
+        </label>
+        <label>
+          Koltuk
+          <select id="seat">
+            <option value="0">Ilk oynayan (P1)</option>
+            <option value="1">Ikinci oynayan (P2)</option>
+          </select>
+        </label>
+        <button id="new-game" class="primary">Yeni Oyun</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="table-panel">
+        <div class="scorebar">
+          <span class="chip">El: <strong id="hand-count">0</strong></span>
+          <span class="chip">Skor (siz): <strong id="score-mine">0</strong></span>
+          <span class="chip">Skor (rakip): <strong id="score-theirs">0</strong></span>
+          <span class="chip" id="opponent-label">Rakip</span>
+        </div>
+
+        <div class="felt">
+          <div class="seat opponent" id="seat-opponent">
+            <span class="seat-name">Rakip</span>
+            <div class="cards" id="opponent-cards"></div>
+          </div>
+
+          <div class="board">
+            <div class="pot">Pot: <strong id="pot">0</strong></div>
+            <div class="round" id="round-label"></div>
+            <div class="cards" id="public-cards"></div>
+            <div class="to-call" id="to-call"></div>
+          </div>
+
+          <div class="seat human" id="seat-human">
+            <span class="seat-name">Siz</span>
+            <div class="cards" id="human-cards"></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="actions" id="actions"></div>
+          <div class="controls-secondary">
+            <button id="coach-btn" class="ghost">Koc'a Sor</button>
+            <button id="next-hand" class="primary" hidden>Sonraki El</button>
+          </div>
+        </div>
+
+        <div class="banner" id="result-banner" hidden></div>
+
+        <div class="history" id="history"></div>
+      </section>
+
+      <aside class="side-panel">
+        <nav class="tabs">
+          <button class="tab active" data-tab="feed">Gerekce Akisi</button>
+          <button class="tab" data-tab="coach">Koc</button>
+          <button class="tab" data-tab="bench">Kiyaslama</button>
+        </nav>
+
+        <div class="tab-body active" id="tab-feed">
+          <p class="hint">Her aksiyonun arkasindaki gerekce burada birikir.</p>
+          <ul class="feed" id="feed"></ul>
+        </div>
+
+        <div class="tab-body" id="tab-coach">
+          <p class="hint">
+            Ayni duruma dort yaklasim nasil bakiyor? Siraniz geldiginde
+            &quot;Koc'a Sor&quot; ile karsilastirin.
+          </p>
+          <div id="coach-content" class="coach-empty">Henuz kocluk istenmedi.</div>
+        </div>
+
+        <div class="tab-body" id="tab-bench">
+          <p class="hint">
+            Iki ajani cok elli bir macla kiyaslar; %95 guven araligi ile farkin
+            sans mi yoksa gercek mi oldugunu gosterir.
+          </p>
+          <div class="bench-form">
+            <label>A <select id="bench-a"></select></label>
+            <label>B <select id="bench-b"></select></label>
+            <label>El <input id="bench-hands" type="number" min="20" max="1000" value="200" /></label>
+            <button id="bench-run" class="primary">Kos</button>
+          </div>
+          <div id="bench-result"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>Egitim amacli. Gercek parayla oynanmaz.</span>
+      <span id="status" class="status"></span>
+    </footer>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
