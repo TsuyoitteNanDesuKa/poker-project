@@ -19,7 +19,7 @@ gecis testi, istatistiksel oracle) gercek kod uzerinde uygulanmistir.
 | Gerekce akisi | Rakibin her hamlesinin arkasindaki hesaplama, Turkce |
 | Kiyaslama | Iki ajan cok el oynar; el basi getiri + %95 guven araligi + anlamlilik karari |
 | **Simulasyon** | 4 ajan round-robin ligde oynar; **sabit** ya da **adaptif** strateji; adaptasyon izi |
-| Test paketi | 237 test, %93 satir kapsami; metamorfik + kombinatoryal + API + ajan davranis testleri |
+| Test paketi | Metamorfik, kombinatoryal, Hypothesis, API ve ajan davranis testleri |
 
 ---
 
@@ -80,8 +80,40 @@ Dort ajan secilir, belirlenen sayida el oynanir:
 > **Durustluk notu.** Poker cok gurultuludur (tek el sapmasi ~1.4 fis). Olcumde
 > (Kuhn, 12 tohum x 120 el/eslesme) adaptif ve sabit mod arasindaki fark **hicbir ajan
 > icin istatistiksel olarak anlamli cikmadi** (|fark| < 2 SE; bu eski tuner ajanlarini
-> kapsayan olcumdur). Yeni online ajanlar ayrica cok tohumlu olculmelidir; bu kosullarda
-> "adaptif daha iyi" denemez.
+> kapsayan olcumdur). Asagidaki cok tohumlu yeni ajan olcumu de adaptif ve sabit
+> modlari karsilastirmadigi icin "adaptif daha iyi" sonucunu desteklemez.
+
+### Cok tohumlu ajan kiyaslamasi
+
+Varsayilan deney, yeni ajanlari Kuhn'da rastgele ve kural tabanli rakibe karsi
+bagimsiz tohumlarla olcer. Her tohumda ajanlar yeniden kurulur, koltuklar el
+bazinda degisir ve cikti JSON'dur:
+
+```powershell
+python -m poker.match.benchmark --hands 200 --seeds 0 1 2 3 4 5 6 7 --search-iterations 120
+```
+
+`--agents`, `--opponents`, `--variant`, `--hands`, `--seeds` ve
+`--search-iterations` ile deney degistirilebilir. El sayisi cift, tohumlar en az iki
+ve birbirinden farkli olmalidir. Hold'em'de `--agents` ile epsilon-Nash icermeyen bir
+liste secilmelidir; CFR tabanli ajanlar Hold'em'de desteklenmez.
+
+Yukaridaki komutun Kuhn sonucu (8 tohum x 200 el/eslesme, IS-MCTS 120 iterasyon):
+
+| Ajan | Rastgeleye karsi getiri/el [%95 GA] | Kural tabanliya karsi getiri/el [%95 GA] |
+| --- | --- | --- |
+| Siki-pasif | -0.200 [-0.281, -0.119] | -0.101 [-0.152, -0.050] |
+| Gevsek-agresif | +0.273 [+0.210, +0.336] | -0.086 [-0.137, -0.035] |
+| Epsilon-Nash | +0.138 [+0.087, +0.188] | -0.024 [-0.086, +0.039] |
+| Rakip modelleyen | +0.153 [+0.096, +0.210] | +0.044 [-0.026, +0.114] |
+| IS-MCTS | +0.217 [+0.139, +0.295] | -0.083 [-0.164, -0.002] |
+| Bandit | +0.173 [+0.083, +0.262] | -0.032 [-0.106, +0.042] |
+
+Araliklar bagimsiz tohumlarin ortalama getirilerinden normal yaklasimla hesaplanir;
+yalnizca sekiz tohum ve birden fazla karsilastirma oldugu icin ozellikle sifira yakin
+sonuclar kesin kanit degildir. Ajanlarin gucunu birbirine gore ya da adaptasyonun
+faydasini bu tablodan cikarmayin: bunlar ayri karsilastirmalar gerektirir. Sonuclar
+yalnizca belirtilen Kuhn kosullari ve rakipleri icindir.
 
 ### Texas Hold'em akisi
 
@@ -149,10 +181,10 @@ src/poker/
   agents/      random, heuristic profilleri, rakip modeli, bandit, equity,
                minimax, MCTS/IS-MCTS, CFR/Epsilon-Nash
   explain/     koc: equity, pot odds, yaklasim karsilastirmasi, Turkce gerekce
-  match/       el oynatma, cok elli mac, %95 guven araligi, kesin profil degeri
+  match/       el oynatma, cok tohumlu kiyas, %95 guven araligi, kesin profil degeri
   api/         FastAPI uclari + static/ (index.html, app.js, style.css)
-tests/         12 dosya: kart, motor, Kuhn, Leduc, Hold'em, el degerlendirme,
-               metamorfik, kombinatoryal, ajanlar, koc, API
+tests/         kart, motor, oyunlar, el degerlendirme, ozellik/metamorfik,
+               kombinatoryal, ajanlar, kiyaslama, koc, simulasyon ve API
 run.py         gelistirme sunucusu
 ```
 
@@ -166,6 +198,7 @@ run.py         gelistirme sunucusu
 | Karar tablosu | `tests/test_combinatorial.py` (borc x yukseltme hakki) |
 | Durum gecis testi | `tests/test_engine.py`, tum agac dolasimi |
 | Metamorfik test | `tests/test_metamorphic.py` (7 iliski: MR1..MR7) |
+| Ozellik tabanli test | `tests/test_properties.py` (uretilen yasal/yasak hamleler, kart permutasyonu) |
 | Kombinatoryal (pairwise) | `tests/test_combinatorial.py` (ajan parametre kafesi) |
 | Istatistiksel oracle | `tests/test_agents.py` (guven araligi, anlamlilik) |
 | Kesin oracle | `profile_value` ile Kuhn oyun degeri karsilastirmasi |

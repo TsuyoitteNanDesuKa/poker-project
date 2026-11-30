@@ -135,8 +135,9 @@ gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulan
 - [x] Karar tablosu ve durum gecis kapsami
 - [x] Istatistiksel anlamlilik (guven araligi)
 - [x] CI (Python 3.12/3.13/3.14, kapsam esigi %85)
+- [x] Cok tohumlu ajan kiyaslamasi (bagimsiz kosular, tohum bazli %95 GA)
 - [ ] Mutation testing (ornegin `mutmut`) ile test gucu olcumu
-- [ ] Ozellik tabanli (property-based) testler (`hypothesis`)
+- [x] Ozellik tabanli (property-based) testler (`hypothesis`)
 - [ ] Yuke dayaniklilik: es zamanli oturumlar, bellek siniri
 
 ### Faz 5 - Ileri AI (ARASTIRMA)
@@ -171,7 +172,7 @@ gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulan
 | **Referans oracle (el sirasi)** | Standard poker el kategorileri + tie-break | Uygulandi |
 | **Degismezlik testi** | El degerlendirici kart sirasindan bagimsiz | Uygulandi |
 | **Mutasyon testi** | Testlerin hata yakalama gucu | Planli |
-| **Ozellik tabanli test** | Rastgele gecerli/gecersiz aksiyon dizileri (`hypothesis`) | Planli |
+| **Ozellik tabanli test** | Uretilen yasal/yasak aksiyon dizileri ve kart permutasyonlari (`hypothesis`) | Uygulandi |
 | **Back-to-back test** | Ayni durumu iki farkli yoldan uretip karsilastirma | Kismi (replay vs apply) |
 | **A/B ve karsilastirmali test** | Ajan maclari, koltuk degistirmeli | Uygulandi |
 | **Veri kalitesi / onyargi kontrolu** | Dagitim sayimlari, olasilik tutarliligi | Uygulandi |
@@ -198,7 +199,7 @@ gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulan
 | --- | --- | --- |
 | Satir kapsami (poker) | >= %85 | %93 |
 | Motor (core) kapsami | >= %95 | %94 |
-| Test sayisi | >= 100 | 237 |
+| Test sayisi | >= 100 | 251 |
 | CFR vs rastgele anlamlilik | %95 GA'da > 0 | Saglandi |
 | Kuhn oyun degeri hatasi | < 0.01 | ~0.002 |
 | MCTS yanit suresi (400 sim.) | < 300 ms | ~7 ms |
