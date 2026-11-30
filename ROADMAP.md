@@ -215,6 +215,10 @@ Meta
 yaklasimlarin ayni duruma nasil baktigini olcerek ogretmek**. Bu yuzden her
 aileden en az bir temsilci var ve hepsi ayni arayuzu (`BaseAgent`) kullaniyor.
 
+**Cesitliligi artirma arastirmasi:** literatur, acik kaynak altyapi ve onceliklendirilmis
+Ajan onerileri icin [docs/AGENT_RESEARCH.md](docs/AGENT_RESEARCH.md). Her iddia
+**[D]ogrulandi / [K]ismi / [B]ilgi tabanli** olarak isaretlidir.
+
 ---
 
 ## 7. Riskler ve azaltma
