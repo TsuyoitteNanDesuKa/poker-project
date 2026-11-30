@@ -28,6 +28,10 @@ Tek oyunculu, ogretici bir poker uygulamasi gelistirmek:
 | D8 | `PokerRules` **tek** motor: ante ya da blinds + sokak plani | Kuhn, Leduc ve Hold'em ayni durum makinesini kullanir; tek yerde test edilen tek davranis. |
 | D9 | 52 kartli oyunda **ornekleme**, kucuk oyunda **numaralandirma** | `enumerable` bayragi; `sample_consistent_deal` her varyantta calisir. |
 | D10 | Hold'em'de minimax/CFR **sunulmaz** | Yaniltici sonuc vermemek icin katalog oyun bazli filtrelenir. |
+| D11 | 4 ajan = **round-robin lig**, 4'lu masa degil | Motor heads-up (kart dagitimi, pot, showdown dogrulanmis). 4'lu masa yan pot ve coklu bahis sirasi gerektirir; riskli yeniden yazim yerine esit el sayisi ve koltuk dengesi saglayan lig secildi. |
+| D12 | Adaptasyon = **(1+1) tepe tirmanisi + anlamlilik kapisi** | Aciklanabilir, test edilebilir, kutuphane gerektirmez. Kapi, tek bir sansli/sanssiz pencerenin ajani yanlis yone itmesini onler. |
+| D13 | MCTS'te **hesaplama butcesi** (iterations) knob'u degil | Butce dusurmek ajani zayiflatir, artirmak hep yardim eder; ikisi de "strateji ogrenme" degildir ve olcumu karistirir. |
+| D14 | Ajan **yetenegi** (`tunable`) ile **modu** (`adaptive`) ayri | Sabit modda da ayni parametreler gorunur; karsilastirma ayni baslangictan baslar. |
 
 ## 3. Mimari
 
@@ -88,6 +92,17 @@ ayrica dogrular (`IllegalAgentAction`). Bu, ajanlar icin bir "sozlesme testi"dir
 - [ ] Kart soyutlama / el gucu tablolari (buyuk oyunlar icin)
 - [ ] Preflop tablo tabanli strateji + postflop arama
 - [ ] 3-6 kisilik masa
+
+### Faz 3b - Simulasyon modu (TAMAMLANDI)
+- [x] 4 ajanli **round-robin lig** (her ajan diger ucuyle eslesir, koltuklar el bazinda degisir)
+- [x] **Sabit** strateji: parametreler baslangic degerinde donar
+- [x] **Adaptif** strateji: ajan kendi net sonucuna gore parametrelerini gunceller
+- [x] Adaptasyon izi (hangi elde, hangi parametre, neden) + son parametreler
+- [x] Ayarlanamayan ajanlar (minimax, CFR) raporda acikca belirtilir
+- [x] `/api/simulation` ucu + arayuzde *Simulasyon* sekmesi
+- [ ] Gercek 4 kisilik masa (yan pot, coklu bahis sirasi) - motor heads-up
+- [ ] Adaptif modda rakip modelleme (Bayesian) - simdi yalniz kendi skoru gozleniyor
+- [ ] Bandit tabanli (UCB/Thompson) parametre secimi
 
 ### Faz 4 - Test derinlestirme (DEVAM EDIYOR)
 - [x] Birim + motor + API testleri

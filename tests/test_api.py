@@ -153,3 +153,65 @@ def test_index_page_is_served(client: TestClient):
 def test_static_assets_are_served(client: TestClient):
     assert client.get("/static/app.js").status_code == 200
     assert client.get("/static/style.css").status_code == 200
+
+# --- simulasyon ucu ------------------------------------------------------
+def test_simulation_endpoint_returns_leaderboard(client: TestClient):
+    response = client.post(
+        "/api/simulation",
+        json={
+            "variant": "kuhn",
+            "agents": ["heuristic", "equity", "random", "mcts"],
+            "hands_per_pair": 6,
+            "mode": "fixed",
+            "seed": 5,
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+
+    assert body["mode"] == "fixed"
+    assert len(body["leaderboard"]) == 4
+    assert len(body["pairings"]) == 6
+    assert body["total_hands"] == 36
+    assert body["zero_sum_check"] == pytest.approx(0.0)
+    assert [row["rank"] for row in body["leaderboard"]] == [1, 2, 3, 4]
+
+
+def test_simulation_endpoint_adaptive_records_traces(client: TestClient):
+    body = client.post(
+        "/api/simulation",
+        json={
+            "variant": "kuhn",
+            "agents": ["heuristic", "equity", "random", "mcts"],
+            "hands_per_pair": 16,
+            "mode": "adaptive",
+            "seed": 3,
+            "adapt_window": 4,
+        },
+    ).json()
+
+    assert body["mode"] == "adaptive"
+    assert any(row["adaptations"] for row in body["leaderboard"])
+    for row in body["leaderboard"]:
+        assert row["adaptive"] is True
+
+
+def test_simulation_endpoint_rejects_unknown_agent(client: TestClient):
+    response = client.post(
+        "/api/simulation",
+        json={"variant": "kuhn", "agents": ["random", "hayalet"], "hands_per_pair": 4},
+    )
+    assert response.status_code == 400
+
+
+def test_simulation_endpoint_validates_agent_count(client: TestClient):
+    response = client.post(
+        "/api/simulation",
+        json={"variant": "kuhn", "agents": ["random"], "hands_per_pair": 4},
+    )
+    assert response.status_code == 422  # pydantic min_length
+
+
+def test_health_exposes_modes(client: TestClient):
+    body = client.get("/api/health").json()
+    assert set(body["modes"]) == {"fixed", "adaptive"}

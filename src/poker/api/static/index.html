@@ -81,6 +81,7 @@
           <button class="tab active" data-tab="feed">Gerekce Akisi</button>
           <button class="tab" data-tab="coach">Koc</button>
           <button class="tab" data-tab="bench">Kiyaslama</button>
+          <button class="tab" data-tab="sim">Simulasyon</button>
         </nav>
 
         <div class="tab-body active" id="tab-feed">
@@ -108,6 +109,44 @@
             <button id="bench-run" class="primary">Kos</button>
           </div>
           <div id="bench-result"></div>
+        </div>
+
+        <div class="tab-body" id="tab-sim">
+          <p class="hint">
+            Dort ajani round-robin ligde oynatir: her ajan diger ucuyle ayri ayri
+            eslesir, koltuklar el bazinda degisir. <strong>Sabit</strong> modda
+            parametreler donar; <strong>Adaptif</strong> modda ajanlar kendi net
+            sonuclarina gore parametrelerini gunceller.
+          </p>
+          <div class="sim-form">
+            <label>Ajan 1 <select id="sim-1"></select></label>
+            <label>Ajan 2 <select id="sim-2"></select></label>
+            <label>Ajan 3 <select id="sim-3"></select></label>
+            <label>Ajan 4 <select id="sim-4"></select></label>
+          </div>
+          <div class="sim-form">
+            <label>
+              Strateji
+              <select id="sim-mode">
+                <option value="fixed">Sabit</option>
+                <option value="adaptive">Adaptif</option>
+              </select>
+            </label>
+            <label>
+              Eslesme basina el
+              <input id="sim-hands" type="number" min="4" max="200" value="30" />
+            </label>
+            <label>
+              Adaptasyon penceresi
+              <input id="sim-window" type="number" min="2" max="50" value="8" />
+            </label>
+            <label>
+              Tohum
+              <input id="sim-seed" type="number" min="0" max="99999" value="42" />
+            </label>
+            <button id="sim-run" class="primary">Simule Et</button>
+          </div>
+          <div id="sim-result"></div>
         </div>
       </aside>
     </main>

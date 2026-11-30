@@ -109,8 +109,9 @@ function applyVariantAgents() {
   const allowed = new Set(variant?.agents || []);
   const catalog = (state.config?.agents || []).filter((a) => allowed.has(a.key));
 
-  for (const selectId of ["opponent", "bench-a", "bench-b"]) {
+  for (const selectId of ["opponent", "bench-a", "bench-b", "sim-1", "sim-2", "sim-3", "sim-4"]) {
     const select = el(selectId);
+    if (!select) continue;
     const previous = select.value;
     select.innerHTML = "";
     for (const agent of catalog) {
@@ -126,6 +127,13 @@ function applyVariantAgents() {
   if (allowed.has("equity")) el("opponent").value = "equity";
   if (allowed.has("equity")) el("bench-a").value = "equity";
   if (allowed.has("random")) el("bench-b").value = "random";
+
+  // Simulasyon icin dengeli bir varsayilan dortlu: her aileden bir temsilci.
+  const defaults = ["heuristic", "equity", "random", "mcts"];
+  defaults.forEach((key, index) => {
+    const select = el(`sim-${index + 1}`);
+    if (select && allowed.has(key)) select.value = key;
+  });
 }
 
 /* ---------- oturum ---------- */
@@ -440,6 +448,114 @@ function renderBenchmark(report) {
   `;
 }
 
+/* ---------- simulasyon ---------- */
+async function runSimulation() {
+  if (state.busy) return;
+  state.busy = true;
+  el("sim-run").disabled = true;
+  setStatus("Simulasyon kosuyor...");
+  try {
+    const agents = [1, 2, 3, 4].map((index) => el(`sim-${index}`).value);
+    const report = await api("/api/simulation", {
+      method: "POST",
+      body: JSON.stringify({
+        variant: el("variant").value,
+        agents,
+        hands_per_pair: Number(el("sim-hands").value),
+        mode: el("sim-mode").value,
+        seed: Number(el("sim-seed").value),
+        adapt_window: Number(el("sim-window").value),
+      }),
+    });
+    renderSimulation(report);
+    setStatus("");
+  } catch (error) {
+    setStatus(error.message, true);
+  } finally {
+    el("sim-run").disabled = false;
+    state.busy = false;
+  }
+}
+
+function renderSimulation(report) {
+  const modeText = report.mode === "adaptive" ? "Adaptif" : "Sabit";
+  const rows = report.leaderboard
+    .map(
+      (row) => `
+      <tr>
+        <td>${row.rank}</td>
+        <td>${row.label}${row.tunable ? "" : ' <span class="pill">ayarlanamaz</span>'}</td>
+        <td>${row.ev_per_hand.toFixed(3)}</td>
+        <td>${row.net}</td>
+        <td>${row.ci95_per_hand[0].toFixed(2)} .. ${row.ci95_per_hand[1].toFixed(2)}</td>
+        <td>${row.wins}/${row.losses}/${row.pushes}</td>
+        <td>${row.hands}</td>
+      </tr>`,
+    )
+    .join("");
+
+  const params = report.leaderboard
+    .filter((row) => row.tunable && Object.keys(row.params).length)
+    .map((row) => {
+      const values = Object.entries(row.params)
+        .map(([name, value]) => `${name}=${value}`)
+        .join(", ");
+      return `<li><strong>${row.label}:</strong> ${values} <span class="why">(${row.adaptations.length} adim)</span></li>`;
+    })
+    .join("");
+
+  const traces = report.leaderboard
+    .filter((row) => row.adaptations.length)
+    .map((row) => {
+      const steps = row.adaptations
+        .slice(0, 6)
+        .map(
+          (change) =>
+            `<li>${change.hands}. elde <strong>${change.knob}</strong>: ${change.old} → ${change.new} <span class="why">${change.reason}</span></li>`,
+        )
+        .join("");
+      return `<div class="trace"><span class="trace-title">${row.label}</span><ul>${steps}</ul></div>`;
+    })
+    .join("");
+
+  const pairs = report.pairings
+    .map(
+      (pairing) => `
+      <tr>
+        <td>${pairing.a}</td><td>${pairing.b}</td>
+        <td>${pairing.hands}</td>
+        <td>${pairing.net_a}</td><td>${pairing.net_b}</td>
+      </tr>`,
+    )
+    .join("");
+
+  const notes = report.notes.map((note) => `<li>${note}</li>`).join("");
+
+  el("sim-result").innerHTML = `
+    <p class="hint" style="margin-top:0.8rem">
+      <strong>${modeText}</strong> mod · ${report.leaderboard.length} ajan ·
+      ${report.total_hands} el · tohum ${report.seed} · ${report.elapsed_ms} ms ·
+      sifir toplam kontrolu ${report.zero_sum_check}
+    </p>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Ajan</th><th>El basi</th><th>Net</th><th>%95 GA</th><th>G/K/B</th><th>El</th></tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    ${params ? `<div class="sim-block"><h4>Son parametreler</h4><ul class="feed">${params}</ul></div>` : ""}
+    ${traces ? `<div class="sim-block"><h4>Adaptasyon izleri</h4>${traces}</div>` : ""}
+    <div class="sim-block">
+      <h4>Eslesmeler</h4>
+      <table>
+        <thead><tr><th>A</th><th>B</th><th>El</th><th>Net A</th><th>Net B</th></tr></thead>
+        <tbody>${pairs}</tbody>
+      </table>
+    </div>
+    <div class="sim-block"><h4>Notlar</h4><ul class="feed">${notes}</ul></div>
+  `;
+}
+
 /* ---------- sekmeler ---------- */
 function setupTabs() {
   for (const tab of document.querySelectorAll(".tab")) {
@@ -461,6 +577,7 @@ async function boot() {
   el("next-hand").addEventListener("click", nextHand);
   el("coach-btn").addEventListener("click", askCoach);
   el("bench-run").addEventListener("click", runBenchmark);
+  el("sim-run").addEventListener("click", runSimulation);
   try {
     await loadConfig();
     await newGame();

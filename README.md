@@ -18,7 +18,8 @@ gecis testi, istatistiksel oracle) gercek kod uzerinde uygulanmistir.
 | Koc paneli | Ayni duruma yaklasimlarin onerisi + kazanma sansi + pot odds + tavsiye |
 | Gerekce akisi | Rakibin her hamlesinin arkasindaki hesaplama, Turkce |
 | Kiyaslama | Iki ajan cok el oynar; el basi getiri + %95 guven araligi + anlamlilik karari |
-| Test paketi | 190+ test, ~%91 kapsam; metamorfik + kombinatoryal + API testleri |
+| **Simulasyon** | 4 ajan round-robin ligde oynar; **sabit** ya da **adaptif** strateji; adaptasyon izi |
+| Test paketi | 220+ test, ~%91 kapsam; metamorfik + kombinatoryal + API testleri |
 
 ---
 
@@ -46,6 +47,36 @@ Egitimi atlamak icin: `python run.py --no-warmup`.
 3. **Koc'a Sor** ile ayni duruma farkli yaklasimlarin nasil baktigini gorun.
 4. El bitince rakip kartlari acilir, en iyi eller yazilir; *Sonraki El* ile devam edin.
 5. **Kiyaslama** sekmesinde iki ajani cok elli bir macla karsilastirin.
+6. **Simulasyon** sekmesinde dort ajani lige sokun (asagida).
+
+### Simulasyon modu
+
+Dort ajan secilir, belirlenen sayida el oynanir:
+
+- **Round-robin lig**: her ajan diger ucuyle ayri ayri eslesir (6 eslesme), koltuklar
+  el bazinda degisir. Her ajan esit sayida el oynar. (Motor heads-up oldugu icin
+  4'lu masa yerine lig secildi; bkz. ROADMAP D11.)
+- **Sabit strateji**: parametreler baslangic degerinde kalir.
+- **Adaptif strateji**: her ajan kendi net sonucunu gozlemler, pencere (varsayilan 8 el)
+  dolunca parametrelerini gunceller. Her degisiklik *hangi elde, hangi parametre, neden*
+  diye kaydedilir.
+
+| Ajan | Ayarlanan parametre |
+| --- | --- |
+| Kural tabanli | saldirganlik, cagri esigi |
+| Equity | bahis esigi, yukseltme marji |
+| MCTS | kesif sabiti (UCT) |
+| Rastgele | bahis egilimi |
+| Minimax, CFR | yok → **adapte olamaz** (raporda belirtilir) |
+
+**Yontem:** (1+1) tepe tirmanisi + adim sondurme + anlamlilik kapisi. Dusus,
+`z x standart hata`dan kucukse gurultu sayilir ve yon degistirilmez.
+
+> **Durustluk notu.** Poker cok gurultuludur (tek el sapmasi ~1.4 fis). Olcumde
+> (Kuhn, 12 tohum x 120 el/eslesme) adaptif ve sabit mod arasindaki fark **hicbir ajan
+> icin istatistiksel olarak anlamli cikmadi** (|fark| < 2 SE). Adaptasyon mekanigi
+> calisiyor ve izleniyor; ancak bu kosullarda "adaptif daha iyi" denemez. Daha fazla
+> el ve tohumla karsilastirin.
 
 ### Texas Hold'em akisi
 

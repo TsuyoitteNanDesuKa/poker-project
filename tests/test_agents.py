@@ -12,7 +12,7 @@ from poker.agents.heuristic import HeuristicAgent, HeuristicProfile
 from poker.agents.minimax import MinimaxAgent
 from poker.agents.mcts import MCTSAgent
 from poker.agents.random_agent import RandomAgent
-from poker.core.actions import ActionKind
+from poker.core.actions import Action, ActionKind
 from poker.core.games import KUHN, LEDUC
 from poker.match.metrics import profile_value
 from poker.match.runner import play_match
@@ -253,3 +253,41 @@ def test_equity_agent_works_on_kuhn_and_leduc():
         action = agent.act(state, 0, random.Random(2))
         assert action in state.legal_actions()
         assert agent.rationale(state, 0, action)
+
+# --- MCTS gercekten arama yapiyor mu? (regresyon) -------------------------
+def test_mcts_beats_random_agent_significantly():
+    """Eski hata: MCTS hep ilk yasal aksiyonu oynuyor ve rastgeleye kaybediyordu.
+
+    Yalnizca "yasal aksiyon dondurur mu?" testi bu hatayi yakalayamazdi; bu test
+    **davranissal** bir oracle kullanir.
+    """
+    from poker.agents.random_agent import RandomAgent
+
+    mcts = MCTSAgent(iterations=120)
+    report = play_match(KUHN, mcts, RandomAgent(), hands=400, seed=3)
+    assert report.ev_per_hand["a"] > 0.10
+    assert report.confidence()["a"][0] > 0.0
+
+
+def test_mcts_exploration_constant_changes_behaviour():
+    """Eski hata: exploration degisse de sonuc birebir ayniydi (knob olu)."""
+    from poker.agents.random_agent import RandomAgent
+
+    results = set()
+    for exploration in (0.2, 2.5):
+        mcts = MCTSAgent(iterations=120, exploration=exploration)
+        report = play_match(KUHN, mcts, RandomAgent(), hands=200, seed=3)
+        results.add(round(report.ev_per_hand["a"], 6))
+    assert len(results) == 2
+
+
+def test_mcts_prefers_folding_a_hopeless_hand_to_a_big_bet():
+    """K'ya karsi J ile bahis karsisinda Kuhn'da cekilmek dogrudur."""
+    from poker.core.actions import ActionKind
+
+    state = KUHN.state_from_deal(kuhn_deal(13, 11)).apply(Action.bet(1))
+    mcts = MCTSAgent(iterations=300)
+    folds = sum(
+        mcts.act(state, 1, random.Random(seed)).kind is ActionKind.FOLD for seed in range(10)
+    )
+    assert folds >= 7

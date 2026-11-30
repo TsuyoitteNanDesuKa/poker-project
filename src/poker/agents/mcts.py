@@ -68,7 +68,9 @@ class MCTSAgent(BaseAgent):
         for _ in range(self.iterations):
             deal = sample_deal()
             det = game.state_from_deal(deal, state.history)
-            self._simulate(root, det, player, rng)
+            value = self._simulate(root, det, player, rng)
+            root.visits += 1
+            root.total += value
 
         if not root.children:  # pragma: no cover - savunma amacli
             return legal[0]
@@ -78,15 +80,24 @@ class MCTSAgent(BaseAgent):
     def _simulate(
         self, node: _Node, state: LimitPokerState, player: int, rng: random.Random
     ) -> float:
+        """Bir simulasyon yurutur ve ``player`` acisindan degeri dondurur.
+
+        Istatistik guncellemesi **cagiran tarafta, cocuk dugume** yapilir:
+        her ziyaret cocugun ``visits``/``total`` degerini artirir. (Onceki
+        surumde cocuklar hic guncellenmiyordu; secim hep ilk aksiyona dusuyordu.)
+        Kok dugumun sayaci ``act`` icinde tutulur.
+        """
         if state.is_terminal:
             return state.returns()[player]
 
+        legal = state.legal_actions()
         if not node.children:
-            for action in state.legal_actions():
+            for action in legal:
                 node.children[action] = _Node()
-            action = state.legal_actions()[rng.randrange(len(state.legal_actions()))]
+            action = legal[rng.randrange(len(legal))]
         else:
-            action = self._select(node, rng)
+            maximizing = state.current_player() == player
+            action = self._select(node, maximizing, rng)
 
         child = node.children[action]
         next_state = state.apply(action)
@@ -95,20 +106,25 @@ class MCTSAgent(BaseAgent):
         else:
             value = self._simulate(child, next_state, player, rng)
 
-        node.visits += 1
-        node.total += value
+        child.visits += 1
+        child.total += value
         return value
 
-    def _select(self, node: _Node, rng: random.Random) -> Action:
-        log_n = math.log(node.visits) if node.visits > 1 else 0.0
+    def _select(self, node: _Node, maximizing: bool, rng: random.Random) -> Action:
+        """UCT secimi. Rakip dugumlerinde (``maximizing=False``) sifir toplamli
+        oyunda rakip bizim degerimizi **dusurmek** ister."""
+        unvisited = [a for a, child in node.children.items() if child.visits == 0]
+        if unvisited:
+            return unvisited[rng.randrange(len(unvisited))]
+
+        log_n = math.log(max(node.visits, 1))
         best_action: Action | None = None
         best_score = float("-inf")
         for action, child in node.children.items():
-            if child.visits == 0:
-                return action
             mean = child.total / child.visits
+            exploit = mean if maximizing else -mean
             bonus = self.exploration * math.sqrt(log_n / child.visits)
-            score = mean + bonus
+            score = exploit + bonus
             if score > best_score:
                 best_score = score
                 best_action = action

@@ -8,6 +8,7 @@ Uclar:
     POST /api/session/{id}/coach  -> karsilastirmali kocluk
     POST /api/session/{id}/new-hand
     POST /api/benchmark           -> ajan karsilastirma kosusu + olcumler
+    POST /api/simulation          -> 4 ajanli round-robin lig (sabit/adaptif)
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from poker.api.sessions import SessionStore
 from poker.core.engine import IllegalActionError
 from poker.core.games import GAMES, get_game
 from poker.match.runner import IllegalAgentAction, play_match
+from poker.match.simulation import MODES, run_simulation
 
 STATIC_DIR = Path(__file__).parent / "static"
 
@@ -63,6 +65,26 @@ class BenchmarkRequest(BaseModel):
     agent_b: str = "random"
     hands: int = Field(default=200, ge=2, le=1000)
     seed: int = 42
+
+
+class SimulationRequest(BaseModel):
+    """Cok ajanli simulasyon istegi.
+
+    ``agents`` listesi 2..6 ajan alir; varsayilan 4 ajanlik lig.
+    Ayni ajan anahtari birden fazla kez verilebilir (ozdes ajanlar yarisir).
+    """
+
+    variant: Literal["kuhn", "leduc", "holdem"] = "holdem"
+    agents: list[str] = Field(
+        default_factory=lambda: ["heuristic", "equity", "random", "mcts"],
+        min_length=2,
+        max_length=6,
+    )
+    hands_per_pair: int = Field(default=30, ge=2, le=200)
+    mode: Literal["fixed", "adaptive"] = "fixed"
+    seed: int = 42
+    fast: bool = True
+    adapt_window: int = Field(default=8, ge=2, le=50)
 
 
 # -- uclar --------------------------------------------------------------
@@ -169,9 +191,29 @@ def benchmark(request: BenchmarkRequest) -> dict:
     return report.as_dict(include_samples=True)
 
 
+@app.post("/api/simulation")
+def simulation(request: SimulationRequest) -> dict:
+    """Cok ajanli round-robin lig kosusu (sabit ya da adaptif strateji)."""
+    try:
+        report = run_simulation(
+            variant=request.variant,
+            agent_keys=list(request.agents),
+            hands_per_pair=request.hands_per_pair,
+            mode=request.mode,
+            seed=request.seed,
+            fast=request.fast,
+            adapt_window=request.adapt_window,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return report.as_dict()
+
+
 @app.get("/api/health")
 def health() -> dict:
-    return {"status": "ok", "sessions": len(store)}
+    return {"status": "ok", "sessions": len(store), "modes": list(MODES)}
 
 
 @app.get("/")

@@ -1,4 +1,4 @@
-"""El oynatma ve olcum katmani."""
+"""El oynatma, olcum ve simulasyon katmani."""
 
 from poker.match.metrics import (
     confidence_interval_95,
@@ -14,6 +14,13 @@ from poker.match.runner import (
     play_hand,
     play_match,
 )
+from poker.match.simulation import (
+    MODES,
+    PairingResult,
+    SimParticipant,
+    SimulationReport,
+    run_simulation,
+)
 
 __all__ = [
     "HandRecord",
@@ -26,4 +33,9 @@ __all__ = [
     "confidence_interval_95",
     "is_significant",
     "profile_value",
+    "MODES",
+    "PairingResult",
+    "SimParticipant",
+    "SimulationReport",
+    "run_simulation",
 ]

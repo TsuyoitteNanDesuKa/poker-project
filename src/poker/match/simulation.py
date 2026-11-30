@@ -1,0 +1,364 @@
+"""Cok ajanli simulasyon: round-robin lig, sabit veya adaptif strateji.
+
+Neden round-robin?
+------------------
+Oyun motoru **heads-up** (2 oyunculu) tasarlandi: kart dagitimi, pot muhasebesi
+ve showdown iki oyuncuya gore dogrulanmis durumda. 4 oyunculu bir masa icin
+motoru yeniden yazmak (yan potlar, coklu bahis sirasi, pozisyon) buyuk ve riskli
+bir degisiklik olurdu.
+
+Bunun yerine 4 ajan **lig** mantigiyla oynatilir: her ajan diger uc ajanla ayri
+ayri eslesir (C(4,2) = 6 eslesme). Her eslesmede koltuklar el bazinda degisir.
+Boylece:
+
+* Her ajan **esit sayida el** oynar (3 rakip x N el).
+* Ilk oynayan (button/SB) avantaji el bazinda dengelenir.
+* Sonuclar tek bir liderlik tablosunda toplanir.
+
+Sabit vs adaptif
+----------------
+Iki mod da **ayni baslangic parametreleriyle** yola cikar. Tek fark, adaptif
+modda ajanin kendi parametrelerini gozlenen sonuca gore guncellemesidir. Bu,
+"ogrenmenin etkisi" olcumunu adil bir A/B karsilastirmasi yapar.
+"""
+
+from __future__ import annotations
+
+import itertools
+import random
+import time
+from dataclasses import dataclass, field
+
+from poker.agents import create_agent
+from poker.agents.base import BaseAgent
+from poker.agents.tuning import Adaptation, Tuner, bind_tuner
+from poker.core.engine import LimitPoker
+from poker.core.games import get_game
+from poker.match.metrics import confidence_interval_95
+from poker.match.runner import play_hand
+
+MODES = ("fixed", "adaptive")
+
+
+@dataclass
+class SimParticipant:
+    """Simulasyona katilan tek bir ajan ve kumülatif kayitlari.
+
+    ``tuner`` her iki modda da baglanir; ``adaptive`` yalnizca observe cagrilip
+    cagrilmayacagini belirler. Boylece ``tunable`` ajanin **yeteneğini**
+    tanimlar, modu degil.
+    """
+
+    index: int
+    key: str
+    label: str
+    agent: BaseAgent
+    tuner: Tuner | None
+    adaptive: bool = False
+    params_initial: dict[str, float] = field(default_factory=dict)
+    hands: int = 0
+    net: float = 0.0
+    wins: int = 0
+    losses: int = 0
+    pushes: int = 0
+    ev_series: list[float] = field(default_factory=list)
+    adaptations: list[Adaptation] = field(default_factory=list)
+    last_reason: str = ""
+
+    @property
+    def id(self) -> str:
+        return f"{self.key}-{self.index + 1}"
+
+    @property
+    def tunable(self) -> bool:
+        return self.tuner is not None
+
+    @property
+    def ev_per_hand(self) -> float:
+        return self.net / self.hands if self.hands else 0.0
+
+    def record(self, value: float) -> None:
+        self.hands += 1
+        self.net += value
+        self.ev_series.append(value)
+        if value > 0:
+            self.wins += 1
+        elif value < 0:
+            self.losses += 1
+        else:
+            self.pushes += 1
+
+    def as_dict(self, rank: int) -> dict:
+        low, high = confidence_interval_95(self.ev_series)
+        return {
+            "rank": rank,
+            "id": self.id,
+            "key": self.key,
+            "label": self.label,
+            "hands": self.hands,
+            "net": round(self.net, 2),
+            "ev_per_hand": round(self.ev_per_hand, 4),
+            "ci95_per_hand": [round(low, 4), round(high, 4)],
+            "wins": self.wins,
+            "losses": self.losses,
+            "pushes": self.pushes,
+            "tunable": self.tunable,
+            "adaptive": self.adaptive,
+            "params_initial": {
+                name: round(value, 3) for name, value in self.params_initial.items()
+            },
+            "params": (
+                {name: round(value, 3) for name, value in self.tuner.snapshot().items()}
+                if self.tuner
+                else {}
+            ),
+            "adaptations": [change.as_dict() for change in self.adaptations],
+        }
+
+
+@dataclass
+class PairingResult:
+    """Iki ajan arasindaki eslesmenin ozeti (denetim/izleme icin)."""
+
+    a: str
+    b: str
+    hands: int
+    net_a: float
+    net_b: float
+
+    def as_dict(self) -> dict:
+        return {
+            "a": self.a,
+            "b": self.b,
+            "hands": self.hands,
+            "net_a": round(self.net_a, 2),
+            "net_b": round(self.net_b, 2),
+        }
+
+
+@dataclass
+class SimulationReport:
+    variant: str
+    mode: str
+    hands_per_pair: int
+    seed: int
+    participants: list[SimParticipant]
+    pairings: list[PairingResult]
+    elapsed_ms: float = 0.0
+    notes: list[str] = field(default_factory=list)
+
+    @property
+    def total_hands(self) -> int:
+        return sum(pairing.hands for pairing in self.pairings)
+
+    def leaderboard(self) -> list[SimParticipant]:
+        return sorted(
+            self.participants,
+            key=lambda p: (p.ev_per_hand, p.net),
+            reverse=True,
+        )
+
+    def as_dict(self) -> dict:
+        ranked = self.leaderboard()
+        return {
+            "variant": self.variant,
+            "mode": self.mode,
+            "hands_per_pair": self.hands_per_pair,
+            "total_hands": self.total_hands,
+            "seed": self.seed,
+            "elapsed_ms": round(self.elapsed_ms, 1),
+            "leaderboard": [p.as_dict(rank) for rank, p in enumerate(ranked, start=1)],
+            "pairings": [pairing.as_dict() for pairing in self.pairings],
+            "notes": list(self.notes),
+            "zero_sum_check": round(sum(p.net for p in self.participants), 6),
+        }
+
+
+# ---------------------------------------------------------------------
+# Hazirlik
+# ---------------------------------------------------------------------
+def _prepare_agent(key: str, variant: str, adaptive: bool, fast: bool) -> SimParticipant:
+    """Ajani kurar, simulasyon butcesini ayarlar ve (gerekirse) tuner baglar.
+
+    ``fast`` acikken pahali ajanlarin butceleri kucultulur; boylece cok elli
+    simulasyonlar makul surede tamamlanir. Bu ayar her iki modda da aynidir,
+    dolayisiyla karsilastirma adil kalir.
+    """
+    agent = create_agent(key, variant)
+
+    if fast:
+        from poker.agents.equity_agent import EquityAgent
+        from poker.agents.mcts import MCTSAgent
+
+        if isinstance(agent, EquityAgent):
+            agent.samples = min(agent.samples, 60)
+        elif isinstance(agent, MCTSAgent):
+            agent.iterations = min(agent.iterations, 120)
+
+    # Tuner her iki modda da baglanir: baslangic parametreleri ayni olsun.
+    # Sabit modda ``observe`` hic cagrilmaz, yani parametreler degismez.
+    tuner = bind_tuner(agent)
+    return SimParticipant(
+        index=-1,
+        key=key,
+        label=agent.label_tr,
+        agent=agent,
+        tuner=tuner,
+        adaptive=adaptive,
+        params_initial=tuner.snapshot() if tuner else {},
+    )
+
+
+def run_simulation(
+    variant: str,
+    agent_keys: list[str],
+    hands_per_pair: int = 40,
+    mode: str = "fixed",
+    seed: int = 42,
+    fast: bool = True,
+    adapt_window: int = 8,
+) -> SimulationReport:
+    """4 (veya daha fazla) ajani round-robin ligde oynatir.
+
+    Parametreler
+    ------------
+    variant : "kuhn" | "leduc" | "holdem"
+    agent_keys : ajan anahtarlari (ayni anahtar birden fazla kez verilebilir)
+    hands_per_pair : her eslesmede oynanan el sayisi
+    mode : "fixed" (sabit strateji) | "adaptive" (kendini guncelleyen)
+    seed : tekrarlanabilirlik tohumu
+    fast : pahali ajanlarin butcelerini kucult (varsayilan acik)
+    adapt_window : adaptif modda kac elde bir guncelleme yapilacagi
+    """
+    if mode not in MODES:
+        raise ValueError(f"bilinmeyen mod '{mode}'. Gecerli: {MODES}")
+    if not 2 <= len(agent_keys) <= 6:
+        raise ValueError("2 ile 6 arasinda ajan gerekli")
+    if hands_per_pair < 1:
+        raise ValueError("hands_per_pair pozitif olmali")
+    if len(set(agent_keys)) == 1 and len(agent_keys) > 1:
+        pass  # ayni tip ajanlar yarisabilir; engellemiyoruz
+
+    game: LimitPoker = get_game(variant)
+    adaptive = mode == "adaptive"
+    rng = random.Random(seed)
+
+    participants = [
+        _prepare_agent(key, variant, adaptive, fast) for key in agent_keys
+    ]
+    for position, participant in enumerate(participants):
+        participant.index = position
+
+    # Adaptif penceresi simulasyon boyutuna gore ayarlanir.
+    if adaptive:
+        for participant in participants:
+            if participant.tuner is not None:
+                participant.tuner.window = max(2, min(adapt_window, hands_per_pair))
+
+    pairings: list[PairingResult] = []
+    started = time.perf_counter()
+
+    for first, second in itertools.combinations(range(len(participants)), 2):
+        pairing = _play_pairing(
+            game=game,
+            participants=participants,
+            first=first,
+            second=second,
+            hands=hands_per_pair,
+            rng=rng,
+        )
+        pairings.append(pairing)
+
+    elapsed = (time.perf_counter() - started) * 1000
+
+    notes = _build_notes(participants, mode)
+    return SimulationReport(
+        variant=variant,
+        mode=mode,
+        hands_per_pair=hands_per_pair,
+        seed=seed,
+        participants=participants,
+        pairings=pairings,
+        elapsed_ms=elapsed,
+        notes=notes,
+    )
+
+
+def _play_pairing(
+    game: LimitPoker,
+    participants: list[SimParticipant],
+    first: int,
+    second: int,
+    hands: int,
+    rng: random.Random,
+) -> PairingResult:
+    """Iki ajan arasinda ``hands`` el oynatir; koltuklar el bazinda degisir."""
+    a = participants[first]
+    b = participants[second]
+    net_a = 0.0
+    net_b = 0.0
+
+    for hand_index in range(hands):
+        # Tek el: kim 0. koltukta oturacak? Her elde degistir.
+        swap = hand_index % 2 == 1
+        seat_agents = (b.agent, a.agent) if swap else (a.agent, b.agent)
+        _, record = play_hand(game, seat_agents, rng)
+
+        for seat in (0, 1):
+            participant = b if (seat == 0) == swap else a
+            value = record.returns[seat]
+            participant.record(value)
+            if participant.adaptive and participant.tuner is not None:
+                changes = participant.tuner.observe(value)
+                if changes:
+                    participant.adaptations.extend(changes)
+                    participant.last_reason = changes[-1].reason
+
+        net_b += record.returns[0] if swap else record.returns[1]
+        net_a += record.returns[1] if swap else record.returns[0]
+
+    return PairingResult(a=a.id, b=b.id, hands=hands, net_a=net_a, net_b=net_b)
+
+
+def _build_notes(participants: list[SimParticipant], mode: str) -> list[str]:
+    notes = [
+        "Motor heads-up oldugu icin 4 ajan round-robin ligde oynatilir; "
+        "her ajan diger uc ajanla ayri ayri eslesir ve koltuklar el bazinda degisir.",
+    ]
+    if mode == "adaptive":
+        notes.append(
+            "Adaptif mod: her ajan yalnizca kendi net sonucunu gozlemler; "
+            "parametreleri (1+1) tepe tirmanisi + adim sondurme ile gunceller. "
+            "Parametre degisikligi, performansin arttigi anlamina gelmez."
+        )
+        notes.append(
+            "Dikkat: poker sonuclari cok gurultuludur (tek el sapmasi ~1.4 fis). "
+            "Kisa kosularda sabit ve adaptif arasindaki fark genellikle istatistiksel "
+            "olarak anlamsizdir; ayni tohumla degil, cok tohumla karsilastirin."
+        )
+    else:
+        notes.append(
+            "Sabit mod: parametreler baslangic degerinde donar; ajanlar strateji degistirmez."
+        )
+
+    frozen = [p for p in participants if not p.tunable]
+    if frozen and mode == "adaptive":
+        labels = ", ".join(sorted({p.label for p in frozen}))
+        notes.append(
+            f"Su ajanlarin ayarlanabilir parametresi yok, bu yuzden adapte olamaz: {labels}. "
+            "Bu bir eksiklik degil, tasarim gercegidir (denge/deterministik optimum)."
+        )
+    if mode == "adaptive" and not any(p.adaptations for p in participants):
+        notes.append(
+            "Hicbir parametre degismedi: pencere dolmadi ya da skor farki adim atmaya yetmedi."
+        )
+    return notes
+
+
+__all__ = [
+    "MODES",
+    "PairingResult",
+    "SimParticipant",
+    "SimulationReport",
+    "run_simulation",
+]
