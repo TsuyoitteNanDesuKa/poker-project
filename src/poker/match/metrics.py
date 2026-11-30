@@ -78,6 +78,84 @@ def profile_value(game: LimitPoker, policy_fn: PolicyFn) -> tuple[float, float]:
     return (acc[0] / n, acc[1] / n)
 
 
+def _best_response_value(
+    game: LimitPoker, policy_fn: PolicyFn, responding_player: int
+) -> float:
+    """Perfect-recall best response against a fixed behavioral policy."""
+    deals = game.enumerate_deals()
+    groups: dict[str, list[tuple[LimitPokerState, float]]] = {}
+
+    def collect(state: LimitPokerState, reach: float) -> None:
+        if state.is_terminal:
+            return
+        player = state.current_player()
+        actions = state.legal_actions()
+        if player == responding_player:
+            groups.setdefault(state.information_set(player), []).append((state, reach))
+            for action in actions:
+                collect(state.apply(action), reach)
+            return
+
+        distribution = policy_fn(state, player)
+        for action in actions:
+            probability = distribution.get(action, 0.0)
+            if probability > 0.0:
+                collect(state.apply(action), reach * probability)
+
+    chance_weight = 1.0 / len(deals)
+    for deal in deals:
+        collect(game.state_from_deal(deal), chance_weight)
+
+    best_response: dict[str, Action] = {}
+    ordered_groups = sorted(
+        groups.items(),
+        key=lambda item: len(item[1][0][0].history),
+        reverse=True,
+    )
+
+    for key, occurrences in ordered_groups:
+        actions = occurrences[0][0].legal_actions()
+
+        def value(state: LimitPokerState) -> float:
+            if state.is_terminal:
+                return state.returns()[responding_player]
+            player = state.current_player()
+            legal = state.legal_actions()
+            if player == responding_player:
+                selected = best_response.get(state.information_set(player))
+                if selected is None:
+                    raise RuntimeError("best-response bilgi kumesi sirasi gecersiz")
+                return value(state.apply(selected))
+            distribution = policy_fn(state, player)
+            return sum(
+                distribution.get(action, 0.0) * value(state.apply(action))
+                for action in legal
+            )
+
+        action_values = {
+            action: sum(weight * value(state.apply(action)) for state, weight in occurrences)
+            for action in actions
+        }
+        best_response[key] = max(action_values, key=action_values.get)
+
+    def response_policy(state: LimitPokerState, player: int) -> dict[Action, float]:
+        if player != responding_player:
+            return policy_fn(state, player)
+        action = best_response[state.information_set(player)]
+        return {candidate: float(candidate == action) for candidate in state.legal_actions()}
+
+    return profile_value(game, response_policy)[responding_player]
+
+
+def profile_exploitability(game: LimitPoker, policy_fn: PolicyFn) -> float:
+    """Exact NashConv for an enumerable two-player zero-sum game."""
+    if not game.enumerable:
+        raise ValueError("exploitability yalnizca numaralandirilabilir oyunlarda hesaplanir")
+    response_0 = _best_response_value(game, policy_fn, responding_player=0)
+    response_1 = _best_response_value(game, policy_fn, responding_player=1)
+    return response_0 + response_1
+
+
 def average(values: Iterable[float]) -> float:
     seq = list(values)
     return mean(seq)

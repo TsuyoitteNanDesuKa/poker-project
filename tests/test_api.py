@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from poker.api.app import app
+from poker.api.app import app, store
 
 
 @pytest.fixture()
@@ -21,15 +21,25 @@ def test_config_lists_variants_and_agents(client: TestClient):
     assert {a["key"] for a in body["agents"]} >= {
         "random",
         "heuristic",
+        "tight_passive",
+        "loose_aggressive",
+        "opponent_model",
+        "bandit",
         "minimax",
         "mcts",
+        "ismcts",
         "cfr",
+        "epsilon_nash",
         "equity",
     }
 
     variants = {v["key"]: v for v in body["variants"]}
     assert variants["holdem"]["rules"]["num_deals"] is None  # numaralandirilamaz
     assert "cfr" not in variants["holdem"]["agents"]
+    assert "epsilon_nash" not in variants["holdem"]["agents"]
+    assert {"tight_passive", "loose_aggressive", "opponent_model", "bandit", "ismcts"} <= set(
+        variants["holdem"]["agents"]
+    )
 
 
 def test_health_endpoint(client: TestClient):
@@ -52,6 +62,31 @@ def test_session_can_be_created_and_viewed(client: TestClient):
     fetched = client.get(f"/api/session/{session['session_id']}")
     assert fetched.status_code == 200
     assert fetched.json()["session_id"] == session["session_id"]
+
+
+@pytest.mark.parametrize("agent_key", ["opponent_model", "bandit"])
+def test_online_agents_learn_during_human_session(client: TestClient, agent_key: str):
+    session = client.post(
+        "/api/session",
+        json={"variant": "kuhn", "agent_key": agent_key, "human_seat": 0, "seed": 15},
+    ).json()
+    session_id = session["session_id"]
+    view = session
+
+    for _ in range(6):
+        if view["state"]["is_terminal"]:
+            break
+        legal = {action["kind"] for action in view["state"]["legal_actions"]}
+        kind = "check" if "check" in legal else "call"
+        response = client.post(
+            f"/api/session/{session_id}/action", json={"kind": kind}
+        )
+        assert response.status_code == 200
+        view = response.json()
+
+    agent = store.get(session_id).agent
+    learning = agent.learning_summary()
+    assert "human" in learning
 
 
 def test_unknown_session_returns_404(client: TestClient):
@@ -142,6 +177,18 @@ def test_benchmark_rejects_unknown_agent(client: TestClient):
         json={"variant": "kuhn", "agent_a": "yok", "agent_b": "random", "hands": 10},
     )
     assert response.status_code == 400
+
+
+def test_exploitability_endpoint_reports_epsilon_nash_metrics(client: TestClient):
+    response = client.post(
+        "/api/exploitability",
+        json={"variant": "kuhn", "epsilon": 0.1, "iterations": 200},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["epsilon"] == pytest.approx(0.1)
+    assert "nash_conv" in body
+    assert body["player_0_value"] == pytest.approx(-1 / 18, abs=0.02)
 
 
 def test_index_page_is_served(client: TestClient):

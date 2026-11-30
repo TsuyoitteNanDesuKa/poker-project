@@ -46,6 +46,8 @@ def play_hand(
     rng: random.Random,
 ) -> tuple[LimitPokerState, HandRecord]:
     """Bir eli oynatir; ajan ciktisinin yasal oldugunu dogrular."""
+    agents[0].set_opponent(agents[1].key)
+    agents[1].set_opponent(agents[0].key)
     state = game.initial_state(rng)
     log: list[dict] = []
 
@@ -62,6 +64,7 @@ def play_hand(
                 f"{agents[player].key} yasal olmayan aksiyon dondurdu: {action}. "
                 f"Yasal: {[str(a) for a in legal]}"
             )
+        agents[1 - player].observe_opponent_action(action, agents[player].key)
         log.append(
             {
                 "player": player,
@@ -71,6 +74,10 @@ def play_hand(
             }
         )
         state = state.apply(action)
+
+    returns = state.returns()
+    for seat, agent in enumerate(agents):
+        agent.observe_result(returns[seat])
 
     showdown = state.progress.folded is None
     return state, HandRecord(

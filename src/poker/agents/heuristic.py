@@ -41,6 +41,17 @@ class HeuristicProfile:
 
 STRENGTH_LABELS = ("dusuk", "orta", "yuksek")
 
+TIGHT_PASSIVE_PROFILE = HeuristicProfile(
+    aggression=(0.0, 0.08, 0.30),
+    call=(0.0, 0.15, 0.55),
+    raise_pair=0.55,
+)
+LOOSE_AGGRESSIVE_PROFILE = HeuristicProfile(
+    aggression=(0.30, 0.72, 0.98),
+    call=(0.30, 0.75, 0.98),
+    raise_pair=1.0,
+)
+
 
 @dataclass
 class HeuristicAgent(BaseAgent):
@@ -106,6 +117,15 @@ class HeuristicAgent(BaseAgent):
         return 2
 
     def act(self, state: LimitPokerState, player: int, rng: random.Random) -> Action:
+        return self.act_with_profile(state, player, rng, self.profile)
+
+    def act_with_profile(
+        self,
+        state: LimitPokerState,
+        player: int,
+        rng: random.Random,
+        profile: HeuristicProfile,
+    ) -> Action:
         legal = state.legal_actions()
         if not legal:
             raise RuntimeError("terminal durumda aksiyon istenemez")
@@ -118,10 +138,10 @@ class HeuristicAgent(BaseAgent):
         folds = [a for a in legal if a.kind is ActionKind.FOLD]
 
         if aggressive:
-            p_raise = self.profile.raise_pair if is_pair else self.profile.aggression[bucket]
+            p_raise = profile.raise_pair if is_pair else profile.aggression[bucket]
             if rng.random() < p_raise:
                 return aggressive[-1]  # en buyuk yukseltme
-            if calls and rng.random() < self.profile.call[bucket]:
+            if calls and rng.random() < profile.call[bucket]:
                 return calls[0]
             if folds:
                 return folds[0]
@@ -130,7 +150,7 @@ class HeuristicAgent(BaseAgent):
             return calls[0]
 
         if calls:
-            if rng.random() < self.profile.call[bucket]:
+            if rng.random() < profile.call[bucket]:
                 return calls[0]
             if folds:
                 return folds[0]
@@ -151,3 +171,19 @@ class HeuristicAgent(BaseAgent):
             f"El gucu {strength:.2f} ({label}) olarak olculdu; "
             f"profilin {action.kind.value} esigine gore secim yapildi."
         )
+
+
+@dataclass
+class TightPassiveAgent(HeuristicAgent):
+    key = "tight_passive"
+    label_tr = "Siki-Pasif"
+    description_tr = "Zayif ve orta ellerde temkinli oynar; guclu elle deger alir."
+    profile: HeuristicProfile = field(default_factory=lambda: TIGHT_PASSIVE_PROFILE)
+
+
+@dataclass
+class LooseAggressiveAgent(HeuristicAgent):
+    key = "loose_aggressive"
+    label_tr = "Gevsek-Agresif"
+    description_tr = "Daha genis el araligiyla sik bahis ve yukseltme dener."
+    profile: HeuristicProfile = field(default_factory=lambda: LOOSE_AGGRESSIVE_PROFILE)

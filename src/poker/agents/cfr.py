@@ -148,6 +148,53 @@ class CFRAgent(BaseAgent):
         return self.average_strategy(state.information_set(player), state.legal_actions())
 
 
+@dataclass
+class EpsilonNashAgent(BaseAgent):
+    """CFR stratejisinin kontrollu ve ölçülebilir biçimde gürültülü sürümü."""
+
+    key = "epsilon_nash"
+    label_tr = "Epsilon-Nash Karışımı"
+    description_tr = (
+        "CFR politikasını küçük bir uniform aksiyon olasılığıyla karıştırır; "
+        "denge stratejisinin kontrollü sapmasını gösterir."
+    )
+    cfr: CFRAgent
+    epsilon: float = 0.05
+
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.epsilon <= 1.0:
+            raise ValueError("epsilon 0..1 araliginda olmali")
+
+    def policy(self, state: LimitPokerState, player: int) -> dict[Action, float]:
+        strategy = self.cfr.policy(state, player)
+        uniform = self.epsilon / len(strategy)
+        return {
+            action: (1.0 - self.epsilon) * probability + uniform
+            for action, probability in strategy.items()
+        }
+
+    def act(self, state: LimitPokerState, player: int, rng: random.Random) -> Action:
+        strategy = self.policy(state, player)
+        threshold = rng.random()
+        cumulative = 0.0
+        for action, probability in strategy.items():
+            cumulative += probability
+            if threshold <= cumulative:
+                return action
+        return next(reversed(strategy))
+
+    def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
+        distribution = self.policy(state, player)
+        detail = ", ".join(
+            f"{candidate.label_tr}: {probability:.0%}"
+            for candidate, probability in distribution.items()
+        )
+        return (
+            f"CFR dagilimina %{self.epsilon:.0%} uniform gurultu eklendi -> {detail}. "
+            "Secim bu karisimdan orneklendi."
+        )
+
+
 _TRAINED_CACHE: dict[tuple[str, int, int], CFRAgent] = {}
 _CACHE_LOCK = threading.Lock()
 

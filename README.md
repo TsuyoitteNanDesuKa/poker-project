@@ -14,12 +14,12 @@ gecis testi, istatistiksel oracle) gercek kod uzerinde uygulanmistir.
 | Ozellik | Aciklama |
 | --- | --- |
 | Oynanabilir masa | **Texas Hold'em** (asil), Kuhn ve Leduc poker; tarayicida, kurulum gerektirmeyen arayuz |
-| 6 AI ajanı | Rastgele, kural tabanli, **equity/pot odds**, minimax, MCTS, CFR (denge stratejisi) |
+| 12 AI ajan secenegi | Rastgele, 3 kural profili, rakip modelleme, bandit, **equity/pot odds**, minimax, MCTS/IS-MCTS, CFR/Epsilon-Nash |
 | Koc paneli | Ayni duruma yaklasimlarin onerisi + kazanma sansi + pot odds + tavsiye |
 | Gerekce akisi | Rakibin her hamlesinin arkasindaki hesaplama, Turkce |
 | Kiyaslama | Iki ajan cok el oynar; el basi getiri + %95 guven araligi + anlamlilik karari |
 | **Simulasyon** | 4 ajan round-robin ligde oynar; **sabit** ya da **adaptif** strateji; adaptasyon izi |
-| Test paketi | 220+ test, ~%91 kapsam; metamorfik + kombinatoryal + API testleri |
+| Test paketi | 237 test, %93 satir kapsami; metamorfik + kombinatoryal + API + ajan davranis testleri |
 
 ---
 
@@ -56,10 +56,13 @@ Dort ajan secilir, belirlenen sayida el oynanir:
 - **Round-robin lig**: her ajan diger ucuyle ayri ayri eslesir (6 eslesme), koltuklar
   el bazinda degisir. Her ajan esit sayida el oynar. (Motor heads-up oldugu icin
   4'lu masa yerine lig secildi; bkz. ROADMAP D11.)
-- **Sabit strateji**: parametreler baslangic degerinde kalir.
-- **Adaptif strateji**: her ajan kendi net sonucunu gozlemler, pencere (varsayilan 8 el)
+- **Sabit strateji**: tuner parametreleri degismez; online ogrenme ajanlari dondurulur.
+- **Adaptif strateji**: tuner ajanlari kendi net sonucunu gozlemler, pencere (varsayilan 8 el)
   dolunca parametrelerini gunceller. Her degisiklik *hangi elde, hangi parametre, neden*
   diye kaydedilir.
+- **Rakip modelleyen** rakibin aksiyon frekanslarini izler.
+- **Bandit ajanı** UCB ile her rakibe karsi ayri profil istatistikleri tutar; sabit modda
+  dengeli profil kullanir, adaptif modda secimlerini el sonu getirisiyle gunceller.
 
 | Ajan | Ayarlanan parametre |
 | --- | --- |
@@ -67,16 +70,18 @@ Dort ajan secilir, belirlenen sayida el oynanir:
 | Equity | bahis esigi, yukseltme marji |
 | MCTS | kesif sabiti (UCT) |
 | Rastgele | bahis egilimi |
-| Minimax, CFR | yok → **adapte olamaz** (raporda belirtilir) |
+| Rakip modelleyen | rakip aksiyon frekanslari (yalniz adaptif modda) |
+| Bandit | strateji profili secimi (UCB; rakip basina) |
+| Minimax, CFR, IS-MCTS ve epsilon karisimi | tuner knob'u yok |
 
 **Yontem:** (1+1) tepe tirmanisi + adim sondurme + anlamlilik kapisi. Dusus,
 `z x standart hata`dan kucukse gurultu sayilir ve yon degistirilmez.
 
 > **Durustluk notu.** Poker cok gurultuludur (tek el sapmasi ~1.4 fis). Olcumde
 > (Kuhn, 12 tohum x 120 el/eslesme) adaptif ve sabit mod arasindaki fark **hicbir ajan
-> icin istatistiksel olarak anlamli cikmadi** (|fark| < 2 SE). Adaptasyon mekanigi
-> calisiyor ve izleniyor; ancak bu kosullarda "adaptif daha iyi" denemez. Daha fazla
-> el ve tohumla karsilastirin.
+> icin istatistiksel olarak anlamli cikmadi** (|fark| < 2 SE; bu eski tuner ajanlarini
+> kapsayan olcumdur). Yeni online ajanlar ayrica cok tohumlu olculmelidir; bu kosullarda
+> "adaptif daha iyi" denemez.
 
 ### Texas Hold'em akisi
 
@@ -97,22 +102,28 @@ Her tur basina 1 bahis + 3 yukseltme (limit). BB preflop'ta opsiyonunu kullanabi
 | Ajan | Nasil karar verir? | Eksik bilgiye saygi |
 | --- | --- | --- |
 | Rastgele | Yasal aksiyonlardan esit olasilikla secer | - |
-| Kural tabanli | El gucu esikleri (siki-saldirgan profil) | Evet |
+| Kural tabanli | El gucu esikleri (dengeli, siki-pasif veya gevsek-agresif profil) | Evet |
 | Equity / pot odds | Kazanma sansini tahmin eder, pot odds ile karsilastirir | Evet |
+| Rakip modelleyen | Gozlenen fold ve bet/raise oranlarina gore esikleri ayarlar | Evet |
+| Bandit | UCB ile profilleri rakip basina dener ve secimini ogrenerek yapar | Evet |
 | Minimax | Alfa-beta budamali, rakibin elini de gorur | **Hayir** (ust sinir) |
 | MCTS | Her simulasyonda gizli kartlari yeniden ornekler, UCT ile arar | Evet |
-| CFR | Counterfactual Regret Minimization ile denge stratejisi | Evet |
+| IS-MCTS | Ayni bilgi kumesindeki arama istatistiklerini paylasir | Evet |
+| CFR / Epsilon-Nash | CFR dengesi veya kontrollu uniform karisim | Evet |
+
+Epsilon-Nash'taki `epsilon`, uniform aksiyon karisiminin agirligidir; tek basina
+denge garantisi vermez. Kuhn/Leduc icin `/api/exploitability`, CFR karisiminin
+NashConv olcumunu ve oyun degerini raporlar.
 
 Hangi varyantta hangi ajan?
 
-| | Rastgele | Kural | Equity | MCTS | Minimax | CFR |
-| --- | --- | --- | --- | --- | --- | --- |
-| Kuhn | + | + | + | + | + | + |
-| Leduc | + | + | + | + | + | + |
-| Texas Hold'em | + | + | + | + | - | - |
+| Varyant | Sunulan ajanlar |
+| --- | --- |
+| Kuhn / Leduc | Tum ajanlar: profil cesitleri, rakip modelleme, bandit, Equity, Minimax, MCTS/IS-MCTS, CFR ve Epsilon-Nash |
+| Texas Hold'em | Random, heuristic profilleri, rakip modelleme, bandit, Equity, MCTS ve IS-MCTS |
 
-Texas Hold'em'de minimax ve CFR sunulmaz: minimax'ta tam agac cok buyuk, CFR'de
-bilgi kumesi sayisi patlar. Bu ikisini sunmak yaniltici sonuc verirdi.
+Texas Hold'em'de minimax, CFR ve Epsilon-Nash sunulmaz: minimax'ta tam agac cok buyuk,
+CFR'de bilgi kumesi sayisi patlar. Bunlari sunmak yaniltici sonuc verirdi.
 
 **Neden minimax adil degil?** Poker eksik bilgi oyunudur; minimax rakibin kartini
 bildigini varsayar. Bu yuzden onu "teorik ust sinir" olarak kullaniyoruz, gercek
@@ -135,11 +146,12 @@ src/poker/
     hand_eval.py 7 karttan en iyi 5'li el (Texas Hold'em)
     equity.py    Monte Carlo kazanma olasiligi
     games.py     KUHN, LEDUC ve HOLDEM kural setleri
-  agents/      random, heuristic, equity, minimax, mcts, cfr
+  agents/      random, heuristic profilleri, rakip modeli, bandit, equity,
+               minimax, MCTS/IS-MCTS, CFR/Epsilon-Nash
   explain/     koc: equity, pot odds, yaklasim karsilastirmasi, Turkce gerekce
   match/       el oynatma, cok elli mac, %95 guven araligi, kesin profil degeri
   api/         FastAPI uclari + static/ (index.html, app.js, style.css)
-tests/         11 dosya: kart, motor, Kuhn, Leduc, Hold'em, el degerlendirme,
+tests/         12 dosya: kart, motor, Kuhn, Leduc, Hold'em, el degerlendirme,
                metamorfik, kombinatoryal, ajanlar, koc, API
 run.py         gelistirme sunucusu
 ```

@@ -17,9 +17,10 @@ Boylece:
 
 Sabit vs adaptif
 ----------------
-Iki mod da **ayni baslangic parametreleriyle** yola cikar. Tek fark, adaptif
-modda ajanin kendi parametrelerini gozlenen sonuca gore guncellemesidir. Bu,
-"ogrenmenin etkisi" olcumunu adil bir A/B karsilastirmasi yapar.
+Iki mod da **ayni baslangic parametreleriyle** yola cikar. Adaptif mod tuner
+parametrelerini ve online ogrenme ajanlarini etkinlestirir; sabit mod tuner'i
+calistirmaz, Bandit'i dengeli profilde tutar ve rakip modelinin gozlemlerini
+kapatarak adil bir A/B karsilastirmasi saglar.
 """
 
 from __future__ import annotations
@@ -71,7 +72,9 @@ class SimParticipant:
 
     @property
     def tunable(self) -> bool:
-        return self.tuner is not None
+        return self.tuner is not None or (
+            self.adaptive and self.agent.learns_online
+        )
 
     @property
     def ev_per_hand(self) -> float:
@@ -113,6 +116,7 @@ class SimParticipant:
                 else {}
             ),
             "adaptations": [change.as_dict() for change in self.adaptations],
+            "learning": self.agent.learning_summary(),
         }
 
 
@@ -185,14 +189,18 @@ def _prepare_agent(key: str, variant: str, adaptive: bool, fast: bool) -> SimPar
     dolayisiyla karsilastirma adil kalir.
     """
     agent = create_agent(key, variant)
+    agent.set_adaptive(adaptive)
 
     if fast:
         from poker.agents.equity_agent import EquityAgent
+        from poker.agents.ismcts import InformationSetMCTSAgent
         from poker.agents.mcts import MCTSAgent
 
         if isinstance(agent, EquityAgent):
             agent.samples = min(agent.samples, 60)
         elif isinstance(agent, MCTSAgent):
+            agent.iterations = min(agent.iterations, 120)
+        elif isinstance(agent, InformationSetMCTSAgent):
             agent.iterations = min(agent.iterations, 120)
 
     # Tuner her iki modda da baglanir: baslangic parametreleri ayni olsun.
@@ -327,9 +335,10 @@ def _build_notes(participants: list[SimParticipant], mode: str) -> list[str]:
     ]
     if mode == "adaptive":
         notes.append(
-            "Adaptif mod: her ajan yalnizca kendi net sonucunu gozlemler; "
-            "parametreleri (1+1) tepe tirmanisi + adim sondurme ile gunceller. "
-            "Parametre degisikligi, performansin arttigi anlamina gelmez."
+            "Adaptif mod: tuner kullanan ajanlar kendi net sonucuna gore "
+            "(1+1) tepe tirmanisi + adim sondurme uygular; Rakip Modelleyen aksiyon "
+            "frekanslarini, Bandit ise el getirisini kullanir. "
+            "Ogrenme/parametre degisikligi, performansin arttigi anlamina gelmez."
         )
         notes.append(
             "Dikkat: poker sonuclari cok gurultuludur (tek el sapmasi ~1.4 fis). "
@@ -348,7 +357,10 @@ def _build_notes(participants: list[SimParticipant], mode: str) -> list[str]:
             f"Su ajanlarin ayarlanabilir parametresi yok, bu yuzden adapte olamaz: {labels}. "
             "Bu bir eksiklik degil, tasarim gercegidir (denge/deterministik optimum)."
         )
-    if mode == "adaptive" and not any(p.adaptations for p in participants):
+    if mode == "adaptive" and not any(
+        p.adaptations or (p.adaptive and p.agent.learns_online)
+        for p in participants
+    ):
         notes.append(
             "Hicbir parametre degismedi: pencere dolmadi ya da skor farki adim atmaya yetmedi."
         )

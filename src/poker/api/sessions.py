@@ -78,6 +78,8 @@ class Session:
         explanation = ""
         if agent is not None:
             explanation = self.coach.explain_action(self.state, seat, agent, action)
+        else:
+            self.agent.observe_opponent_action(action, "human")
         self.state = self.state.apply(action)
         self.add_event(
             {
@@ -132,6 +134,7 @@ class Session:
         returns = self.state.returns()
         for seat in (0, 1):
             self.score[seat] += returns[seat]
+        self.agent.observe_result(returns[self.opponent_seat])
         self.hands += 1
         self._settled = True
         self.add_event(
@@ -155,6 +158,7 @@ class Session:
         return "Berabere: 0 fiş."
 
     def start_hand(self) -> None:
+        self.agent.set_opponent("human")
         self.state = self.new_state()
         self.events.clear()
         self._settled = False

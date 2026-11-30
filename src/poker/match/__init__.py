@@ -4,6 +4,7 @@ from poker.match.metrics import (
     confidence_interval_95,
     is_significant,
     mean,
+    profile_exploitability,
     profile_value,
     stdev,
 )
@@ -33,6 +34,7 @@ __all__ = [
     "confidence_interval_95",
     "is_significant",
     "profile_value",
+    "profile_exploitability",
     "MODES",
     "PairingResult",
     "SimParticipant",

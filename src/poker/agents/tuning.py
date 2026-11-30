@@ -213,7 +213,7 @@ def bind_tuner(agent) -> Tuner | None:
     from poker.agents.mcts import MCTSAgent
     from poker.agents.random_agent import RandomAgent
 
-    if isinstance(agent, HeuristicAgent):
+    if isinstance(agent, HeuristicAgent) and agent.key == HeuristicAgent.key:
         mid_aggression = agent.profile.aggression[1]
         mid_call = agent.profile.call[1]
 

@@ -277,5 +277,21 @@ def test_holdem_simulation_works_with_all_supported_agents():
     assert len(data["leaderboard"]) == 4
 
 
+def test_online_agents_obey_fixed_and_adaptive_simulation_modes():
+    keys = ["opponent_model", "bandit"]
+    fixed = run_simulation("kuhn", keys, hands_per_pair=8, mode="fixed", seed=17)
+    adaptive = run_simulation("kuhn", keys, hands_per_pair=8, mode="adaptive", seed=17)
+
+    fixed_rows = {row["key"]: row for row in fixed.as_dict()["leaderboard"]}
+    adaptive_rows = {row["key"]: row for row in adaptive.as_dict()["leaderboard"]}
+    assert all(not row["learning"] for row in fixed_rows.values())
+    assert all(row["tunable"] for row in adaptive_rows.values())
+    assert adaptive_rows["opponent_model"]["learning"]["bandit"]
+    learned_hands = sum(
+        arm["hands"] for arm in adaptive_rows["bandit"]["learning"]["opponent_model"].values()
+    )
+    assert 0 < learned_hands <= 8
+
+
 def test_modes_constant_is_exposed():
     assert set(MODES) == {"fixed", "adaptive"}

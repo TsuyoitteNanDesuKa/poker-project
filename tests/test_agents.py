@@ -7,14 +7,22 @@ import random
 import pytest
 
 from poker.agents import AGENT_METADATA, agent_catalog, create_agent
-from poker.agents.cfr import CFRAgent
-from poker.agents.heuristic import HeuristicAgent, HeuristicProfile
+from poker.agents.bandit import BanditAgent
+from poker.agents.cfr import CFRAgent, EpsilonNashAgent
+from poker.agents.heuristic import (
+    HeuristicAgent,
+    HeuristicProfile,
+    LooseAggressiveAgent,
+    TightPassiveAgent,
+)
+from poker.agents.ismcts import InformationSetMCTSAgent
 from poker.agents.minimax import MinimaxAgent
 from poker.agents.mcts import MCTSAgent
+from poker.agents.opponent_model import OpponentModelAgent
 from poker.agents.random_agent import RandomAgent
 from poker.core.actions import Action, ActionKind
 from poker.core.games import KUHN, LEDUC
-from poker.match.metrics import profile_value
+from poker.match.metrics import profile_exploitability, profile_value
 from poker.match.runner import play_match
 from tests.helpers import iter_tree, kuhn_deal
 
@@ -47,12 +55,35 @@ def test_create_agent_rejects_unknown_key():
 
 def test_agent_metadata_matches_catalog():
     keys = {item["key"] for item in AGENT_METADATA}
-    assert keys == {"random", "heuristic", "minimax", "mcts", "cfr", "equity"}
+    assert keys == {
+        "random",
+        "heuristic",
+        "tight_passive",
+        "loose_aggressive",
+        "opponent_model",
+        "bandit",
+        "minimax",
+        "mcts",
+        "ismcts",
+        "cfr",
+        "epsilon_nash",
+        "equity",
+    }
 
 
 def test_holdem_catalog_excludes_cfr_and_minimax():
     keys = set(agent_catalog("holdem"))
-    assert keys == {"random", "heuristic", "equity", "mcts"}
+    assert keys == {
+        "random",
+        "heuristic",
+        "tight_passive",
+        "loose_aggressive",
+        "opponent_model",
+        "bandit",
+        "equity",
+        "mcts",
+        "ismcts",
+    }
 
 
 def test_heuristic_profile_validates_probabilities():
@@ -77,6 +108,115 @@ def test_heuristic_raises_with_strong_hand_more_often():
         if agent.act(weak, 0, rng).kind is ActionKind.BET:
             weak_bets += 1
     assert strong_bets > weak_bets
+
+
+def test_heuristic_profiles_make_distinct_decisions():
+    state = KUHN.state_from_deal(kuhn_deal(12, 11))
+    tight = TightPassiveAgent()
+    loose = LooseAggressiveAgent()
+    tight_bets = sum(
+        tight.act(state, 0, random.Random(seed)).kind is ActionKind.BET
+        for seed in range(100)
+    )
+    loose_bets = sum(
+        loose.act(state, 0, random.Random(seed)).kind is ActionKind.BET
+        for seed in range(100)
+    )
+    assert loose_bets > tight_bets + 40
+
+
+def test_epsilon_nash_is_uniform_mixture_over_cfr_policy():
+    cfr = CFRAgent(iterations=300, seed=3, game=KUHN)
+    cfr.train()
+    state = KUHN.state_from_deal(kuhn_deal(13, 11))
+    baseline = cfr.policy(state, 0)
+    exact = EpsilonNashAgent(cfr=cfr, epsilon=0.0)
+    noisy = EpsilonNashAgent(cfr=cfr, epsilon=0.2)
+
+    assert exact.policy(state, 0) == baseline
+    assert sum(noisy.policy(state, 0).values()) == pytest.approx(1.0)
+    assert profile_exploitability(KUHN, exact.policy) >= 0.0
+    assert profile_exploitability(KUHN, noisy.policy) >= 0.0
+
+
+def test_epsilon_nash_rejects_invalid_mixture_rate():
+    with pytest.raises(ValueError):
+        EpsilonNashAgent(cfr=CFRAgent(game=KUHN), epsilon=1.1)
+
+
+def test_opponent_model_changes_profile_from_observed_tendencies():
+    agent = OpponentModelAgent()
+    agent.set_opponent("folding")
+    base = agent._modeled_profile()[0]
+    for _ in range(10):
+        agent.observe_opponent_action(Action.fold(), "folding")
+    after_folds = agent._modeled_profile()[0]
+    assert after_folds.aggression[1] > base.aggression[1]
+
+    agent.set_opponent("aggressive")
+    for _ in range(10):
+        agent.observe_opponent_action(Action.bet(1), "aggressive")
+    after_bets = agent._modeled_profile()[0]
+    assert after_bets.call[1] > agent.profile.call[1]
+
+
+def test_bandit_learns_separately_for_each_opponent():
+    agent = BanditAgent(exploration=0.0)
+    agent.set_opponent("weak")
+    state = KUHN.state_from_deal(kuhn_deal(12, 11))
+
+    for seed in range(3):
+        agent.act(state, 0, random.Random(seed))
+        reward = 5.0 if agent._selected == "loose_aggressive" else -5.0
+        agent.observe_result(reward)
+
+    agent.act(state, 0, random.Random(4))
+    assert agent._selected == "loose_aggressive"
+    agent.observe_result(5.0)
+    agent.set_opponent("strong")
+    agent.act(state, 0, random.Random(5))
+    agent.observe_result(-1.0)
+    assert "weak" in agent.learning_summary()
+    assert "strong" in agent.learning_summary()
+    assert sum(arm["hands"] for arm in agent.learning_summary()["weak"].values()) == 4
+    assert sum(arm["hands"] for arm in agent.learning_summary()["strong"].values()) == 1
+
+
+def test_ismcts_returns_legal_reproducible_action():
+    state = KUHN.state_from_deal(kuhn_deal(12, 11))
+    agent = InformationSetMCTSAgent(iterations=30)
+    first = agent.act(state, 0, random.Random(5))
+    second = agent.act(state, 0, random.Random(5))
+    assert first in state.legal_actions()
+    assert second == first
+
+
+def test_ismcts_can_be_benchmarked_against_mcts_and_cfr():
+    ismcts = InformationSetMCTSAgent(iterations=30)
+    against_mcts = play_match(
+        KUHN, ismcts, MCTSAgent(iterations=30), hands=40, seed=18
+    )
+    cfr = CFRAgent(iterations=200, game=KUHN)
+    cfr.train()
+    against_cfr = play_match(KUHN, ismcts, cfr, hands=40, seed=19)
+    for report in (against_mcts, against_cfr):
+        assert report.hands == 40
+        assert report.ev["a"] + report.ev["b"] == pytest.approx(0.0)
+
+
+def test_opponent_model_uses_observations_in_play_match():
+    model = OpponentModelAgent()
+    report = play_match(KUHN, model, RandomAgent(), hands=20, seed=13)
+    assert report.hands == 20
+    assert model.observations["random"]
+
+
+def test_bandit_learns_from_hand_results_in_play_match():
+    bandit = BanditAgent()
+    report = play_match(KUHN, bandit, RandomAgent(), hands=12, seed=13)
+    assert report.hands == 12
+    stats = bandit.learning_summary()["random"]
+    assert sum(arm["hands"] for arm in stats.values()) == 12
 
 
 def test_minimax_value_is_consistent_with_its_choice():
@@ -151,8 +291,20 @@ def test_holdem_agents_always_return_legal_actions():
     from poker.core.games import HOLDEM
 
     rng = random.Random(21)
-    for key in ("random", "heuristic", "equity", "mcts"):
+    for key in (
+        "random",
+        "heuristic",
+        "tight_passive",
+        "loose_aggressive",
+        "opponent_model",
+        "bandit",
+        "equity",
+        "mcts",
+        "ismcts",
+    ):
         agent = create_agent(key, "holdem")
+        if isinstance(agent, InformationSetMCTSAgent):
+            agent.iterations = 12
         for seed in range(3):
             state = HOLDEM.initial_state(random.Random(seed))
             while not state.is_terminal:

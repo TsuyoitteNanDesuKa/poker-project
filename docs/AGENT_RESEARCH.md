@@ -160,14 +160,25 @@ Kriterler: (a) mevcut motorla uyum, (b) olculebilirlik (oracle), (c) ogreticilik
 
 ---
 
-## 5. Sonraki adimlar
+## 5. Uygulama durumu ve sonraki adimlar
 
-1. Onerilen 1-3 numarali ajanlari uygula; her biri icin davranissal test + ayirt
-   edilebilirlik testi.
-2. **Somurulebilirlik (exploitability) olcumunu** `match/metrics.py`'a ekle (Kuhn/Leduc'te
-   tam best-response hesaplanabilir).
-3. [B] isaretli iddialari (Pluribus, Cepheus, rakip modelleme) birincil kaynaktan dogrula
-   ve bu belgeyi guncelle.
+Onerilen ilk bes is bu depoya eklendi: secilebilir heuristic profilleri, CFR + uniform
+karisim, Kuhn/Leduc icin best-response tabanli NashConv, aksiyon frekansli rakip modeli,
+IS-MCTS ve rakip basina UCB profil secicisi. Katalog/API, web oturumlari, benchmark ve
+simulasyon akislari yeni ajanlari kullanir; davranis ve API testleri `tests/` altindadir.
+
+`EpsilonNashAgent.epsilon` uniform karisimin agirligidir; epsilon degeri tek basina
+denge yakinsama garantisi vermez. Bu nedenle NashConv olcumu ayri raporlanir
+(`/api/exploitability`, yalnizca Kuhn/Leduc).
+
+Sonraki arastirma adimlari:
+
+1. Hold'em kart soyutlamasi + CFR; maliyet ve dogruluk oracle'lari once prototipte
+   olculmeli.
+2. Deep CFR / NFSP ve davranissal taklit; egitim bagimliliklari ve veri ihtiyaci ayri
+   degerlendirilmeli.
+3. [B] isaretli iddialari (Pluribus, Cepheus, rakip modelleme literaturu) birincil
+   kaynaklardan dogrula ve bu belgeyi guncelle.
 
 ## 6. Kaynaklar
 

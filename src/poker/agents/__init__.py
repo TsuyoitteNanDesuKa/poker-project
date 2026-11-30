@@ -16,11 +16,19 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from poker.agents.base import BaseAgent
-from poker.agents.cfr import CFRAgent, get_cfr_agent
+from poker.agents.bandit import BanditAgent
+from poker.agents.cfr import CFRAgent, EpsilonNashAgent, get_cfr_agent
 from poker.agents.equity_agent import EquityAgent
-from poker.agents.heuristic import HeuristicAgent, HeuristicProfile
+from poker.agents.heuristic import (
+    HeuristicAgent,
+    HeuristicProfile,
+    LooseAggressiveAgent,
+    TightPassiveAgent,
+)
+from poker.agents.ismcts import InformationSetMCTSAgent
 from poker.agents.mcts import MCTSAgent
 from poker.agents.minimax import MinimaxAgent
+from poker.agents.opponent_model import OpponentModelAgent
 from poker.agents.random_agent import RandomAgent
 
 AgentFactory = Callable[[], BaseAgent]
@@ -34,13 +42,21 @@ def agent_catalog(game_name: str = "leduc") -> dict[str, AgentFactory]:
     catalog: dict[str, AgentFactory] = {
         RandomAgent.key: RandomAgent,
         HeuristicAgent.key: HeuristicAgent,
+        TightPassiveAgent.key: TightPassiveAgent,
+        LooseAggressiveAgent.key: LooseAggressiveAgent,
+        OpponentModelAgent.key: OpponentModelAgent,
+        BanditAgent.key: BanditAgent,
         EquityAgent.key: EquityAgent,
         MCTSAgent.key: MCTSAgent,
+        InformationSetMCTSAgent.key: InformationSetMCTSAgent,
     }
     if game.enumerable:
         iterations = 3000 if game.rules.name == "leduc" else 6000
         catalog[MinimaxAgent.key] = MinimaxAgent
         catalog[CFRAgent.key] = lambda: get_cfr_agent(game, iterations=iterations)
+        catalog[EpsilonNashAgent.key] = lambda: EpsilonNashAgent(
+            cfr=get_cfr_agent(game, iterations=iterations)
+        )
     return catalog
 
 
@@ -64,6 +80,26 @@ _META: dict[str, dict[str, str]] = {
         "label": HeuristicAgent.label_tr,
         "description": HeuristicAgent.description_tr,
     },
+    TightPassiveAgent.key: {
+        "key": TightPassiveAgent.key,
+        "label": TightPassiveAgent.label_tr,
+        "description": TightPassiveAgent.description_tr,
+    },
+    LooseAggressiveAgent.key: {
+        "key": LooseAggressiveAgent.key,
+        "label": LooseAggressiveAgent.label_tr,
+        "description": LooseAggressiveAgent.description_tr,
+    },
+    OpponentModelAgent.key: {
+        "key": OpponentModelAgent.key,
+        "label": OpponentModelAgent.label_tr,
+        "description": OpponentModelAgent.description_tr,
+    },
+    BanditAgent.key: {
+        "key": BanditAgent.key,
+        "label": BanditAgent.label_tr,
+        "description": BanditAgent.description_tr,
+    },
     EquityAgent.key: {
         "key": EquityAgent.key,
         "label": EquityAgent.label_tr,
@@ -74,6 +110,11 @@ _META: dict[str, dict[str, str]] = {
         "label": MCTSAgent.label_tr,
         "description": MCTSAgent.description_tr,
     },
+    InformationSetMCTSAgent.key: {
+        "key": InformationSetMCTSAgent.key,
+        "label": InformationSetMCTSAgent.label_tr,
+        "description": InformationSetMCTSAgent.description_tr,
+    },
     MinimaxAgent.key: {
         "key": MinimaxAgent.key,
         "label": MinimaxAgent.label_tr,
@@ -83,6 +124,11 @@ _META: dict[str, dict[str, str]] = {
         "key": CFRAgent.key,
         "label": CFRAgent.label_tr,
         "description": CFRAgent.description_tr,
+    },
+    EpsilonNashAgent.key: {
+        "key": EpsilonNashAgent.key,
+        "label": EpsilonNashAgent.label_tr,
+        "description": EpsilonNashAgent.description_tr,
     },
 }
 
@@ -100,10 +146,16 @@ __all__ = [
     "RandomAgent",
     "HeuristicAgent",
     "HeuristicProfile",
+    "TightPassiveAgent",
+    "LooseAggressiveAgent",
+    "OpponentModelAgent",
+    "BanditAgent",
     "EquityAgent",
     "MinimaxAgent",
     "MCTSAgent",
+    "InformationSetMCTSAgent",
     "CFRAgent",
+    "EpsilonNashAgent",
     "get_cfr_agent",
     "agent_catalog",
     "agent_metadata",

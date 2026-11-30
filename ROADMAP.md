@@ -71,8 +71,6 @@ ayrica dogrular (`IllegalAgentAction`). Bu, ajanlar icin bir "sozlesme testi"dir
 - [x] MCTS (determinizasyonlu UCT)
 - [x] CFR (chance-sampled, CFR+ iyilestirmeleri)
 - [x] `get_cfr_agent` onbellegi + is parcacigi kilidi
-- [ ] ISMCTS (information-set MCTS) - strategy fusion'i azaltir
-- [ ] Deep CFR / neural network yaklasimi (Faz 5)
 
 ### Faz 2 - Ogretici katman (TAMAMLANDI - v1)
 - [x] Monte Carlo equity (gozleme saygili, gizli kart sizdirmaz)
@@ -101,8 +99,34 @@ ayrica dogrular (`IllegalAgentAction`). Bu, ajanlar icin bir "sozlesme testi"dir
 - [x] Ayarlanamayan ajanlar (minimax, CFR) raporda acikca belirtilir
 - [x] `/api/simulation` ucu + arayuzde *Simulasyon* sekmesi
 - [ ] Gercek 4 kisilik masa (yan pot, coklu bahis sirasi) - motor heads-up
-- [ ] Adaptif modda rakip modelleme (Bayesian) - simdi yalniz kendi skoru gozleniyor
-- [ ] Bandit tabanli (UCB/Thompson) parametre secimi
+
+### Faz 3c - Ajan cesitliligi ve rakibe uyum (TAMAMLANDI)
+
+Asagidaki sira, dusuk maliyetli ve mevcut altyapiyla olculebilir islerden baslar.
+Yeni ajan/strateji eklemek tek basina yeterli degildir: ayni durumlarda kararlarin
+gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulanmalidir.
+
+1. [x] **Kural tabanli profil cesitliligi**: siki-pasif, gevsek-agresif gibi profilleri
+   secilebilir rakipler olarak sun. `HeuristicProfile` altyapisini kullan.
+   **Kabul:** profiller yasal aksiyon uretir ve ayni durumlardaki aksiyon dagilimlari
+   davranissal testle farkli bulunur.
+2. [x] **Epsilon-Nash karisimi ve somurulebilirlik olcumu**: CFR politikasina kontrollu
+   uniform gurultu ekle; Kuhn/Leduc icin best-response tabanli NashConv olc.
+   **Kabul:** epsilon=0 CFR politikasini korur; metrik ve `/api/exploitability` endpoint'i
+   sonucu raporlar. Epsilon karisim agirligidir, tek basina denge garantisi degildir.
+3. [x] **Rakip modelleyen ajan**: rakibin fold/call/bet/raise egilimlerini gozleyip
+   kararlarini bu modele gore ayarla. Mevcut tuner'dan ayri olarak rakip aksiyonlarini
+   kullanir.
+   **Kabul:** sentetik aksiyon gozlemleri fold/agresiflik profilini dogru yone kaydirir;
+   gozlemler rakip bazinda tutulur ve sabit/adaptif mod test edilir.
+4. [x] **IS-MCTS (Information Set MCTS)**: determinizasyonlu MCTS'teki strategy fusion
+   riskini azaltmayi hedefle.
+   **Kabul:** bilgi kumesi istatistikleri paylasilir; yasal ve tekrarlanabilir kararlar
+   uretilir, Kuhn'da MCTS ve CFR ile eslesme kosusu yapilabilir.
+5. [x] **Bandit tabanli strateji secici** (UCB): birden fazla profil/strateji
+   arasindan gozlenen sonuclara gore secim yap.
+   **Kabul:** gozlenen el getirileri UCB secimini etkiler, istatistikler rakip bazinda
+   ayrilir ve simulasyon raporunda gorunur.
 
 ### Faz 4 - Test derinlestirme (DEVAM EDIYOR)
 - [x] Birim + motor + API testleri
@@ -116,11 +140,11 @@ ayrica dogrular (`IllegalAgentAction`). Bu, ajanlar icin bir "sozlesme testi"dir
 - [ ] Yuke dayaniklilik: es zamanli oturumlar, bellek siniri
 
 ### Faz 5 - Ileri AI (ARASTIRMA)
+- [ ] Kart soyutlama + CFR (Hold'em icin; yuksek hesaplama ve dogrulama maliyeti)
 - [ ] Deep CFR (regret agi)
 - [ ] NFSP (Neural Fictitious Self-Play)
 - [ ] DQN / PPO tabanli ajan
-- [ ] Rakip modelleyen ajan (Bayesian / istatistiksel profil)
-- [ ] Insan loglarindan taklit ogrenmesi (behavioral cloning)
+- [ ] Insan loglarindan taklit ogrenmesi (behavioral cloning; veri kumesi gerekir)
 
 ### Faz 6 - Urunlesme
 - [ ] Oturum kaliciligi (SQLite/Postgres), skor tablolari
@@ -172,9 +196,9 @@ ayrica dogrular (`IllegalAgentAction`). Bu, ajanlar icin bir "sozlesme testi"dir
 
 | Metrik | Hedef | Simdiki |
 | --- | --- | --- |
-| Satir kapsami (poker) | >= %85 | ~%91 |
-| Motor (core) kapsami | >= %95 | %93 |
-| Test sayisi | >= 100 | 190+ |
+| Satir kapsami (poker) | >= %85 | %93 |
+| Motor (core) kapsami | >= %95 | %94 |
+| Test sayisi | >= 100 | 237 |
 | CFR vs rastgele anlamlilik | %95 GA'da > 0 | Saglandi |
 | Kuhn oyun degeri hatasi | < 0.01 | ~0.002 |
 | MCTS yanit suresi (400 sim.) | < 300 ms | ~7 ms |
@@ -188,14 +212,15 @@ ayrica dogrular (`IllegalAgentAction`). Bu, ajanlar icin bir "sozlesme testi"dir
 ```
 Temel / baseline
   Rastgele ajan ............................... [var]
-  Kural tabanli (esik profili) ................. [var]
+  Kural tabanli (dengeli / siki-pasif / gevsek-agresif) [var]
   Equity / pot odds ............................ [var]
 
 Arama tabanli
   Minimax + alfa-beta (mukemmel bilgi) ........ [var]  (Kuhn/Leduc; adil degil)
   MCTS / UCT (determinizasyonlu) .............. [var]  (tum varyantlar)
-  ISMCTS (information-set MCTS) ............... [planli]
+  IS-MCTS (information-set MCTS) .............. [var]  (tum varyantlar)
   CFR / CFR+ (denge stratejisi) ............... [var]  (Kuhn/Leduc)
+  Epsilon-Nash (CFR + uniform karisim) ........ [var]  (Kuhn/Leduc)
 
 Derin ogrenme
   Deep CFR (regret agi) ....................... [planli]
@@ -203,8 +228,8 @@ Derin ogrenme
   DQN / PPO ................................... [planli]
 
 Uyarlanabilir / davranissal
-  Rakip modelleyen (Bayesian / frekans profili) [planli]
-  Bandit tabanli karma (LinUCB) ................ [planli]
+  Rakip modelleyen (aksiyon frekans profili) ... [var]
+  Bandit tabanli profil secimi (UCB) ........... [var]
   Insan loglarindan taklit (behavioral cloning) [planli]
 
 Meta

@@ -27,6 +27,7 @@ class BaseAgent(ABC):
     key: str = "base"
     label_tr: str = "Temel Ajan"
     description_tr: str = ""
+    learns_online: bool = False
 
     @abstractmethod
     def act(self, state: LimitPokerState, player: int, rng: random.Random) -> Action:
@@ -38,6 +39,22 @@ class BaseAgent(ABC):
 
     def reset(self) -> None:  # pragma: no cover - durum tutan ajanlar icin
         """Eller arasi ogrenilen durumu sifirlar (varsa)."""
+
+    def set_opponent(self, opponent_key: str) -> None:
+        """Aktif rakibi belirtir; rakip profili tutan ajanlar bunu kullanabilir."""
+
+    def observe_opponent_action(self, action: Action, opponent_key: str) -> None:
+        """Rakibin tamamladigi aksiyonu bildirir (durum tutan ajanlar icin)."""
+
+    def observe_result(self, value: float) -> None:
+        """El sonundaki net getiriyi bildirir (ogrenen ajanlar icin)."""
+
+    def set_adaptive(self, enabled: bool) -> None:
+        """Simulasyonda ajanin kendi online ogrenmesini acip kapatir."""
+
+    def learning_summary(self) -> dict:
+        """Online ogrenme durumunun raporlanabilir ozeti."""
+        return {}
 
     def _choose_legal(
         self, state: LimitPokerState, player: int, rng: random.Random

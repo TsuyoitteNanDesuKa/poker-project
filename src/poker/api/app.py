@@ -22,9 +22,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from poker.agents import AGENT_METADATA, agent_metadata, create_agent
+from poker.agents.cfr import CFRAgent, EpsilonNashAgent
 from poker.api.sessions import SessionStore
 from poker.core.engine import IllegalActionError
 from poker.core.games import GAMES, get_game
+from poker.match.metrics import profile_exploitability, profile_value
 from poker.match.runner import IllegalAgentAction, play_match
 from poker.match.simulation import MODES, run_simulation
 
@@ -65,6 +67,12 @@ class BenchmarkRequest(BaseModel):
     agent_b: str = "random"
     hands: int = Field(default=200, ge=2, le=1000)
     seed: int = 42
+
+
+class ExploitabilityRequest(BaseModel):
+    variant: Literal["kuhn", "leduc"] = "kuhn"
+    epsilon: float = Field(default=0.05, ge=0.0, le=1.0)
+    iterations: int = Field(default=1000, ge=100, le=10000)
 
 
 class SimulationRequest(BaseModel):
@@ -189,6 +197,23 @@ def benchmark(request: BenchmarkRequest) -> dict:
 
     report = play_match(game, agent_a, agent_b, hands=request.hands, seed=request.seed)
     return report.as_dict(include_samples=True)
+
+
+@app.post("/api/exploitability")
+def exploitability(request: ExploitabilityRequest) -> dict:
+    game = get_game(request.variant)
+    cfr = CFRAgent(iterations=request.iterations, game=game)
+    cfr.train()
+    agent = EpsilonNashAgent(cfr=cfr, epsilon=request.epsilon)
+    value, _ = profile_value(game, agent.policy)
+    nash_conv = profile_exploitability(game, agent.policy)
+    return {
+        "variant": request.variant,
+        "epsilon": request.epsilon,
+        "iterations": request.iterations,
+        "player_0_value": round(value, 6),
+        "nash_conv": round(nash_conv, 6),
+    }
 
 
 @app.post("/api/simulation")
