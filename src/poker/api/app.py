@@ -21,12 +21,10 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from poker.agents import AGENT_METADATA, agent_metadata, create_agent
-from poker.agents.cfr import CFRAgent, EpsilonNashAgent
+from poker.agents import agent_metadata, create_agent
 from poker.api.sessions import SessionStore
 from poker.core.engine import IllegalActionError
-from poker.core.games import GAMES, get_game
-from poker.match.metrics import profile_exploitability, profile_value
+from poker.core.games import HOLDEM, get_game
 from poker.match.runner import IllegalAgentAction, play_match
 from poker.match.simulation import MODES, run_simulation
 
@@ -51,8 +49,8 @@ async def no_store_static(request, call_next):
 
 # -- istek modelleri ----------------------------------------------------
 class SessionRequest(BaseModel):
-    variant: Literal["kuhn", "leduc", "holdem"] = "holdem"
-    agent_key: str = "cfr"
+    variant: Literal["holdem"] = "holdem"
+    agent_key: str = "equity"
     human_seat: int = Field(default=0, ge=0, le=1)
     seed: int | None = None
 
@@ -62,17 +60,11 @@ class ActionRequest(BaseModel):
 
 
 class BenchmarkRequest(BaseModel):
-    variant: Literal["kuhn", "leduc", "holdem"] = "leduc"
-    agent_a: str = "cfr"
+    variant: Literal["holdem"] = "holdem"
+    agent_a: str = "equity"
     agent_b: str = "random"
     hands: int = Field(default=200, ge=2, le=1000)
     seed: int = 42
-
-
-class ExploitabilityRequest(BaseModel):
-    variant: Literal["kuhn", "leduc"] = "kuhn"
-    epsilon: float = Field(default=0.05, ge=0.0, le=1.0)
-    iterations: int = Field(default=1000, ge=100, le=10000)
 
 
 class SimulationRequest(BaseModel):
@@ -82,7 +74,7 @@ class SimulationRequest(BaseModel):
     Ayni ajan anahtari birden fazla kez verilebilir (ozdes ajanlar yarisir).
     """
 
-    variant: Literal["kuhn", "leduc", "holdem"] = "holdem"
+    variant: Literal["holdem"] = "holdem"
     agents: list[str] = Field(
         default_factory=lambda: ["heuristic", "equity", "random", "mcts"],
         min_length=2,
@@ -98,10 +90,12 @@ class SimulationRequest(BaseModel):
 # -- uclar --------------------------------------------------------------
 @app.get("/api/config")
 def config() -> dict:
+    game = HOLDEM
+    agents = agent_metadata("holdem")
     return {
         "variants": [
             {
-                "key": key,
+                "key": "holdem",
                 "rules": {
                     "ante": game.rules.ante,
                     "blinds": list(game.rules.blinds) if game.rules.blinds else None,
@@ -111,12 +105,11 @@ def config() -> dict:
                     "round_names": list(game.rules.round_names or ()),
                     "num_deals": len(game.enumerate_deals()) if game.enumerable else None,
                 },
-                "agents": [agent["key"] for agent in agent_metadata(key)],
+                "agents": [agent["key"] for agent in agents],
                 "description": game.rules.description,
             }
-            for key, game in GAMES.items()
         ],
-        "agents": AGENT_METADATA,
+        "agents": agents,
     }
 
 
@@ -197,23 +190,6 @@ def benchmark(request: BenchmarkRequest) -> dict:
 
     report = play_match(game, agent_a, agent_b, hands=request.hands, seed=request.seed)
     return report.as_dict(include_samples=True)
-
-
-@app.post("/api/exploitability")
-def exploitability(request: ExploitabilityRequest) -> dict:
-    game = get_game(request.variant)
-    cfr = CFRAgent(iterations=request.iterations, game=game)
-    cfr.train()
-    agent = EpsilonNashAgent(cfr=cfr, epsilon=request.epsilon)
-    value, _ = profile_value(game, agent.policy)
-    nash_conv = profile_exploitability(game, agent.policy)
-    return {
-        "variant": request.variant,
-        "epsilon": request.epsilon,
-        "iterations": request.iterations,
-        "player_0_value": round(value, 6),
-        "nash_conv": round(nash_conv, 6),
-    }
 
 
 @app.post("/api/simulation")

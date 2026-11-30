@@ -1,15 +1,14 @@
-"""Gelistirme sunucusu: CFR stratejilerini onceden egitip web arayuzunu acar.
+"""Texas Hold'em gelistirme sunucusunu acar.
 
 Kullanim:
     python run.py            # http://127.0.0.1:8000
-    python run.py --no-warmup --port 9000
+    python run.py --port 9000
 """
 
 from __future__ import annotations
 
 import argparse
 import sys
-import time
 from pathlib import Path
 
 # Kurulum yapilmadan (pip install -e .) da calisabilsin diye src/ yola eklenir.
@@ -28,17 +27,9 @@ def main() -> None:
     parser.add_argument(
         "--no-warmup",
         action="store_true",
-        help="CFR on egitimini atla (ilk kocluk isteginde egitilir)",
+        help=argparse.SUPPRESS,
     )
     args = parser.parse_args()
-
-    if not args.no_warmup and not args.reload:
-        from poker.agents.cfr import warm_up
-
-        print("CFR stratejileri egitiliyor (tek seferlik)...")
-        started = time.perf_counter()
-        warm_up()
-        print(f"Hazir ({time.perf_counter() - started:.1f} sn). Sunucu baslatiliyor...")
 
     uvicorn.run("poker.api.app:app", host=args.host, port=args.port, reload=args.reload)
 

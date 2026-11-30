@@ -9,6 +9,7 @@ const state = {
 const el = (id) => document.getElementById(id);
 
 const RED_SUITS = new Set(["\u2665", "\u2666"]);
+const VARIANT = "holdem";
 
 function setStatus(text, isError = false) {
   const node = el("status");
@@ -59,60 +60,10 @@ function renderCards(container, cards, { hideHidden = true, small = false } = {}
 /* ---------- konfigurasyon ---------- */
 async function loadConfig() {
   state.config = await api("/api/config");
-  const variantSelect = el("variant");
-  const opponentSelect = el("opponent");
-  const benchA = el("bench-a");
-  const benchB = el("bench-b");
-
-  variantSelect.innerHTML = "";
-  for (const variant of state.config.variants) {
-    const option = document.createElement("option");
-    option.value = variant.key;
-    option.textContent =
-      variant.key === "holdem" ? "TEXAS HOLD'EM" : variant.key.toUpperCase();
-    option.title = variant.description;
-    variantSelect.appendChild(option);
-  }
-  variantSelect.value = "holdem";
-
-  opponentSelect.innerHTML = "";
-  benchA.innerHTML = "";
-  benchB.innerHTML = "";
-  for (const agent of state.config.agents) {
-    const option = document.createElement("option");
-    option.value = agent.key;
-    option.textContent = agent.label;
-    option.title = agent.description;
-    opponentSelect.appendChild(option);
-
-    const optionA = option.cloneNode(true);
-    const optionB = option.cloneNode(true);
-    benchA.appendChild(optionA);
-    benchB.appendChild(optionB);
-  }
-  opponentSelect.value = "cfr";
-  benchA.value = "cfr";
-  benchB.value = "random";
-
-  variantSelect.addEventListener("change", () => {
-    state.session = null;
-    applyVariantAgents();
-    renderEmpty();
-  });
-  applyVariantAgents();
-}
-
-/* Secili varyantin destekledigi ajanlari listelere uygular. */
-function applyVariantAgents() {
-  const variantKey = el("variant").value;
-  const variant = state.config?.variants.find((v) => v.key === variantKey);
-  const allowed = new Set(variant?.agents || []);
-  const catalog = (state.config?.agents || []).filter((a) => allowed.has(a.key));
+  const catalog = state.config.agents;
 
   for (const selectId of ["opponent", "bench-a", "bench-b", "sim-1", "sim-2", "sim-3", "sim-4"]) {
     const select = el(selectId);
-    if (!select) continue;
-    const previous = select.value;
     select.innerHTML = "";
     for (const agent of catalog) {
       const option = document.createElement("option");
@@ -121,18 +72,17 @@ function applyVariantAgents() {
       option.title = agent.description;
       select.appendChild(option);
     }
-    if (allowed.has(previous)) select.value = previous;
   }
 
-  if (allowed.has("equity")) el("opponent").value = "equity";
-  if (allowed.has("equity")) el("bench-a").value = "equity";
-  if (allowed.has("random")) el("bench-b").value = "random";
+  el("opponent").value = "equity";
+  el("bench-a").value = "equity";
+  el("bench-b").value = "random";
 
   // Simulasyon icin dengeli bir varsayilan dortlu: her aileden bir temsilci.
   const defaults = ["heuristic", "equity", "random", "mcts"];
   defaults.forEach((key, index) => {
     const select = el(`sim-${index + 1}`);
-    if (select && allowed.has(key)) select.value = key;
+    select.value = key;
   });
 }
 
@@ -145,7 +95,7 @@ async function newGame() {
     const session = await api("/api/session", {
       method: "POST",
       body: JSON.stringify({
-        variant: el("variant").value,
+        variant: VARIANT,
         agent_key: el("opponent").value,
         human_seat: Number(el("seat").value),
       }),
@@ -392,7 +342,7 @@ async function runBenchmark() {
     const report = await api("/api/benchmark", {
       method: "POST",
       body: JSON.stringify({
-        variant: el("variant").value,
+        variant: VARIANT,
         agent_a: el("bench-a").value,
         agent_b: el("bench-b").value,
         hands: Number(el("bench-hands").value),
@@ -459,7 +409,7 @@ async function runSimulation() {
     const report = await api("/api/simulation", {
       method: "POST",
       body: JSON.stringify({
-        variant: el("variant").value,
+        variant: VARIANT,
         agents,
         hands_per_pair: Number(el("sim-hands").value),
         mode: el("sim-mode").value,

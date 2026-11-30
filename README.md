@@ -13,8 +13,8 @@ gecis testi, istatistiksel oracle) gercek kod uzerinde uygulanmistir.
 
 | Ozellik | Aciklama |
 | --- | --- |
-| Oynanabilir masa | **Texas Hold'em** (asil), Kuhn ve Leduc poker; tarayicida, kurulum gerektirmeyen arayuz |
-| 12 AI ajan secenegi | Rastgele, 3 kural profili, rakip modelleme, bandit, **equity/pot odds**, minimax, MCTS/IS-MCTS, CFR/Epsilon-Nash |
+| Oynanabilir masa | **Texas Hold'em**, tarayicida, kurulum gerektirmeyen arayuz |
+| 9 AI ajan secenegi | Rastgele, 3 kural profili, rakip modelleme, bandit, **equity/pot odds**, MCTS ve IS-MCTS |
 | Koc paneli | Ayni duruma yaklasimlarin onerisi + kazanma sansi + pot odds + tavsiye |
 | Gerekce akisi | Rakibin her hamlesinin arkasindaki hesaplama, Turkce |
 | Kiyaslama | Iki ajan cok el oynar; el basi getiri + %95 guven araligi + anlamlilik karari |
@@ -35,14 +35,13 @@ pytest                 # tum testler
 pytest --cov=poker     # kapsam raporu
 ```
 
-`run.py` once CFR stratejilerini egitir (~5 sn, tek seferlik), sonra sunucuyu acar.
-Egitimi atlamak icin: `python run.py --no-warmup`.
+`run.py` sunucuyu CFR on egitimi yapmadan acar.
 
 ---
 
 ## Nasil kullanilir?
 
-1. **Varyant** (varsayilan: Texas Hold'em) ve **Rakip** secip *Yeni Oyun*'a basin.
+1. **Rakip** secip *Yeni Oyun*'a basin; oyun Texas Hold'em'dir.
 2. Siraniz geldiginde aksiyon butonlari cikar (Pas / Bahis / Gör / Yukselt / Cekil).
 3. **Koc'a Sor** ile ayni duruma farkli yaklasimlarin nasil baktigini gorun.
 4. El bitince rakip kartlari acilir, en iyi eller yazilir; *Sonraki El* ile devam edin.
@@ -72,7 +71,7 @@ Dort ajan secilir, belirlenen sayida el oynanir:
 | Rastgele | bahis egilimi |
 | Rakip modelleyen | rakip aksiyon frekanslari (yalniz adaptif modda) |
 | Bandit | strateji profili secimi (UCB; rakip basina) |
-| Minimax, CFR, IS-MCTS ve epsilon karisimi | tuner knob'u yok |
+| IS-MCTS | tuner knob'u yok |
 
 **Yontem:** (1+1) tepe tirmanisi + adim sondurme + anlamlilik kapisi. Dusus,
 `z x standart hata`dan kucukse gurultu sayilir ve yon degistirilmez.
@@ -83,7 +82,7 @@ Dort ajan secilir, belirlenen sayida el oynanir:
 > kapsayan olcumdur). Asagidaki cok tohumlu yeni ajan olcumu de adaptif ve sabit
 > modlari karsilastirmadigi icin "adaptif daha iyi" sonucunu desteklemez.
 
-### Cok tohumlu ajan kiyaslamasi
+### Cok tohumlu ajan kiyaslamasi (arastirma)
 
 Varsayilan deney, yeni ajanlari Kuhn'da rastgele ve kural tabanli rakibe karsi
 bagimsiz tohumlarla olcer. Her tohumda ajanlar yeniden kurulur, koltuklar el
@@ -115,6 +114,9 @@ sonuclar kesin kanit degildir. Ajanlarin gucunu birbirine gore ya da adaptasyonu
 faydasini bu tablodan cikarmayin: bunlar ayri karsilastirmalar gerektirir. Sonuclar
 yalnizca belirtilen Kuhn kosullari ve rakipleri icindir.
 
+Kuhn ve Leduc yalnizca ic arastirma ve test altyapisinda bulunur; web arayuzunde
+ve API'de secilemez. Bu deney sonuclari Hold'em performansini gostermez.
+
 ### Texas Hold'em akisi
 
 ```
@@ -138,24 +140,13 @@ Her tur basina 1 bahis + 3 yukseltme (limit). BB preflop'ta opsiyonunu kullanabi
 | Equity / pot odds | Kazanma sansini tahmin eder, pot odds ile karsilastirir | Evet |
 | Rakip modelleyen | Gozlenen fold ve bet/raise oranlarina gore esikleri ayarlar | Evet |
 | Bandit | UCB ile profilleri rakip basina dener ve secimini ogrenerek yapar | Evet |
-| Minimax | Alfa-beta budamali, rakibin elini de gorur | **Hayir** (ust sinir) |
 | MCTS | Her simulasyonda gizli kartlari yeniden ornekler, UCT ile arar | Evet |
 | IS-MCTS | Ayni bilgi kumesindeki arama istatistiklerini paylasir | Evet |
-| CFR / Epsilon-Nash | CFR dengesi veya kontrollu uniform karisim | Evet |
 
+Minimax, CFR ve Epsilon-Nash yalnizca kucuk oyunlarla ic arastirmada kullanilir;
+Hold'em'de tam agac ve bilgi kumesi sayisi cok buyuk oldugu icin sunulmazlar.
 Epsilon-Nash'taki `epsilon`, uniform aksiyon karisiminin agirligidir; tek basina
-denge garantisi vermez. Kuhn/Leduc icin `/api/exploitability`, CFR karisiminin
-NashConv olcumunu ve oyun degerini raporlar.
-
-Hangi varyantta hangi ajan?
-
-| Varyant | Sunulan ajanlar |
-| --- | --- |
-| Kuhn / Leduc | Tum ajanlar: profil cesitleri, rakip modelleme, bandit, Equity, Minimax, MCTS/IS-MCTS, CFR ve Epsilon-Nash |
-| Texas Hold'em | Random, heuristic profilleri, rakip modelleme, bandit, Equity, MCTS ve IS-MCTS |
-
-Texas Hold'em'de minimax, CFR ve Epsilon-Nash sunulmaz: minimax'ta tam agac cok buyuk,
-CFR'de bilgi kumesi sayisi patlar. Bunlari sunmak yaniltici sonuc verirdi.
+denge garantisi vermez. Kuhn/Leduc icin NashConv ve oyun degeri ic kodda hesaplanabilir.
 
 **Neden minimax adil degil?** Poker eksik bilgi oyunudur; minimax rakibin kartini
 bildigini varsayar. Bu yuzden onu "teorik ust sinir" olarak kullaniyoruz, gercek

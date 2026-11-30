@@ -164,12 +164,13 @@ Kriterler: (a) mevcut motorla uyum, (b) olculebilirlik (oracle), (c) ogreticilik
 
 Onerilen ilk bes is bu depoya eklendi: secilebilir heuristic profilleri, CFR + uniform
 karisim, Kuhn/Leduc icin best-response tabanli NashConv, aksiyon frekansli rakip modeli,
-IS-MCTS ve rakip basina UCB profil secicisi. Katalog/API, web oturumlari, benchmark ve
-simulasyon akislari yeni ajanlari kullanir; davranis ve API testleri `tests/` altindadir.
+IS-MCTS ve rakip basina UCB profil secicisi. Web uygulamasi ve API yalnizca
+Hold'em'i ve bu oyunla uyumlu ajanlari sunar; Kuhn/Leduc ve CFR tabanli ajanlar
+ic arastirma ve testlerde korunur.
 
 `EpsilonNashAgent.epsilon` uniform karisimin agirligidir; epsilon degeri tek basina
-denge yakinsama garantisi vermez. Bu nedenle NashConv olcumu ayri raporlanir
-(`/api/exploitability`, yalnizca Kuhn/Leduc).
+denge yakinsama garantisi vermez. Bu nedenle NashConv olcumu Kuhn/Leduc icin
+ic arastirma kodunda ayri hesaplanir; uygulamada bir API ucu olarak sunulmaz.
 
 Sonraki arastirma adimlari:
 

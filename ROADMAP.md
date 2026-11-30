@@ -14,6 +14,9 @@ Tek oyunculu, ogretici bir poker uygulamasi gelistirmek:
 3. **Test**: ISTQB CTFL + ISTQB AI Testing tekniklerinin gercek kod uzerinde uygulanmasi.
 4. **Olcum**: Ajanlarin basarisini istatistiksel olarak anlamli bicimde kiyaslamak.
 
+Uygulama ve API yalnizca heads-up limit Texas Hold'em sunar. Kuhn ve Leduc
+motorlari, ajanlari ve olcumleri ic arastirma ve testler icin korunur.
+
 ## 2. Alinan kararlar (karar kaydi)
 
 | # | Karar | Gerekce |
@@ -32,6 +35,7 @@ Tek oyunculu, ogretici bir poker uygulamasi gelistirmek:
 | D12 | Adaptasyon = **(1+1) tepe tirmanisi + anlamlilik kapisi** | Aciklanabilir, test edilebilir, kutuphane gerektirmez. Kapi, tek bir sansli/sanssiz pencerenin ajani yanlis yone itmesini onler. |
 | D13 | MCTS'te **hesaplama butcesi** (iterations) knob'u degil | Butce dusurmek ajani zayiflatir, artirmak hep yardim eder; ikisi de "strateji ogrenme" degildir ve olcumu karistirir. |
 | D14 | Ajan **yetenegi** (`tunable`) ile **modu** (`adaptive`) ayri | Sabit modda da ayni parametreler gorunur; karsilastirma ayni baslangictan baslar. |
+| D15 | Uygulama ve API'de yalnizca **Texas Hold'em** | Kucuk oyunlar urun secenegi degil, arastirma ve test altyapisidir. |
 
 ## 3. Mimari
 
@@ -96,7 +100,7 @@ ayrica dogrular (`IllegalAgentAction`). Bu, ajanlar icin bir "sozlesme testi"dir
 - [x] **Sabit** strateji: parametreler baslangic degerinde donar
 - [x] **Adaptif** strateji: ajan kendi net sonucuna gore parametrelerini gunceller
 - [x] Adaptasyon izi (hangi elde, hangi parametre, neden) + son parametreler
-- [x] Ayarlanamayan ajanlar (minimax, CFR) raporda acikca belirtilir
+- [x] Ayarlanamayan ajanlar raporda acikca belirtilir (minimax ve CFR yalniz ic arastirmada)
 - [x] `/api/simulation` ucu + arayuzde *Simulasyon* sekmesi
 - [ ] Gercek 4 kisilik masa (yan pot, coklu bahis sirasi) - motor heads-up
 
@@ -112,8 +116,8 @@ gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulan
    davranissal testle farkli bulunur.
 2. [x] **Epsilon-Nash karisimi ve somurulebilirlik olcumu**: CFR politikasina kontrollu
    uniform gurultu ekle; Kuhn/Leduc icin best-response tabanli NashConv olc.
-   **Kabul:** epsilon=0 CFR politikasini korur; metrik ve `/api/exploitability` endpoint'i
-   sonucu raporlar. Epsilon karisim agirligidir, tek basina denge garantisi degildir.
+   **Kabul:** epsilon=0 CFR politikasini korur; ic metrik sonucu raporlar.
+   Epsilon karisim agirligidir, tek basina denge garantisi degildir.
 3. [x] **Rakip modelleyen ajan**: rakibin fold/call/bet/raise egilimlerini gozleyip
    kararlarini bu modele gore ayarla. Mevcut tuner'dan ayri olarak rakip aksiyonlarini
    kullanir.
@@ -252,7 +256,7 @@ Ajan onerileri icin [docs/AGENT_RESEARCH.md](docs/AGENT_RESEARCH.md). Her iddia
 | Risk | Etki | Azaltma |
 | --- | --- | --- |
 | Eksik bilgi oyununda MCTS'in "strategy fusion" sorunu | Yaniltici oneriler | Determinizasyon + dokumantasyon + CFR referansi |
-| CFR egitimi yavasligi | Kotu kullanici deneyimi | Onbellek + acilista on egitim (~5 sn) + is parcacigi kilidi |
+| CFR egitimi yavasligi (ic arastirma) | Yavas deneyler | Onbellek + is parcacigi kilidi; uygulama acilisinda egitim yok |
 | Testlerin yavaslamasi (CFR) | CI suresi | Testlerde kucuk iterasyon; agir testler ayri isaretlenebilir |
 | Kucuk oyunlardan Hold'em'e gecis | Yeniden yazim | Motor soyutlamasi + kademeli soyutlama (Faz 3) |
 | Skorlarin bellekte tutulmasi | Veri kaybi | Faz 6'da kalicilik |
