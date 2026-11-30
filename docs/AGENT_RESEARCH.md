@@ -29,9 +29,9 @@ hafizadan tahmin ettim; sorgulaninca alakasiz makalelere cikti. Bunlar kaynak ol
 | Kural/el gucu | Esik tabanli, el degerlendirme | Ticari botlar, "tight-aggressive" profiller | [B] |
 | Denge (Nash) hesabi | CFR ailesi | Cepheus (HU limit hold'em) | [B] |
 | Soyutlama + denge | Kart/bahis soyutlamasi + CFR/MCCFR | Claudico, Libratus | [D]* |
-| Derinlik sinirli arama | Alt oyun cozumu + degerlendirme agi | DeepStack, ReBeL | [D] |
+| Derinlik sinirli arama | Alt oyun cozumu + degerlendirme agi | DeepStack, ReBeL | [K] (yalniz baslik/meta) |
 | Cok oyunculu | Plan (blueprint) + gercek zamanli arama | Pluribus | [B] |
-| Birlesik ogrenme | Hem tam hem eksik bilgi | Student of Games | [D] |
+| Birlesik ogrenme | Hem tam hem eksik bilgi | Student of Games | [K] (baslik dogrulandi, ozet degil) |
 
 \* Libratus: Wikipedia sayfasi cekildi; CFR+ (Tammelin 2014) kullandigi, "action mapping"
 yerine yeni bir endgame-solving yontemi getirdigi ve ~15 milyon cekirdek-saat hesap
