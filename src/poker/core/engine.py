@@ -10,10 +10,10 @@ Tasarim ilkeleri
    kaynak (single source of truth) vardir; testlerde tutarlilik kolay dogrulanir.
 3. **Hatali aksiyonlar sessizce yutulmaz**: ``IllegalActionError`` firlatilir.
 
-Limit bahis kurali (heads-up)
+Limit bahis kurali
 -----------------------------
-* Her iki oyuncu basta ``ante`` oder.
-* Her turda oyuncu 0 ilk aksiyonu alir.
+* Her oyuncu basta ``ante`` oder; blindler button'a gore yerlestirilir.
+* Aksiyon sirasi aktif oyuncular arasinda donguseldir.
 * ``BET`` = turun bahis buyuklugu, ``RAISE`` = esitle + bahis buyuklugu.
 * Tur; ``CHECK-CHECK`` veya ``CALL`` ile kapanir. ``FOLD`` eli bitirir.
 * Tur basina en fazla ``max_raises_per_round`` adet yukseltme yapilabilir.
@@ -47,13 +47,20 @@ class Deal:
     private: tuple[Card, ...]
     public: tuple[Card, ...] = ()
     cards_per_player: int = 1
+    num_players: int = 2
+    button: int = 0
 
     def __post_init__(self) -> None:
         if self.cards_per_player < 1:
             raise ValueError("cards_per_player pozitif olmali")
-        if len(self.private) != 2 * self.cards_per_player:
+        if self.num_players < 2:
+            raise ValueError("num_players en az 2 olmali")
+        if not 0 <= self.button < self.num_players:
+            raise ValueError("button gecerli bir koltuk olmali")
+        if len(self.private) != self.num_players * self.cards_per_player:
             raise ValueError(
-                f"heads-up dagitimda {2 * self.cards_per_player} ozel kart olmali, "
+                f"{self.num_players} oyuncu icin "
+                f"{self.num_players * self.cards_per_player} ozel kart olmali, "
                 f"{len(self.private)} alindi"
             )
         all_cards = self.private + self.public
@@ -62,6 +69,8 @@ class Deal:
 
     def hole_cards(self, player: int) -> tuple[Card, ...]:
         """Bir oyuncunun ozel kartlari."""
+        if not 0 <= player < self.num_players:
+            raise IndexError("player gecerli bir koltuk olmali")
         start = player * self.cards_per_player
         return self.private[start : start + self.cards_per_player]
 
@@ -78,9 +87,8 @@ class PokerRules:
     Limit poker icin ante **veya** blind kullanilir:
 
     * ``ante``: her oyuncu basta esit miktar oder (Kuhn, Leduc).
-    * ``blinds``: ``(small, big)``; 0. oyuncu heads-up'ta button/SB olur.
-      Blind varsa preflop'ta BB zaten bir "bahis" sayilir ve SB ilk konusur;
-      postflop turlarda BB (1. oyuncu) ilk konusur (``first_to_act``).
+    * ``blinds``: ``(small, big)``; button small blind, sonraki koltuk big blind olur.
+      ``first_to_act`` degerleri button'dan itibaren koltuk ofsetleridir.
 
     ``public_cards_by_round``: her turda **gorunen** toplam public kart sayisi
     (kumulatif). Ornek Texas Hold'em: ``(0, 3, 4, 5)`` = preflop 0, flop 3,
@@ -99,6 +107,7 @@ class PokerRules:
     first_to_act: tuple[int, ...] | None = None
     round_names: tuple[str, ...] | None = None
     cards_per_player: int = 1
+    player_count: int = 2
     description: str = ""
 
     def __post_init__(self) -> None:
@@ -135,13 +144,15 @@ class PokerRules:
         if self.first_to_act is not None:
             if len(self.first_to_act) != len(self.bet_sizes):
                 raise ValueError("first_to_act, bet_sizes ile ayni uzunlukta olmali")
-            if any(player not in (0, 1) for player in self.first_to_act):
-                raise ValueError("first_to_act yalnizca 0 veya 1 icerebilir")
+            if any(not 0 <= player < self.player_count for player in self.first_to_act):
+                raise ValueError("first_to_act player_count araliginda olmali")
         if self.round_names is not None and len(self.round_names) != len(self.bet_sizes):
             raise ValueError("round_names, bet_sizes ile ayni uzunlukta olmali")
         if self.cards_per_player < 1:
             raise ValueError("cards_per_player pozitif olmali")
-        needed = 2 * self.cards_per_player + self.public_cards
+        if self.player_count < 2:
+            raise ValueError("player_count en az 2 olmali")
+        needed = self.player_count * self.cards_per_player + self.public_cards
         if needed > len(self.deck):
             raise ValueError(
                 f"deste yetersiz: {needed} kart gerekli, destede {len(self.deck)} var"
@@ -149,7 +160,7 @@ class PokerRules:
 
     @property
     def num_players(self) -> int:
-        return 2
+        return self.player_count
 
     @property
     def num_rounds(self) -> int:
@@ -159,17 +170,18 @@ class PokerRules:
     def uses_blinds(self) -> bool:
         return self.blinds is not None
 
-    @property
-    def starting_contributions(self) -> tuple[int, int]:
-        """El basinda zorunlu katkilar (ante ya da blind)."""
+    def starting_contributions(self, button: int = 0) -> tuple[int, ...]:
+        """El basinda zorunlu katkilar (ante ya da button'a gore blind)."""
         if self.blinds is not None:
-            return self.blinds
-        return (self.ante, self.ante)
+            paid = [0] * self.num_players
+            paid[button] = self.blinds[0]
+            paid[(button + 1) % self.num_players] = self.blinds[1]
+            return tuple(paid)
+        return (self.ante,) * self.num_players
 
-    @property
-    def starting_bets(self) -> tuple[int, int]:
-        """0. tur basinda ortada duran bahisler (blinds) veya (0, 0)."""
-        return self.blinds if self.blinds is not None else (0, 0)
+    def starting_bets(self, button: int = 0) -> tuple[int, ...]:
+        """0. tur basinda ortada duran zorunlu bahisler."""
+        return self.starting_contributions(button) if self.blinds else (0,) * self.num_players
 
     @property
     def starting_aggressive(self) -> int:
@@ -182,10 +194,9 @@ class PokerRules:
             return self.blinds[1]
         return 0
 
-    def first_actor(self, round_index: int) -> int:
-        if self.first_to_act is not None:
-            return self.first_to_act[round_index]
-        return 0
+    def first_actor(self, round_index: int, button: int = 0) -> int:
+        offset = self.first_to_act[round_index] if self.first_to_act is not None else 0
+        return (button + offset) % self.num_players
 
     def revealed_public_count(self, round_index: int) -> int:
         """O turda gorunen public kart sayisi (terminal durumda da guvenli)."""
@@ -199,13 +210,14 @@ class PokerRules:
 class _Progress:
     """Gecmisin cozumlenmis hali (motor ic kullanimi)."""
 
-    paid: tuple[int, int]
-    bets: tuple[int, int]
+    paid: tuple[int, ...]
+    bets: tuple[int, ...]
     to_act: int
     round_index: int
     aggressive: int
     acted: tuple[int, ...]
     folded: int | None
+    folded_players: tuple[int, ...]
     terminal: bool
 
     @property
@@ -214,31 +226,35 @@ class _Progress:
         return len(self.acted)
 
 
-def _owed(bets: tuple[int, int], player: int) -> int:
+def _owed(bets: tuple[int, ...], player: int) -> int:
     return max(bets) - bets[player]
 
 
-def replay_history(rules: PokerRules, history: tuple[Action, ...]) -> _Progress:
+def replay_history(
+    rules: PokerRules, history: tuple[Action, ...], button: int = 0
+) -> _Progress:
     """Aksiyon gecmisini dogrulayarak cozumler.
 
     Yasal olmayan bir aksiyon varsa ``IllegalActionError`` firlatir.
     Sonuc yalnizca (kurallar, gecmis) ciftine baglidir; bu yuzden onbellege
     alinir ve CFR/MCTS gibi cok tekrar eden dongulerde buyuk hiz kazanci saglar.
     """
-    return _replay_cached(rules, history)
+    return _replay_cached(rules, history, button)
 
 
 @lru_cache(maxsize=8192)
-def _replay_cached(rules: PokerRules, history: tuple[Action, ...]) -> _Progress:
-    start_paid = rules.starting_contributions
-    start_bets = rules.starting_bets
-    paid = [start_paid[0], start_paid[1]]
-    bets = [start_bets[0], start_bets[1]]
-    to_act = rules.first_actor(0)
+def _replay_cached(
+    rules: PokerRules, history: tuple[Action, ...], button: int
+) -> _Progress:
+    paid = list(rules.starting_contributions(button))
+    bets = list(
+        rules.starting_bets(button)
+    )
+    to_act = rules.first_actor(0, button)
     round_index = 0
     aggressive = rules.starting_aggressive
     acted: set[int] = set()
-    folded: int | None = None
+    folded_players: set[int] = set()
     terminal = False
 
     for index, action in enumerate(history):
@@ -271,8 +287,8 @@ def _replay_cached(rules: PokerRules, history: tuple[Action, ...]) -> _Progress:
                 raise IllegalActionError("tur basina yukseltme limiti doldu")
 
         if kind is ActionKind.FOLD:
-            folded = to_act
-            terminal = True
+            folded_players.add(to_act)
+            terminal = rules.num_players - len(folded_players) == 1
         elif kind is ActionKind.CHECK:
             acted.add(to_act)
         elif kind is ActionKind.CALL:
@@ -299,27 +315,35 @@ def _replay_cached(rules: PokerRules, history: tuple[Action, ...]) -> _Progress:
         if terminal:
             continue
 
-        closes_round = len(acted) >= 2 and bets[0] == bets[1]
+        active = set(range(rules.num_players)) - folded_players
+        closes_round = active.issubset(acted) and len({bets[p] for p in active}) == 1
         if closes_round:
             round_index += 1
-            bets = [0, 0]
+            bets = [0] * rules.num_players
             aggressive = 0
             acted = set()
             if round_index >= rules.num_rounds:
                 terminal = True
             else:
-                to_act = rules.first_actor(round_index)
+                to_act = rules.first_actor(round_index, button)
+                while to_act in folded_players:
+                    to_act = (to_act + 1) % rules.num_players
         else:
-            to_act = 1 - to_act
+            to_act = (to_act + 1) % rules.num_players
+            while to_act in folded_players:
+                to_act = (to_act + 1) % rules.num_players
 
     return _Progress(
-        paid=(paid[0], paid[1]),
-        bets=(bets[0], bets[1]),
+        paid=tuple(paid),
+        bets=tuple(bets),
         to_act=to_act,
         round_index=round_index,
         aggressive=aggressive,
         acted=tuple(sorted(acted)),
-        folded=folded,
+        folded=next(iter(folded_players)) if len(folded_players) == 1 else (
+            min(folded_players) if folded_players else None
+        ),
+        folded_players=tuple(sorted(folded_players)),
         terminal=terminal,
     )
 
@@ -358,7 +382,11 @@ class LimitPokerState:
 
     def __post_init__(self) -> None:
         # Gecmisi hemen dogrula: gecersiz durumlar olusturulamaz.
-        replay_history(self.game.rules, self.history)
+        if self.deal.num_players != self.rules.num_players:
+            raise ValueError("dagitimdaki oyuncu sayisi kurallarla uyusmuyor")
+        if self.deal.cards_per_player != self.rules.cards_per_player:
+            raise ValueError("dagitimdaki ozel kart sayisi kurallarla uyusmuyor")
+        replay_history(self.game.rules, self.history, self.deal.button)
 
     # -- temel sorgular -------------------------------------------------
     @property
@@ -367,7 +395,7 @@ class LimitPokerState:
 
     @property
     def progress(self) -> _Progress:
-        return replay_history(self.rules, self.history)
+        return replay_history(self.rules, self.history, self.deal.button)
 
     @property
     def is_terminal(self) -> bool:
@@ -387,7 +415,7 @@ class LimitPokerState:
         return sum(self.progress.paid)
 
     @property
-    def contributions(self) -> tuple[int, int]:
+    def contributions(self) -> tuple[int, ...]:
         return self.progress.paid
 
     @property
@@ -475,30 +503,35 @@ class LimitPokerState:
         """Gecmisteki her aksiyonu hangi oyuncunun yaptigini dondurur."""
         actors: list[int] = []
         for index in range(len(self.history)):
-            actors.append(replay_history(self.rules, self.history[:index]).to_act)
+            actors.append(
+                replay_history(self.rules, self.history[:index], self.deal.button).to_act
+            )
         return tuple(actors)
 
     # -- sonuc ----------------------------------------------------------
     def showdown_winner(self) -> int | None:
-        """Showdown karsilastirmasi: 0, 1 veya beraberlikte ``None``."""
+        """Tek kazanan varsa koltuk numarasi; beraberlikte ``None``."""
+        winners = self.showdown_winners()
+        return winners[0] if len(winners) == 1 else None
+
+    def showdown_winners(self) -> tuple[int, ...]:
+        """En iyi eli paylasan oyuncularin koltuk numaralari."""
         if self.rules.showdown == SHOWDOWN_FIVE_OF_SEVEN:
-            board = list(self.deal.public)
-            score_a = best_five([*self.hole_cards(0), *board])
-            score_b = best_five([*self.hole_cards(1), *board])
-            if score_a == score_b:
-                return None
-            return 0 if score_a > score_b else 1
-        a = self.hole_cards(0)[0]
-        b = self.hole_cards(1)[0]
-        if self.rules.showdown == SHOWDOWN_HIGH_CARD:
-            if a.rank == b.rank:
-                return None
-            return 0 if a.rank > b.rank else 1
-        public = self.deal.public[0]
-        cat_a, cat_b = leduc_category(a, public), leduc_category(b, public)
-        if cat_a == cat_b:
-            return None
-        return 0 if cat_a > cat_b else 1
+            scores = [
+                best_five([*self.hole_cards(player), *self.deal.public])
+                for player in range(self.rules.num_players)
+            ]
+        elif self.rules.showdown == SHOWDOWN_HIGH_CARD:
+            scores = [(self.hole_cards(player)[0].rank,) for player in range(self.rules.num_players)]
+        else:
+            public = self.deal.public[0]
+            scores = [
+                leduc_category(self.hole_cards(player)[0], public)
+                for player in range(self.rules.num_players)
+            ]
+        active = set(range(self.rules.num_players)) - set(self.progress.folded_players)
+        best = max(scores[player] for player in active)
+        return tuple(sorted(player for player in active if scores[player] == best))
 
     def showdown_hand_label(self, player: int) -> str | None:
         """7 kartli oyunda oyuncunun en iyi elinin Turkce etiketi."""
@@ -508,24 +541,26 @@ class LimitPokerState:
 
         return hand_label_tr(best_five([*self.hole_cards(player), *self.deal.public]))
 
-    def returns(self) -> tuple[float, float]:
+    def returns(self) -> tuple[float, ...]:
         """Net kazanc/kayip (fiş cinsinden). Terminal degilse hata verir."""
         progress = self.progress
         if not progress.terminal:
             raise ValueError("returns() yalnizca terminal durumda cagrilabilir")
-        paid_a, paid_b = progress.paid
+        active = set(range(self.rules.num_players)) - set(progress.folded_players)
+        if len(active) == 1:
+            winner = next(iter(active))
+            returns = [-float(amount) for amount in progress.paid]
+            returns[winner] += float(self.pot)
+            return tuple(returns)
 
-        if progress.folded is not None:
-            winner = 1 - progress.folded
-            return (float(paid_b), -float(paid_b)) if winner == 0 else (-float(paid_a), float(paid_a))
-
-        if paid_a != paid_b:  # pragma: no cover - motor degismezi
+        if len({progress.paid[player] for player in active}) != 1:  # pragma: no cover
             raise RuntimeError("showdown'da katkilar esit olmali")
-
-        winner = self.showdown_winner()
-        if winner is None:
-            return (0.0, 0.0)
-        return (float(paid_a), -float(paid_a)) if winner == 0 else (-float(paid_b), float(paid_b))
+        winners = self.showdown_winners()
+        share = self.pot / len(winners)
+        return tuple(
+            share - amount if player in winners else -float(amount)
+            for player, amount in enumerate(progress.paid)
+        )
 
     # -- gorunum --------------------------------------------------------
     def describe(self, viewer: int | None = None) -> dict:
@@ -540,10 +575,13 @@ class LimitPokerState:
             return {"rank": card.rank, "label": card.label, "suit": card.suit.value}
 
         if show_all:
-            private = [[card_json(c) for c in self.hole_cards(player)] for player in (0, 1)]
+            private = [
+                [card_json(c) for c in self.hole_cards(player)]
+                for player in range(self.rules.num_players)
+            ]
         else:
             private = []
-            for player in (0, 1):
+            for player in range(self.rules.num_players):
                 if player == viewer:
                     private.append([card_json(c) for c in self.hole_cards(player)])
                 else:
@@ -557,6 +595,8 @@ class LimitPokerState:
             if self.rules.round_names
             else [f"Tur {i + 1}" for i in range(self.rules.num_rounds)],
             "blinds": list(self.rules.blinds) if self.rules.blinds else None,
+            "num_players": self.rules.num_players,
+            "button": self.deal.button,
             "ante": self.rules.ante,
             "pot": self.pot,
             "contributions": list(progress.paid),
@@ -564,6 +604,7 @@ class LimitPokerState:
             "current_player": self.current_player(),
             "is_terminal": progress.terminal,
             "folded": progress.folded,
+            "folded_players": list(progress.folded_players),
             "private": private,
             "public": [card_json(c) for c in self.revealed_public_cards],
             "public_total": len(self.deal.public),
@@ -576,7 +617,10 @@ class LimitPokerState:
                 for a in self.legal_actions()
             ],
             "hands": (
-                [self.showdown_hand_label(0), self.showdown_hand_label(1)]
+                [
+                    self.showdown_hand_label(player)
+                    for player in range(self.rules.num_players)
+                ]
                 if progress.terminal
                 else None
             ),
@@ -627,33 +671,52 @@ class LimitPoker:
         n = rules.cards_per_player
         hidden_count = rules.public_cards - len(revealed)
         # Tum desteyi karistirmak yerine yalnizca gereken kadar kart cekilir (O(k)).
-        picked = rng.sample(pool, n + hidden_count)
-        opponent = tuple(picked[:n])
-        hidden = tuple(picked[n:])
-        private = own + opponent if viewer == 0 else opponent + own
+        opponents_count = (rules.num_players - 1) * n
+        picked = rng.sample(pool, opponents_count + hidden_count)
+        private: list[Card] = []
+        cursor = 0
+        for player in range(rules.num_players):
+            if player == viewer:
+                private.extend(own)
+            else:
+                private.extend(picked[cursor : cursor + n])
+                cursor += n
+        hidden = tuple(picked[opponents_count:])
         return Deal(
-            private=private,
+            private=tuple(private),
             public=tuple(revealed) + hidden,
             cards_per_player=n,
+            num_players=rules.num_players,
+            button=state.deal.button,
         )
 
     def state_from_deal(self, deal: Deal, history: tuple[Action, ...] = ()) -> LimitPokerState:
         return LimitPokerState(self, deal, history)
 
-    def initial_state(self, rng: random.Random | None = None) -> LimitPokerState:
+    def initial_state(
+        self, rng: random.Random | None = None, button: int | None = None
+    ) -> LimitPokerState:
         """Rastgele (veya tohumlanmis) bir dagitimla yeni el baslatir."""
         pool = list(self.rules.deck)
         rng = rng if rng is not None else random.Random()
         rng.shuffle(pool)
-        private_count = 2 * self.rules.cards_per_player
+        private_count = self.rules.num_players * self.rules.cards_per_player
         private = tuple(pool[:private_count])
         public = tuple(pool[private_count : private_count + self.rules.public_cards])
+        if button is None:
+            button = (
+                rng.randrange(self.rules.num_players)
+                if self.rules.blinds is not None
+                else 0
+            )
         return LimitPokerState(
             self,
             Deal(
                 private=private,
                 public=public,
                 cards_per_player=self.rules.cards_per_player,
+                num_players=self.rules.num_players,
+                button=button,
             ),
         )
 

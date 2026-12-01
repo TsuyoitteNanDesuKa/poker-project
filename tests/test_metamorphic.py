@@ -28,7 +28,7 @@ import pytest
 
 from poker.agents.heuristic import HeuristicAgent
 from poker.agents.minimax import MinimaxAgent
-from poker.core.actions import Action
+from poker.core.actions import Action, ActionKind
 from poker.core.engine import LimitPoker, PokerRules
 from poker.core.games import HOLDEM, KUHN, LEDUC
 from poker.explain.coach import estimate_equity
@@ -213,6 +213,8 @@ def test_mr8_global_suit_permutation_preserves_showdown_winner():
                 private=tuple(_permute_suits(deal.private, mapping)),
                 public=tuple(_permute_suits(deal.public, mapping)),
                 cards_per_player=2,
+                num_players=deal.num_players,
+                button=deal.button,
             )
         )
         assert plain.showdown_winner() == permuted.showdown_winner()
@@ -233,11 +235,22 @@ def test_mr8b_multi_street_betting_does_not_change_winner_under_suit_permutation
             private=tuple(_permute_suits(base.deal.private, mapping)),
             public=tuple(_permute_suits(base.deal.public, mapping)),
             cards_per_player=2,
+            num_players=base.deal.num_players,
+            button=base.deal.button,
         )
-        play = [Action.call(1), Action.check()] + [Action.check()] * 6
         plain = base
         shuffled = HOLDEM.state_from_deal(permuted_deal)
-        for action in play:
+        while not plain.is_terminal:
+            action = next(
+                (action for action in plain.legal_actions() if action.kind is ActionKind.CHECK),
+                None,
+            )
+            if action is None:
+                action = next(
+                    action
+                    for action in plain.legal_actions()
+                    if action.kind is ActionKind.CALL
+                )
             plain = plain.apply(action)
             shuffled = shuffled.apply(action)
         assert plain.is_terminal and shuffled.is_terminal

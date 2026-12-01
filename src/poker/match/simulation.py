@@ -1,19 +1,8 @@
-"""Cok ajanli simulasyon: round-robin lig, sabit veya adaptif strateji.
+"""Sabit veya adaptif modda cok ajanli simulasyon.
 
-Neden round-robin?
-------------------
-Oyun motoru **heads-up** (2 oyunculu) tasarlandi: kart dagitimi, pot muhasebesi
-ve showdown iki oyuncuya gore dogrulanmis durumda. 4 oyunculu bir masa icin
-motoru yeniden yazmak (yan potlar, coklu bahis sirasi, pozisyon) buyuk ve riskli
-bir degisiklik olurdu.
-
-Bunun yerine 4 ajan **lig** mantigiyla oynatilir: her ajan diger uc ajanla ayri
-ayri eslesir (C(4,2) = 6 eslesme). Her eslesmede koltuklar el bazinda degisir.
-Boylece:
-
-* Her ajan **esit sayida el** oynar (3 rakip x N el).
-* Ilk oynayan (button/SB) avantaji el bazinda dengelenir.
-* Sonuclar tek bir liderlik tablosunda toplanir.
+Hold'em'de dort ajan ayni masada oynar; button her elde rotasyonla pozisyon
+avantajini dengeler. Kuhn/Leduc gibi iki oyunculu arastirma oyunlari round-robin
+eslesmelerini korur.
 
 Sabit vs adaptif
 ----------------
@@ -141,6 +130,24 @@ class PairingResult:
 
 
 @dataclass
+class TableResult:
+    """Dort oyunculu masanin toplu ozeti."""
+
+    seats: tuple[str, ...]
+    hands: int
+    net: tuple[float, ...]
+    button_hands: tuple[int, ...]
+
+    def as_dict(self) -> dict:
+        return {
+            "seats": list(self.seats),
+            "hands": self.hands,
+            "net": [round(value, 2) for value in self.net],
+            "button_hands_per_seat": list(self.button_hands),
+        }
+
+
+@dataclass
 class SimulationReport:
     variant: str
     mode: str
@@ -148,11 +155,14 @@ class SimulationReport:
     seed: int
     participants: list[SimParticipant]
     pairings: list[PairingResult]
+    tables: list[TableResult] = field(default_factory=list)
     elapsed_ms: float = 0.0
     notes: list[str] = field(default_factory=list)
 
     @property
     def total_hands(self) -> int:
+        if self.tables:
+            return sum(table.hands for table in self.tables)
         return sum(pairing.hands for pairing in self.pairings)
 
     def leaderboard(self) -> list[SimParticipant]:
@@ -168,11 +178,13 @@ class SimulationReport:
             "variant": self.variant,
             "mode": self.mode,
             "hands_per_pair": self.hands_per_pair,
+            "hands_per_table": self.hands_per_pair if self.tables else None,
             "total_hands": self.total_hands,
             "seed": self.seed,
             "elapsed_ms": round(self.elapsed_ms, 1),
             "leaderboard": [p.as_dict(rank) for rank, p in enumerate(ranked, start=1)],
             "pairings": [pairing.as_dict() for pairing in self.pairings],
+            "tables": [table.as_dict() for table in self.tables],
             "notes": list(self.notes),
             "zero_sum_check": round(sum(p.net for p in self.participants), 6),
         }
@@ -226,13 +238,13 @@ def run_simulation(
     fast: bool = True,
     adapt_window: int = 8,
 ) -> SimulationReport:
-    """4 (veya daha fazla) ajani round-robin ligde oynatir.
+    """Hold'em'de dort ajani tek masada; kucuk oyunlarda round-robin ligde oynatir.
 
     Parametreler
     ------------
     variant : "kuhn" | "leduc" | "holdem"
-    agent_keys : ajan anahtarlari (ayni anahtar birden fazla kez verilebilir)
-    hands_per_pair : her eslesmede oynanan el sayisi
+    agent_keys : ajan anahtarlari (Hold'em'de tam dort ajan)
+    hands_per_pair : kucuk oyunlarda eslesme basina, Hold'em'de masa basina el
     mode : "fixed" (sabit strateji) | "adaptive" (kendini guncelleyen)
     seed : tekrarlanabilirlik tohumu
     fast : pahali ajanlarin butcelerini kucult (varsayilan acik)
@@ -240,14 +252,16 @@ def run_simulation(
     """
     if mode not in MODES:
         raise ValueError(f"bilinmeyen mod '{mode}'. Gecerli: {MODES}")
-    if not 2 <= len(agent_keys) <= 6:
-        raise ValueError("2 ile 6 arasinda ajan gerekli")
+    game: LimitPoker = get_game(variant)
+    if game.num_players == 4 and len(agent_keys) != 4:
+        raise ValueError(f"{variant} icin tam 4 ajan gerekli")
+    if game.num_players == 2 and not 2 <= len(agent_keys) <= 6:
+        raise ValueError("iki oyunculu arastirma oyunlari icin 2 ile 6 ajan gerekli")
     if hands_per_pair < 1:
         raise ValueError("hands_per_pair pozitif olmali")
     if len(set(agent_keys)) == 1 and len(agent_keys) > 1:
         pass  # ayni tip ajanlar yarisabilir; engellemiyoruz
 
-    game: LimitPoker = get_game(variant)
     adaptive = mode == "adaptive"
     rng = random.Random(seed)
 
@@ -264,22 +278,28 @@ def run_simulation(
                 participant.tuner.window = max(2, min(adapt_window, hands_per_pair))
 
     pairings: list[PairingResult] = []
+    tables: list[TableResult] = []
     started = time.perf_counter()
 
-    for first, second in itertools.combinations(range(len(participants)), 2):
-        pairing = _play_pairing(
-            game=game,
-            participants=participants,
-            first=first,
-            second=second,
-            hands=hands_per_pair,
-            rng=rng,
+    if game.num_players == 4:
+        tables.append(
+            _play_table(game, participants, hands_per_pair, rng)
         )
-        pairings.append(pairing)
+    else:
+        for first, second in itertools.combinations(range(len(participants)), 2):
+            pairing = _play_pairing(
+                game=game,
+                participants=participants,
+                first=first,
+                second=second,
+                hands=hands_per_pair,
+                rng=rng,
+            )
+            pairings.append(pairing)
 
     elapsed = (time.perf_counter() - started) * 1000
 
-    notes = _build_notes(participants, mode)
+    notes = _build_notes(participants, mode, variant)
     return SimulationReport(
         variant=variant,
         mode=mode,
@@ -287,8 +307,43 @@ def run_simulation(
         seed=seed,
         participants=participants,
         pairings=pairings,
+        tables=tables,
         elapsed_ms=elapsed,
         notes=notes,
+    )
+
+
+def _play_table(
+    game: LimitPoker,
+    participants: list[SimParticipant],
+    hands: int,
+    rng: random.Random,
+) -> TableResult:
+    if len(participants) != game.num_players:
+        raise ValueError(f"masada tam {game.num_players} ajan olmali")
+    net = [0.0] * game.num_players
+    agents = tuple(participant.agent for participant in participants)
+
+    for hand_index in range(hands):
+        _, record = play_hand(game, agents, rng, button=hand_index % game.num_players)
+        for seat, participant in enumerate(participants):
+            value = record.returns[seat]
+            participant.record(value)
+            net[seat] += value
+            if participant.adaptive and participant.tuner is not None:
+                changes = participant.tuner.observe(value)
+                if changes:
+                    participant.adaptations.extend(changes)
+                    participant.last_reason = changes[-1].reason
+
+    return TableResult(
+        seats=tuple(participant.id for participant in participants),
+        hands=hands,
+        net=tuple(net),
+        button_hands=tuple(
+            sum(hand_index % game.num_players == seat for hand_index in range(hands))
+            for seat in range(game.num_players)
+        ),
     )
 
 
@@ -328,11 +383,14 @@ def _play_pairing(
     return PairingResult(a=a.id, b=b.id, hands=hands, net_a=net_a, net_b=net_b)
 
 
-def _build_notes(participants: list[SimParticipant], mode: str) -> list[str]:
-    notes = [
-        "Motor heads-up oldugu icin 4 ajan round-robin ligde oynatilir; "
-        "her ajan diger uc ajanla ayri ayri eslesir ve koltuklar el bazinda degisir.",
-    ]
+def _build_notes(participants: list[SimParticipant], mode: str, variant: str) -> list[str]:
+    notes = (
+        ["Dort ajan ayni masada oynar; button her elde koltuk degistirir."]
+        if variant == "holdem"
+        else [
+            "Kucuk oyunlar iki kisilidir; 4 ajan round-robin eslesmelerde oynatilir."
+        ]
+    )
     if mode == "adaptive":
         notes.append(
             "Adaptif mod: tuner kullanan ajanlar kendi net sonucuna gore "

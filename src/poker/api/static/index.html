@@ -16,15 +16,16 @@
         </div>
       </div>
       <div class="setup">
-        <label>
-          Rakip
-          <select id="opponent"></select>
-        </label>
+        <label>AI koltuk 1 <select id="opponent-1"></select></label>
+        <label>AI koltuk 2 <select id="opponent-2"></select></label>
+        <label>AI koltuk 3 <select id="opponent-3"></select></label>
         <label>
           Koltuk
           <select id="seat">
-            <option value="0">Ilk oynayan (P1)</option>
-            <option value="1">Ikinci oynayan (P2)</option>
+            <option value="0">Koltuk 1</option>
+            <option value="1">Koltuk 2</option>
+            <option value="2">Koltuk 3</option>
+            <option value="3">Koltuk 4</option>
           </select>
         </label>
         <button id="new-game" class="primary">Yeni Oyun</button>
@@ -36,14 +37,12 @@
         <div class="scorebar">
           <span class="chip">El: <strong id="hand-count">0</strong></span>
           <span class="chip">Skor (siz): <strong id="score-mine">0</strong></span>
-          <span class="chip">Skor (rakip): <strong id="score-theirs">0</strong></span>
-          <span class="chip" id="opponent-label">Rakip</span>
+          <span class="chip">Skor (AI): <strong id="score-theirs">0</strong></span>
+          <span class="chip" id="opponent-label">Dört kişilik masa</span>
         </div>
 
         <div class="felt">
-          <div class="seat opponent" id="seat-opponent">
-            <span class="seat-name">Rakip</span>
-            <div class="cards" id="opponent-cards"></div>
+          <div class="player-seats" id="player-seats">
           </div>
 
           <div class="board">
@@ -51,11 +50,6 @@
             <div class="round" id="round-label"></div>
             <div class="cards" id="public-cards"></div>
             <div class="to-call" id="to-call"></div>
-          </div>
-
-          <div class="seat human" id="seat-human">
-            <span class="seat-name">Siz</span>
-            <div class="cards" id="human-cards"></div>
           </div>
         </div>
 
@@ -95,8 +89,8 @@
 
         <div class="tab-body" id="tab-bench">
           <p class="hint">
-            Iki ajani cok elli bir macla kiyaslar; %95 guven araligi ile farkin
-            sans mi yoksa gercek mi oldugunu gosterir.
+            Iki ajani, iki rastgele AI'nin de bulundugu dört kişilik masada
+            karsilastirir; %95 guven araligini gosterir.
           </p>
           <div class="bench-form">
             <label>A <select id="bench-a"></select></label>
@@ -109,8 +103,8 @@
 
         <div class="tab-body" id="tab-sim">
           <p class="hint">
-            Dort ajani round-robin ligde oynatir: her ajan diger ucuyle ayri ayri
-            eslesir, koltuklar el bazinda degisir. <strong>Sabit</strong> modda
+            Dört ajan aynı dört kişilik masada oynar; button her elde koltuk değiştirir.
+            <strong>Sabit</strong> modda
             parametreler donar; <strong>Adaptif</strong> modda ajanlar kendi net
             sonuclarina gore parametrelerini gunceller.
           </p>
@@ -129,7 +123,7 @@
               </select>
             </label>
             <label>
-              Eslesme basina el
+              Masa basina el
               <input id="sim-hands" type="number" min="4" max="200" value="30" />
             </label>
             <label>

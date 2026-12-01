@@ -33,6 +33,7 @@ def test_config_lists_variants_and_agents(client: TestClient):
 
     variants = {v["key"]: v for v in body["variants"]}
     assert variants["holdem"]["rules"]["num_deals"] is None  # numaralandirilamaz
+    assert variants["holdem"]["rules"]["num_players"] == 4
     assert "cfr" not in variants["holdem"]["agents"]
     assert "epsilon_nash" not in variants["holdem"]["agents"]
     assert {"tight_passive", "loose_aggressive", "opponent_model", "bandit", "ismcts"} <= set(
@@ -55,7 +56,9 @@ def test_session_can_be_created_and_viewed(client: TestClient):
     session = created.json()
     assert session["variant"] == "holdem"
     assert session["human_seat"] == 0
-    assert session["state"]["current_player"] == 0  # insan ilk oynar
+    assert session["state"]["current_player"] == 0  # AI pas gecip insana sira gelir
+    assert len(session["opponents"]) == 3
+    assert len(session["state"]["private"]) == 4
 
     fetched = client.get(f"/api/session/{session['session_id']}")
     assert fetched.status_code == 200
@@ -84,7 +87,7 @@ def test_online_agents_learn_during_human_session(client: TestClient, agent_key:
 
     agent = store.get(session_id).agent
     learning = agent.learning_summary()
-    assert "human" in learning
+    assert "table" in learning
 
 
 def test_unknown_session_returns_404(client: TestClient):
@@ -96,10 +99,11 @@ def test_illegal_action_returns_conflict(client: TestClient):
         "/api/session",
         json={"variant": "holdem", "agent_key": "random", "human_seat": 0, "seed": 1},
     ).json()
-    # Small blind'in borcu varken check yasal degil.
-    response = client.post(
-        f"/api/session/{session['session_id']}/action", json={"kind": "check"}
-    )
+    # Sira insandayken yasal aksiyon disindaki bir hamle reddedilir.
+    kind = "fold" if any(
+        action["kind"] == "check" for action in session["state"]["legal_actions"]
+    ) else "check"
+    response = client.post(f"/api/session/{session['session_id']}/action", json={"kind": kind})
     assert response.status_code == 409
 
 
@@ -164,7 +168,9 @@ def test_benchmark_reports_measurements(client: TestClient):
     assert body["hands"] == 40
     assert "ci95_per_hand" in body["player_a"]
     assert body["player_a"]["wins"] + body["player_a"]["losses"] + body["player_a"]["pushes"] == 40
-    assert body["player_a"]["net"] + body["player_b"]["net"] == pytest.approx(0.0)
+    sample = body["samples"][0]
+    assert len(sample["returns"]) == 4
+    assert sum(sample["returns"]) == pytest.approx(0.0)
 
 
 def test_benchmark_rejects_unknown_agent(client: TestClient):
@@ -215,7 +221,7 @@ def test_simulation_endpoint_returns_leaderboard(client: TestClient):
         json={
             "variant": "holdem",
             "agents": ["heuristic", "equity", "random", "mcts"],
-            "hands_per_pair": 6,
+            "hands_per_table": 6,
             "mode": "fixed",
             "seed": 5,
         },
@@ -225,8 +231,10 @@ def test_simulation_endpoint_returns_leaderboard(client: TestClient):
 
     assert body["mode"] == "fixed"
     assert len(body["leaderboard"]) == 4
-    assert len(body["pairings"]) == 6
-    assert body["total_hands"] == 36
+    assert len(body["tables"]) == 1
+    assert body["total_hands"] == 6
+    assert len(body["tables"][0]["seats"]) == 4
+    assert sum(body["tables"][0]["button_hands_per_seat"]) == 6
     assert body["zero_sum_check"] == pytest.approx(0.0)
     assert [row["rank"] for row in body["leaderboard"]] == [1, 2, 3, 4]
 
@@ -237,7 +245,7 @@ def test_simulation_endpoint_adaptive_records_traces(client: TestClient):
         json={
             "variant": "holdem",
             "agents": ["heuristic", "equity", "random", "mcts"],
-            "hands_per_pair": 16,
+            "hands_per_table": 16,
             "mode": "adaptive",
             "seed": 3,
             "adapt_window": 4,
@@ -253,7 +261,7 @@ def test_simulation_endpoint_adaptive_records_traces(client: TestClient):
 def test_simulation_endpoint_rejects_unknown_agent(client: TestClient):
     response = client.post(
         "/api/simulation",
-        json={"variant": "holdem", "agents": ["random", "hayalet"], "hands_per_pair": 4},
+        json={"variant": "holdem", "agents": ["random", "hayalet", "random", "random"], "hands_per_table": 4},
     )
     assert response.status_code == 400
 
@@ -261,7 +269,7 @@ def test_simulation_endpoint_rejects_unknown_agent(client: TestClient):
 def test_simulation_endpoint_validates_agent_count(client: TestClient):
     response = client.post(
         "/api/simulation",
-        json={"variant": "holdem", "agents": ["random"], "hands_per_pair": 4},
+        json={"variant": "holdem", "agents": ["random", "random", "random"], "hands_per_table": 4},
     )
     assert response.status_code == 422  # pydantic min_length
 

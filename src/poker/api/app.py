@@ -8,7 +8,7 @@ Uclar:
     POST /api/session/{id}/coach  -> karsilastirmali kocluk
     POST /api/session/{id}/new-hand
     POST /api/benchmark           -> ajan karsilastirma kosusu + olcumler
-    POST /api/simulation          -> 4 ajanli round-robin lig (sabit/adaptif)
+    POST /api/simulation          -> dort oyunculu masa (sabit/adaptif)
 """
 
 from __future__ import annotations
@@ -51,7 +51,8 @@ async def no_store_static(request, call_next):
 class SessionRequest(BaseModel):
     variant: Literal["holdem"] = "holdem"
     agent_key: str = "equity"
-    human_seat: int = Field(default=0, ge=0, le=1)
+    agent_keys: list[str] | None = Field(default=None, min_length=3, max_length=3)
+    human_seat: int = Field(default=0, ge=0, le=3)
     seed: int | None = None
 
 
@@ -77,10 +78,10 @@ class SimulationRequest(BaseModel):
     variant: Literal["holdem"] = "holdem"
     agents: list[str] = Field(
         default_factory=lambda: ["heuristic", "equity", "random", "mcts"],
-        min_length=2,
-        max_length=6,
+        min_length=4,
+        max_length=4,
     )
-    hands_per_pair: int = Field(default=30, ge=2, le=200)
+    hands_per_table: int = Field(default=30, ge=2, le=200)
     mode: Literal["fixed", "adaptive"] = "fixed"
     seed: int = 42
     fast: bool = True
@@ -103,6 +104,7 @@ def config() -> dict:
                     "max_raises_per_round": game.rules.max_raises_per_round,
                     "public_cards": game.rules.public_cards,
                     "round_names": list(game.rules.round_names or ()),
+                    "num_players": game.num_players,
                     "num_deals": len(game.enumerate_deals()) if game.enumerable else None,
                 },
                 "agents": [agent["key"] for agent in agents],
@@ -119,6 +121,7 @@ def create_session(request: SessionRequest) -> dict:
         session = store.create(
             variant=request.variant,
             agent_key=request.agent_key,
+            agent_keys=request.agent_keys,
             human_seat=request.human_seat,
             seed=request.seed,
         )
@@ -194,12 +197,12 @@ def benchmark(request: BenchmarkRequest) -> dict:
 
 @app.post("/api/simulation")
 def simulation(request: SimulationRequest) -> dict:
-    """Cok ajanli round-robin lig kosusu (sabit ya da adaptif strateji)."""
+    """Dort ajanli masa simulasyonu (sabit ya da adaptif strateji)."""
     try:
         report = run_simulation(
             variant=request.variant,
             agent_keys=list(request.agents),
-            hands_per_pair=request.hands_per_pair,
+            hands_per_pair=request.hands_per_table,
             mode=request.mode,
             seed=request.seed,
             fast=request.fast,

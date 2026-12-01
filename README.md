@@ -13,12 +13,12 @@ gecis testi, istatistiksel oracle) gercek kod uzerinde uygulanmistir.
 
 | Ozellik | Aciklama |
 | --- | --- |
-| Oynanabilir masa | **Texas Hold'em**, tarayicida, kurulum gerektirmeyen arayuz |
+| Oynanabilir masa | **4 kisilik Texas Hold'em**: 1 insan + 3 AI, tarayicida |
 | 9 AI ajan secenegi | Rastgele, 3 kural profili, rakip modelleme, bandit, **equity/pot odds**, MCTS ve IS-MCTS |
 | Koc paneli | Ayni duruma yaklasimlarin onerisi + kazanma sansi + pot odds + tavsiye |
 | Gerekce akisi | Rakibin her hamlesinin arkasindaki hesaplama, Turkce |
 | Kiyaslama | Iki ajan cok el oynar; el basi getiri + %95 guven araligi + anlamlilik karari |
-| **Simulasyon** | 4 ajan round-robin ligde oynar; **sabit** ya da **adaptif** strateji; adaptasyon izi |
+| **Simulasyon** | 4 AI ayni masada oynar; **sabit** ya da **adaptif** strateji; adaptasyon izi |
 | Test paketi | Metamorfik, kombinatoryal, Hypothesis, API ve ajan davranis testleri |
 
 ---
@@ -41,26 +41,25 @@ pytest --cov=poker     # kapsam raporu
 
 ## Nasil kullanilir?
 
-1. **Rakip** secip *Yeni Oyun*'a basin; oyun Texas Hold'em'dir.
+1. Uc AI koltugu icin ajanlari secip *Yeni Oyun*'a basin; oyun Texas Hold'em'dir.
 2. Siraniz geldiginde aksiyon butonlari cikar (Pas / Bahis / Gör / Yukselt / Cekil).
 3. **Koc'a Sor** ile ayni duruma farkli yaklasimlarin nasil baktigini gorun.
-4. El bitince rakip kartlari acilir, en iyi eller yazilir; *Sonraki El* ile devam edin.
-5. **Kiyaslama** sekmesinde iki ajani cok elli bir macla karsilastirin.
-6. **Simulasyon** sekmesinde dort ajani lige sokun (asagida).
+4. El bitince tum kartlar acilir, kazanan el(ler) yazilir; *Sonraki El* ile devam edin.
+5. **Kiyaslama** sekmesinde iki ajani, iki rastgele AI'nin de bulundugu 4 kisilik masada karsilastirin.
+6. **Simulasyon** sekmesinde dort AI'yi ayni masada oynatin (asagida).
 
 ### Simulasyon modu
 
-Dort ajan secilir, belirlenen sayida el oynanir:
+Dort ajan ayni masada belirlenen sayida el oynar:
 
-- **Round-robin lig**: her ajan diger ucuyle ayri ayri eslesir (6 eslesme), koltuklar
-  el bazinda degisir. Her ajan esit sayida el oynar. (Motor heads-up oldugu icin
-  4'lu masa yerine lig secildi; bkz. ROADMAP D11.)
+- **4 kisilik masa**: her elde button bir sonraki koltuga ilerler; blinds ve aksiyon
+  sirasi button'a gore yeniden hesaplanir. Her ajan ayni masada, her elde oynar.
 - **Sabit strateji**: tuner parametreleri degismez; online ogrenme ajanlari dondurulur.
 - **Adaptif strateji**: tuner ajanlari kendi net sonucunu gozlemler, pencere (varsayilan 8 el)
   dolunca parametrelerini gunceller. Her degisiklik *hangi elde, hangi parametre, neden*
   diye kaydedilir.
-- **Rakip modelleyen** rakibin aksiyon frekanslarini izler.
-- **Bandit ajanı** UCB ile her rakibe karsi ayri profil istatistikleri tutar; sabit modda
+- **Rakip modelleyen** masadaki AI koltuklarinin aksiyon frekanslarini izler.
+- **Bandit ajanı** UCB ile masa basina profil istatistikleri tutar; sabit modda
   dengeli profil kullanir, adaptif modda secimlerini el sonu getirisiyle gunceller.
 
 | Ajan | Ayarlanan parametre |
@@ -69,14 +68,14 @@ Dort ajan secilir, belirlenen sayida el oynanir:
 | Equity | bahis esigi, yukseltme marji |
 | MCTS | kesif sabiti (UCT) |
 | Rastgele | bahis egilimi |
-| Rakip modelleyen | rakip aksiyon frekanslari (yalniz adaptif modda) |
-| Bandit | strateji profili secimi (UCB; rakip basina) |
+| Rakip modelleyen | masadaki rakiplerin birlesik aksiyon frekanslari (yalniz adaptif modda) |
+| Bandit | strateji profili secimi (UCB; masa basina) |
 | IS-MCTS | tuner knob'u yok |
 
 **Yontem:** (1+1) tepe tirmanisi + adim sondurme + anlamlilik kapisi. Dusus,
 `z x standart hata`dan kucukse gurultu sayilir ve yon degistirilmez.
 
-> **Durustluk notu.** Poker cok gurultuludur (tek el sapmasi ~1.4 fis). Olcumde
+> **Durustluk notu.** Poker cok gurultuludur. Olcumde
 > (Kuhn, 12 tohum x 120 el/eslesme) adaptif ve sabit mod arasindaki fark **hicbir ajan
 > icin istatistiksel olarak anlamli cikmadi** (|fark| < 2 SE; bu eski tuner ajanlarini
 > kapsayan olcumdur). Asagidaki cok tohumlu yeni ajan olcumu de adaptif ve sabit
@@ -120,8 +119,9 @@ ve API'de secilemez. Bu deney sonuclari Hold'em performansini gostermez.
 ### Texas Hold'em akisi
 
 ```
-Preflop   : 2 ozel kart · SB 1 / BB 2 zorunlu · SB ilk konusur
-Flop      : +3 ortak kart · BB ilk konusur · bahis 2
+Preflop   : 4 oyuncu · 2 ozel kart kisi basi · button/SB 1, sonraki koltuk/BB 2
+            · BB sonrasi ilk koltuk oynar
+Flop      : +3 ortak kart · button sonrasi ilk aktif koltuk oynar · bahis 2
 Turn      : +1 ortak kart · bahis 4
 River     : +1 ortak kart · bahis 4
 Showdown  : 2 ozel + 5 ortak karttan en iyi 5'li el kazanir
@@ -202,6 +202,6 @@ Ayrintili plan, olcum hedefleri ve fazlar icin: **[ROADMAP.md](ROADMAP.md)**
 ## Sinirlar
 
 - Gercek parayla oynanmaz; tum fişler egitim amaclidir.
-- Texas Hold'em **heads-up limit** olarak uygulanmistir (no-limit degil).
+- Texas Hold'em **4 oyunculu limit** olarak uygulanmistir; all-in/yan pot ve no-limit bahis yoktur.
 - Oturumlar bellekte tutulur; sunucu yeniden baslarsa skorlar sifirlanir.
-- Tek oyunculu: masa basina 1 insan + 1 AI. Coklu oyuncu yol haritasinda.
+- Egitim masasinda 1 insan + 3 AI oynar; coklu insan oyuncu desteklenmez.

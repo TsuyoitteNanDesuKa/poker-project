@@ -38,26 +38,31 @@ def resolve_action(state: LimitPokerState, kind: str) -> Action:
 class Session:
     id: str
     game: LimitPoker
-    agent_key: str
-    agent: BaseAgent
+    agents: dict[int, BaseAgent]
     human_seat: int
     rng: random.Random
     coach: Coach = field(default_factory=Coach)
     state: LimitPokerState = field(init=False)
-    score: list[float] = field(default_factory=lambda: [0.0, 0.0])
+    score: list[float] = field(default_factory=list)
     hands: int = 0
     events: list[dict] = field(default_factory=list)
     _settled: bool = field(default=False, init=False, repr=False)
 
     def __post_init__(self) -> None:
+        self.score = [0.0] * self.game.num_players
         self.state = self.new_state()
 
     def new_state(self) -> LimitPokerState:
         return self.game.initial_state(self.rng)
 
     @property
-    def opponent_seat(self) -> int:
-        return 1 - self.human_seat
+    def opponent_seats(self) -> tuple[int, ...]:
+        return tuple(seat for seat in range(self.game.num_players) if seat != self.human_seat)
+
+    @property
+    def agent(self) -> BaseAgent:
+        """Eski tek-rakip cagiranlar icin birincil AI ajanina erisim."""
+        return self.agents[self.opponent_seats[0]]
 
     def add_event(self, event: dict) -> None:
         self.events.append(event)
@@ -74,12 +79,14 @@ class Session:
         self._apply(action, actor="human", seat=self.human_seat)
 
     def _apply(self, action: Action, actor: str, seat: int) -> None:
-        agent = self.agent if seat == self.opponent_seat else None
+        agent = self.agents.get(seat)
         explanation = ""
         if agent is not None:
             explanation = self.coach.explain_action(self.state, seat, agent, action)
-        else:
-            self.agent.observe_opponent_action(action, "human")
+        for opponent_seat, opponent_agent in self.agents.items():
+            if opponent_seat != seat:
+                opponent_key = "table"
+                opponent_agent.observe_opponent_action(action, opponent_key)
         self.state = self.state.apply(action)
         self.add_event(
             {
@@ -96,9 +103,10 @@ class Session:
         """El bitene kadar ya da sira insana gelene kadar AI oynatir."""
         while not self.state.is_terminal and self.state.current_player() != self.human_seat:
             seat = self.state.current_player()
-            action = self.agent.act(self.state, seat, self.rng)
+            agent = self.agents[seat]
+            action = agent.act(self.state, seat, self.rng)
             if action not in self.state.legal_actions():  # pragma: no cover - savunma
-                raise IllegalActionError(f"{self.agent.key} yasal olmayan aksiyon uretti")
+                raise IllegalActionError(f"{agent.key} yasal olmayan aksiyon uretti")
             self._apply(action, actor="agent", seat=seat)
 
     def result_for(self, state: LimitPokerState | None = None) -> dict | None:
@@ -107,18 +115,27 @@ class Session:
         if not current.is_terminal:
             return None
         returns = current.returns()
-        folded = current.progress.folded is not None
-        winner = (1 - current.progress.folded) if folded else current.showdown_winner()
+        folded = (
+            self.game.num_players - len(current.progress.folded_players) == 1
+        )
+        active = [
+            seat
+            for seat in range(self.game.num_players)
+            if seat not in current.progress.folded_players
+        ]
+        winners = active if folded else list(current.showdown_winners())
+        winner = winners[0] if len(winners) == 1 else None
         return {
             "returns": list(returns),
             "human_return": returns[self.human_seat],
             "showdown": not folded,
             "winner": winner,
+            "winners": winners,
             "summary": self._hand_summary(returns),
             "reveal": {
                 "players": [
                     [{"label": c.label, "suit": c.suit.value} for c in current.hole_cards(seat)]
-                    for seat in (0, 1)
+                    for seat in range(self.game.num_players)
                 ],
                 "public": [
                     {"label": c.label, "suit": c.suit.value} for c in current.deal.public
@@ -132,9 +149,10 @@ class Session:
         if result is None or self._settled:
             return result
         returns = self.state.returns()
-        for seat in (0, 1):
+        for seat in range(self.game.num_players):
             self.score[seat] += returns[seat]
-        self.agent.observe_result(returns[self.opponent_seat])
+            if seat in self.agents:
+                self.agents[seat].observe_result(returns[seat])
         self.hands += 1
         self._settled = True
         self.add_event(
@@ -158,7 +176,9 @@ class Session:
         return "Berabere: 0 fiş."
 
     def start_hand(self) -> None:
-        self.agent.set_opponent("human")
+        for agent in self.agents.values():
+            agent.set_opponent("table")
+            agent.reset()
         self.state = self.new_state()
         self.events.clear()
         self._settled = False
@@ -170,7 +190,14 @@ class Session:
             "variant": self.game.rules.name,
             "variant_description": self.game.rules.description,
             "human_seat": self.human_seat,
-            "opponent": {"key": self.agent.key, "label": self.agent.label_tr},
+            "opponents": [
+                {
+                    "seat": seat,
+                    "key": agent.key,
+                    "label": agent.label_tr,
+                }
+                for seat, agent in sorted(self.agents.items())
+            ],
             "state": self.state.describe(viewer=self.human_seat),
             "score": list(self.score),
             "hands": self.hands,
@@ -186,19 +213,28 @@ class SessionStore:
     def create(
         self,
         variant: str,
-        agent_key: str,
+        agent_key: str = "equity",
+        agent_keys: list[str] | None = None,
         human_seat: int = 0,
         seed: int | None = None,
     ) -> Session:
-        if human_seat not in (0, 1):
-            raise ValueError("human_seat 0 veya 1 olmali")
         game = get_game(variant)
-        agent = create_agent(agent_key, game.rules.name)
+        if not 0 <= human_seat < game.num_players:
+            raise ValueError(f"human_seat 0..{game.num_players - 1} araliginda olmali")
+        opponent_seats = [
+            seat for seat in range(game.num_players) if seat != human_seat
+        ]
+        keys = agent_keys if agent_keys is not None else [agent_key] * len(opponent_seats)
+        if len(keys) != len(opponent_seats):
+            raise ValueError(f"{len(opponent_seats)} rakip ajani gerekli")
+        agents = {
+            seat: create_agent(key, game.rules.name)
+            for seat, key in zip(opponent_seats, keys, strict=True)
+        }
         session = Session(
             id=uuid.uuid4().hex[:12],
             game=game,
-            agent_key=agent_key,
-            agent=agent,
+            agents=agents,
             human_seat=human_seat,
             rng=random.Random(seed),
         )

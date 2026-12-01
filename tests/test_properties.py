@@ -13,10 +13,15 @@ from poker.core.hand_eval import best_five
 
 @st.composite
 def deals(draw, game):
-    count = 2 * game.rules.cards_per_player + game.rules.public_cards
+    count = game.num_players * game.rules.cards_per_player + game.rules.public_cards
     cards = draw(st.lists(st.sampled_from(game.rules.deck), min_size=count, max_size=count, unique=True))
-    private_count = 2 * game.rules.cards_per_player
-    return Deal(tuple(cards[:private_count]), tuple(cards[private_count:]), game.rules.cards_per_player)
+    private_count = game.num_players * game.rules.cards_per_player
+    return Deal(
+        tuple(cards[:private_count]),
+        tuple(cards[private_count:]),
+        game.rules.cards_per_player,
+        num_players=game.num_players,
+    )
 
 
 @pytest.mark.parametrize("game", [KUHN, LEDUC, HOLDEM], ids=lambda game: game.rules.name)

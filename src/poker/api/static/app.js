@@ -62,7 +62,7 @@ async function loadConfig() {
   state.config = await api("/api/config");
   const catalog = state.config.agents;
 
-  for (const selectId of ["opponent", "bench-a", "bench-b", "sim-1", "sim-2", "sim-3", "sim-4"]) {
+  for (const selectId of ["opponent-1", "opponent-2", "opponent-3", "bench-a", "bench-b", "sim-1", "sim-2", "sim-3", "sim-4"]) {
     const select = el(selectId);
     select.innerHTML = "";
     for (const agent of catalog) {
@@ -74,7 +74,9 @@ async function loadConfig() {
     }
   }
 
-  el("opponent").value = "equity";
+  ["heuristic", "equity", "random"].forEach((key, index) => {
+    el(`opponent-${index + 1}`).value = key;
+  });
   el("bench-a").value = "equity";
   el("bench-b").value = "random";
 
@@ -96,7 +98,7 @@ async function newGame() {
       method: "POST",
       body: JSON.stringify({
         variant: VARIANT,
-        agent_key: el("opponent").value,
+        agent_keys: [1, 2, 3].map((seat) => el(`opponent-${seat}`).value),
         human_seat: Number(el("seat").value),
       }),
     });
@@ -167,7 +169,7 @@ async function askCoach() {
 
 /* ---------- ana cizim ---------- */
 function renderEmpty() {
-  el("opponent-cards").innerHTML = "";
+  el("player-seats").innerHTML = "";
   el("public-cards").innerHTML = "";
   el("human-cards").innerHTML = "";
   el("actions").innerHTML = "";
@@ -187,15 +189,26 @@ function render() {
   if (!session) return;
   const view = session.state;
   const human = session.human_seat;
-  const opponentSeat = 1 - human;
-
   el("hand-count").textContent = session.hands;
   el("score-mine").textContent = session.score[human].toFixed(0);
-  el("score-theirs").textContent = session.score[opponentSeat].toFixed(0);
-  el("opponent-label").textContent = "Rakip: " + session.opponent.label;
+  el("score-theirs").textContent = session.score
+    .filter((_score, seat) => seat !== human)
+    .reduce((sum, score) => sum + score, 0)
+    .toFixed(0);
+  el("opponent-label").textContent =
+    "AI: " + session.opponents.map((opponent) => opponent.label).join(" · ");
 
-  renderCards(el("opponent-cards"), view.private[opponentSeat]);
-  renderCards(el("human-cards"), view.private[human]);
+  const playerSeats = el("player-seats");
+  playerSeats.innerHTML = view.private
+    .map((cards, seat) => {
+      const opponent = session.opponents.find((entry) => entry.seat === seat);
+      const name = seat === human ? "Siz" : opponent.label;
+      return `<div class="seat" id="seat-${seat}"><span class="seat-name">${name}${view.button === seat ? " · Button" : ""}</span><div class="cards" id="cards-${seat}"></div></div>`;
+    })
+    .join("");
+  view.private.forEach((cards, seat) => {
+    renderCards(el(`cards-${seat}`), cards);
+  });
   renderCards(el("public-cards"), view.public);
   el("pot").textContent = view.pot;
   const roundIdx = Math.min(view.round_index, view.num_rounds - 1);
@@ -216,14 +229,13 @@ function render() {
     el("to-call").textContent = `Ortada bahis yok${blindInfo}`;
   }
 
-  el("seat-opponent").classList.toggle(
-    "active",
-    !view.is_terminal && view.current_player === opponentSeat
-  );
-  el("seat-human").classList.toggle(
-    "active",
-    !view.is_terminal && view.current_player === human
-  );
+  for (let seat = 0; seat < view.num_players; seat += 1) {
+    el(`seat-${seat}`).classList.toggle(
+      "active",
+      !view.is_terminal && view.current_player === seat,
+    );
+    if (view.folded_players.includes(seat)) el(`seat-${seat}`).classList.add("folded");
+  }
 
   const isMyTurn = !view.is_terminal && view.current_player === human;
   const actionsNode = el("actions");
@@ -252,7 +264,7 @@ function render() {
     const reveal = result.reveal;
     const holeText = reveal.players
       .map((cards, index) =>
-        `${index === human ? "Siz" : "Rakip"}: ${cards.map((c) => `${c.label}${c.suit}`).join(" ")}`
+        `${index === human ? "Siz" : session.opponents.find((opponent) => opponent.seat === index).label}: ${cards.map((c) => `${c.label}${c.suit}`).join(" ")}`
       )
       .join(" · ");
     const publicText = reveal.public.length
@@ -260,9 +272,16 @@ function render() {
       : "";
     const handLabels =
       view.hands && view.hands[human]
-        ? `<br><span class="why">En iyi eliniz: ${view.hands[human]} · Rakip: ${view.hands[1 - human]}</span>`
+        ? `<br><span class="why">En iyi eliniz: ${view.hands[human]}</span>`
         : "";
-    banner.innerHTML = `<strong>${result.summary}</strong><br><span class="why">${holeText}${publicText}</span>${handLabels}`;
+      const winnerText = result.winners
+        .map((seat) =>
+          seat === human
+            ? "Siz"
+            : session.opponents.find((opponent) => opponent.seat === seat).label,
+        )
+        .join(" · ");
+      banner.innerHTML = `<strong>${result.summary}</strong><br><span class="why">Kazanan: ${winnerText}</span><br><span class="why">${holeText}${publicText}</span>${handLabels}`;
     banner.hidden = false;
   } else {
     banner.hidden = true;
@@ -272,12 +291,14 @@ function render() {
 function renderHistory(view) {
   const node = el("history");
   node.innerHTML = "";
-  const humanSeat = state.session.human_seat;
+  const session = state.session;
+  const humanSeat = session.human_seat;
   for (const item of view.history) {
     const pill = document.createElement("span");
     const mine = item.player === humanSeat;
+    const opponent = session.opponents.find((entry) => entry.seat === item.player);
     pill.className = "pill " + (mine ? "me" : "them");
-    pill.textContent = `${mine ? "Siz" : "Rakip"}: ${item.label}`;
+    pill.textContent = `${mine ? "Siz" : opponent?.label || "Oyuncu"}: ${item.label}`;
     node.appendChild(pill);
   }
 }
@@ -289,8 +310,9 @@ function renderFeed(session) {
   for (const event of events) {
     const item = document.createElement("li");
     item.className = event.actor;
+    const opponent = session.opponents.find((entry) => entry.seat === event.seat);
     const who =
-      event.actor === "human" ? "Siz" : event.actor === "agent" ? "Rakip" : "Masa";
+      event.actor === "human" ? "Siz" : event.actor === "agent" ? opponent?.label || "AI" : "Masa";
     const why = event.explanation ? `<span class="why">${event.explanation}</span>` : "";
     item.innerHTML = `<span class="who">${who} · ${event.label}</span>${why}`;
     node.appendChild(item);
@@ -411,7 +433,7 @@ async function runSimulation() {
       body: JSON.stringify({
         variant: VARIANT,
         agents,
-        hands_per_pair: Number(el("sim-hands").value),
+        hands_per_table: Number(el("sim-hands").value),
         mode: el("sim-mode").value,
         seed: Number(el("sim-seed").value),
         adapt_window: Number(el("sim-window").value),
@@ -478,6 +500,17 @@ function renderSimulation(report) {
       </tr>`,
     )
     .join("");
+  const tables = report.tables
+    .map(
+      (table) => `
+      <tr>
+        <td>${table.seats.join(" · ")}</td>
+        <td>${table.hands}</td>
+        <td>${table.net.join(" / ")}</td>
+        <td>${table.button_hands_per_seat.join(" / ")}</td>
+      </tr>`,
+    )
+    .join("");
 
   const notes = report.notes.map((note) => `<li>${note}</li>`).join("");
 
@@ -495,13 +528,9 @@ function renderSimulation(report) {
     </table>
     ${params ? `<div class="sim-block"><h4>Son parametreler</h4><ul class="feed">${params}</ul></div>` : ""}
     ${traces ? `<div class="sim-block"><h4>Adaptasyon izleri</h4>${traces}</div>` : ""}
-    <div class="sim-block">
-      <h4>Eslesmeler</h4>
-      <table>
-        <thead><tr><th>A</th><th>B</th><th>El</th><th>Net A</th><th>Net B</th></tr></thead>
-        <tbody>${pairs}</tbody>
-      </table>
-    </div>
+    ${tables
+      ? `<div class="sim-block"><h4>Dört kişilik masa</h4><table><thead><tr><th>Koltuklar</th><th>El</th><th>Net sonuçlar</th><th>Button dağılımı</th></tr></thead><tbody>${tables}</tbody></table></div>`
+      : `<div class="sim-block"><h4>Eslesmeler</h4><table><thead><tr><th>A</th><th>B</th><th>El</th><th>Net A</th><th>Net B</th></tr></thead><tbody>${pairs}</tbody></table></div>`}
     <div class="sim-block"><h4>Notlar</h4><ul class="feed">${notes}</ul></div>
   `;
 }

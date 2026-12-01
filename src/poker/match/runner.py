@@ -23,11 +23,12 @@ class IllegalAgentAction(Exception):
 @dataclass(frozen=True)
 class HandRecord:
     variant: str
-    returns: tuple[float, float]
+    returns: tuple[float, ...]
     actions: tuple[dict, ...]
     pot: int
     showdown: bool
     winner: int | None
+    winners: tuple[int, ...]
 
     def as_dict(self) -> dict:
         return {
@@ -42,13 +43,19 @@ class HandRecord:
 
 def play_hand(
     game: LimitPoker,
-    agents: tuple[BaseAgent, BaseAgent],
+    agents: tuple[BaseAgent, ...],
     rng: random.Random,
+    button: int | None = None,
 ) -> tuple[LimitPokerState, HandRecord]:
     """Bir eli oynatir; ajan ciktisinin yasal oldugunu dogrular."""
-    agents[0].set_opponent(agents[1].key)
-    agents[1].set_opponent(agents[0].key)
-    state = game.initial_state(rng)
+    if len(agents) != game.num_players:
+        raise ValueError(f"{game.num_players} oyuncu icin ayni sayida ajan gerekli")
+    for seat, agent in enumerate(agents):
+        if game.num_players == 2:
+            agent.set_opponent(agents[1 - seat].key)
+        else:
+            agent.set_opponent("table")
+    state = game.initial_state(rng, button=button)
     log: list[dict] = []
 
     guard = 0
@@ -64,7 +71,10 @@ def play_hand(
                 f"{agents[player].key} yasal olmayan aksiyon dondurdu: {action}. "
                 f"Yasal: {[str(a) for a in legal]}"
             )
-        agents[1 - player].observe_opponent_action(action, agents[player].key)
+        for seat, agent in enumerate(agents):
+            if seat != player:
+                opponent_key = agents[player].key if game.num_players == 2 else "table"
+                agent.observe_opponent_action(action, opponent_key)
         log.append(
             {
                 "player": player,
@@ -79,14 +89,20 @@ def play_hand(
     for seat, agent in enumerate(agents):
         agent.observe_result(returns[seat])
 
-    showdown = state.progress.folded is None
+    showdown = len(set(range(game.num_players)) - set(state.progress.folded_players)) > 1
+    winners = state.showdown_winners() if showdown else tuple(
+        seat
+        for seat in range(game.num_players)
+        if seat not in state.progress.folded_players
+    )
     return state, HandRecord(
         variant=game.rules.name,
         returns=state.returns(),
         actions=tuple(log),
         pot=state.pot,
         showdown=showdown,
-        winner=state.showdown_winner() if showdown else None,
+        winner=winners[0] if len(winners) == 1 else None,
+        winners=winners,
     )
 
 
@@ -153,6 +169,7 @@ def play_match(
     seed: int = 42,
     swap_seats: bool = True,
     keep_samples: int = 3,
+    extra_agents: tuple[BaseAgent, ...] | None = None,
 ) -> MatchReport:
     """Iki ajan arasinda cok elli bir karsilasma oynatir ve olcumleri toplar."""
     if hands <= 0:
@@ -170,15 +187,27 @@ def play_match(
     samples: list[HandRecord] = []
     started = time.perf_counter()
 
+    if extra_agents is None:
+        if game.num_players == 2:
+            extra_agents = ()
+        else:
+            from poker.agents.random_agent import RandomAgent
+
+            extra_agents = tuple(RandomAgent() for _ in range(game.num_players - 2))
+    if len(extra_agents) != game.num_players - 2:
+        raise ValueError(f"{game.num_players - 2} ek ajan gerekli")
+
     for index in range(hands):
         swap = swap_seats and index % 2 == 1
-        agents = (agent_b, agent_a) if swap else (agent_a, agent_b)
+        lead_agents = (agent_b, agent_a) if swap else (agent_a, agent_b)
+        agents = (*lead_agents, *extra_agents)
         roles = ("b", "a") if swap else ("a", "b")
 
-        state, record = play_hand(game, agents, rng)
+        button = index % game.num_players if game.rules.blinds is not None else None
+        state, record = play_hand(game, agents, rng, button=button)
         total_pot += record.pot
 
-        for seat in (0, 1):
+        for seat in range(2):
             role = roles[seat]
             value = record.returns[seat]
             report.ev[role] += value

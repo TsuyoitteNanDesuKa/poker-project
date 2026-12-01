@@ -14,8 +14,9 @@ Tek oyunculu, ogretici bir poker uygulamasi gelistirmek:
 3. **Test**: ISTQB CTFL + ISTQB AI Testing tekniklerinin gercek kod uzerinde uygulanmasi.
 4. **Olcum**: Ajanlarin basarisini istatistiksel olarak anlamli bicimde kiyaslamak.
 
-Uygulama ve API yalnizca heads-up limit Texas Hold'em sunar. Kuhn ve Leduc
-motorlari, ajanlari ve olcumleri ic arastirma ve testler icin korunur.
+Uygulama ve API yalnizca dort oyunculu limit Texas Hold'em sunar. Her masada
+bir insan ve uc AI (ya da simulasyonda dort AI) bulunur. Kuhn ve Leduc motorlari,
+ajanlari ve olcumleri ic arastirma ve testler icin korunur.
 
 ## 2. Alinan kararlar (karar kaydi)
 
@@ -27,15 +28,16 @@ motorlari, ajanlari ve olcumleri ic arastirma ve testler icin korunur.
 | D4 | Sonuclar **koltuk rolu (a/b)** ile anahtarlanir | Iki koltukta ayni ajan tipi oynayinca olcumler karismasin. |
 | D5 | CFR **test oracle** olarak kullanilir | Kuhn'un bilinen oyun degeri (-1/18) ile mutlak dogrulama saglar. |
 | D6 | Koltuklar eller arasi **degistirilir** | Ilk oynayan avantaji olcumu bozmasin. |
-| D7 | Hold'em **heads-up limit** (blinds 1/2, bahis 2/2/4/4) | No-limit icin stack yonetimi ve all-in gerekir; limit varyanti motoru korur ve odagi strateji/test uzerinde tutar. |
+| D7 | Hold'em **dort oyunculu limit** (button'a gore SB/BB, bahis 2/2/4/4) | No-limit icin stack yonetimi, all-in ve yan pot gerekir; limit varyanti odagi strateji/test uzerinde tutar. |
 | D8 | `PokerRules` **tek** motor: ante ya da blinds + sokak plani | Kuhn, Leduc ve Hold'em ayni durum makinesini kullanir; tek yerde test edilen tek davranis. |
 | D9 | 52 kartli oyunda **ornekleme**, kucuk oyunda **numaralandirma** | `enumerable` bayragi; `sample_consistent_deal` her varyantta calisir. |
 | D10 | Hold'em'de minimax/CFR **sunulmaz** | Yaniltici sonuc vermemek icin katalog oyun bazli filtrelenir. |
-| D11 | 4 ajan = **round-robin lig**, 4'lu masa degil | Motor heads-up (kart dagitimi, pot, showdown dogrulanmis). 4'lu masa yan pot ve coklu bahis sirasi gerektirir; riskli yeniden yazim yerine esit el sayisi ve koltuk dengesi saglayan lig secildi. |
+| D11 | Tum Hold'em akislarinda **4 koltuklu masa** | Her el 4 oyuncuyla oynanir; button, blindlar ve bahis sirasi koltuk rotasyonuyla dengelenir. All-in olmadigi icin yan pot yoktur. |
 | D12 | Adaptasyon = **(1+1) tepe tirmanisi + anlamlilik kapisi** | Aciklanabilir, test edilebilir, kutuphane gerektirmez. Kapi, tek bir sansli/sanssiz pencerenin ajani yanlis yone itmesini onler. |
 | D13 | MCTS'te **hesaplama butcesi** (iterations) knob'u degil | Butce dusurmek ajani zayiflatir, artirmak hep yardim eder; ikisi de "strateji ogrenme" degildir ve olcumu karistirir. |
 | D14 | Ajan **yetenegi** (`tunable`) ile **modu** (`adaptive`) ayri | Sabit modda da ayni parametreler gorunur; karsilastirma ayni baslangictan baslar. |
 | D15 | Uygulama ve API'de yalnizca **Texas Hold'em** | Kucuk oyunlar urun secenegi degil, arastirma ve test altyapisidir. |
+| D16 | Hold'em masasi daima **4 koltukludur** | Egitim: bir insan + uc AI; simulasyon: dort AI ayni masada. Iki kisilik kiyaslama da diger iki koltuga AI ekler. |
 
 ## 3. Mimari
 
@@ -45,7 +47,7 @@ core.actions   Action (fold/check/call/bet/raise)
 core.hand_eval 7 karttan en iyi 5'li el (kategori + tie-break tuple'i)
 core.equity    Monte Carlo kazanma olasiligi (ayni zamanda ajanlar icin)
 core.engine    LimitPokerState: degismez, gecmisten turetilen durum
-               blinds/ante, sokak plani, BB opsiyonu, pot muhasebesi
+               blinds/ante, button/pozisyon, coklu fold ve showdown muhasebesi
                apply() -> yeni durum, legal_actions(), returns(), information_set()
 core.games     PokerRules + KUHN / LEDUC / HOLDEM
 agents.*       BaseAgent.act(state, player, rng) -> Action
@@ -84,25 +86,26 @@ ayrica dogrular (`IllegalAgentAction`). Bu, ajanlar icin bir "sozlesme testi"dir
 - [ ] Kisisel ilerleme takibi (hata tekrar analizi, "en cok kaybettigin durum")
 - [ ] Ders modu: senaryo kutuphanesi ("cift ile yuzlesme", "bluff yakalama")
 
-### Faz 3 - Texas Hold'em (TAMAMLANDI - heads-up limit)
+### Faz 3 - Texas Hold'em (TAMAMLANDI - dort oyunculu limit)
 - [x] 7 kartli el degerlendirici (kategori + tie-break, 21 kombinasyon)
-- [x] Heads-up **limit** Hold'em motoru (blinds 1/2, 2/2/4/4)
+- [x] Dort oyunculu **limit** Hold'em motoru (button'a gore blinds 1/2, bahis 2/2/4/4)
 - [x] 4 sokak + kademeli board acilimi (0/3/4/5)
 - [x] BB opsiyonu, sokak basina ilk konusan oyuncu, 3 yukseltme capi
 - [x] 52 kartli destede ornekleme tabanli determinizasyon
 - [ ] **No-limit** Hold'em (stack, all-in, pot-limit kurallari)
 - [ ] Kart soyutlama / el gucu tablolari (buyuk oyunlar icin)
 - [ ] Preflop tablo tabanli strateji + postflop arama
-- [ ] 3-6 kisilik masa
+- [x] Dört koltuk, coklu bahis sirasi, button rotasyonu ve coklu fold
 
 ### Faz 3b - Simulasyon modu (TAMAMLANDI)
-- [x] 4 ajanli **round-robin lig** (her ajan diger ucuyle eslesir, koltuklar el bazinda degisir)
+- [x] Dört AI'nin ayni Hold'em masasında oynamasi
+- [x] Button rotasyonu ile pozisyon ve blind dengesi
 - [x] **Sabit** strateji: parametreler baslangic degerinde donar
 - [x] **Adaptif** strateji: ajan kendi net sonucuna gore parametrelerini gunceller
 - [x] Adaptasyon izi (hangi elde, hangi parametre, neden) + son parametreler
 - [x] Ayarlanamayan ajanlar raporda acikca belirtilir (minimax ve CFR yalniz ic arastirmada)
 - [x] `/api/simulation` ucu + arayuzde *Simulasyon* sekmesi
-- [ ] Gercek 4 kisilik masa (yan pot, coklu bahis sirasi) - motor heads-up
+- [x] Egitim masasinda insan + uc AI; simulasyonda dort AI
 
 ### Faz 3c - Ajan cesitliligi ve rakibe uyum (TAMAMLANDI)
 

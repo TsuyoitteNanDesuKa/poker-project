@@ -272,9 +272,12 @@ def test_holdem_simulation_works_with_all_supported_agents():
         "holdem", ["heuristic", "equity", "random", "mcts"], hands_per_pair=4, mode="adaptive", seed=8
     )
     data = report.as_dict()
-    assert data["total_hands"] == 6 * 4
+    assert data["total_hands"] == 4
     assert data["zero_sum_check"] == pytest.approx(0.0)
     assert len(data["leaderboard"]) == 4
+    assert len(data["tables"]) == 1
+    assert len(data["tables"][0]["seats"]) == 4
+    assert sum(data["tables"][0]["button_hands_per_seat"]) == 4
 
 
 def test_online_agents_obey_fixed_and_adaptive_simulation_modes():

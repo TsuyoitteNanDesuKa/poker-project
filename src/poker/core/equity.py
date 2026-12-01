@@ -47,7 +47,7 @@ def estimate_equity(
         else None
     )
 
-    wins = 0.0
+    equity = 0.0
     for _ in range(samples):
         if worlds:
             deal = worlds[rng.randrange(len(worlds))]
@@ -55,16 +55,17 @@ def estimate_equity(
             deal = game.sample_consistent_deal(state, player, rng)
 
         if own_score is not None:
-            opponent_score = best_five([*deal.hole_cards(1 - player), *deal.public])
-            if own_score == opponent_score:
-                wins += 0.5
-            elif own_score > opponent_score:
-                wins += 1.0
+            scores = [
+                best_five([*deal.hole_cards(seat), *deal.public])
+                for seat in range(state.rules.num_players)
+            ]
+            best = max(scores)
+            winners = [seat for seat, score in enumerate(scores) if score == best]
+            if player in winners:
+                equity += 1.0 / len(winners)
         else:
             probe = game.state_from_deal(deal)
-            winner = probe.showdown_winner()
-            if winner is None:
-                wins += 0.5
-            elif winner == player:
-                wins += 1.0
-    return wins / samples
+            winners = probe.showdown_winners()
+            if player in winners:
+                equity += 1.0 / len(winners)
+    return equity / samples

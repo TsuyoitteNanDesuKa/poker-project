@@ -1,4 +1,4 @@
-"""Oyun tanimlari: Kuhn ve Leduc poker.
+"""Oyun tanimlari: Kuhn, Leduc ve dort oyunculu Texas Hold'em.
 
 Kuhn poker
 ----------
@@ -55,13 +55,14 @@ HOLDEM_RULES = PokerRules(
     max_raises_per_round=3,
     public_cards=5,
     public_cards_by_round=(0, 3, 4, 5),
-    first_to_act=(0, 1, 1, 1),
+    first_to_act=(2, 1, 1, 1),
     cards_per_player=2,
+    player_count=4,
     deck=tuple(standard_deck()),
     showdown=SHOWDOWN_FIVE_OF_SEVEN,
     round_names=("Preflop", "Flop", "Turn", "River"),
     description=(
-        "Texas Hold'em (heads-up limit): 2 ozel kart, flop 3 / turn 1 / river 1 "
+        "Texas Hold'em (4 oyunculu limit): oyuncu basina 2 ozel kart, flop 3 / turn 1 / river 1 "
         "ortak kart. En iyi 5'li el kazanir."
     ),
 )

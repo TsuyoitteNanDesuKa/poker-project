@@ -156,7 +156,8 @@ Kriterler: (a) mevcut motorla uyum, (b) olculebilirlik (oracle), (c) ogreticilik
 - **Hold'em'de CFR/minimax sunulmaz** (ROADMAP D10). Soyutlama olmadan bu iki aileyi
   Hold'em'e tasimak yaniltici sonuc verir.
 - **Cok oyunculu (3+) ayri bir problemdir.** Nash garantisi kaybolur; Max^n gibi yontemler
-  farkli varsayimlar ister. Motor heads-up (ROADMAP D11).
+  farkli varsayimlar ister. Uygulama 4-koltuklu masayi destekler, ancak CFR/minimax
+  kucuk iki oyunculu arastirma oyunlariyla sinirlidir.
 
 ---
 

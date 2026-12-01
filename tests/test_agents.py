@@ -286,6 +286,20 @@ def _by_kind(state, *kinds):
     raise AssertionError(f"yasal aksiyon yok: {kinds}")
 
 
+def _holdem_four_player_deal(private, public):
+    from poker.core.cards import standard_deck
+    from poker.core.engine import Deal
+
+    used = set(private + public)
+    remaining = [card for card in standard_deck() if card not in used]
+    return Deal(
+        private=(*private, *remaining[:4]),
+        public=public,
+        cards_per_player=2,
+        num_players=4,
+    )
+
+
 def test_holdem_agents_always_return_legal_actions():
     """Hold'em'de (52 kart, 4 sokak) tum ajanlar yasal aksiyon dondurmeli."""
     from poker.core.games import HOLDEM
@@ -318,10 +332,9 @@ def test_equity_agent_raises_with_monster_hand_without_bet():
     """Flop'ta ilk konusan (BB) uclu as ile bahis acmali."""
     from poker.core.actions import ActionKind
     from poker.core.cards import Card, Suit
-    from poker.core.engine import Deal
     from poker.core.games import HOLDEM
 
-    deal = Deal(
+    deal = _holdem_four_player_deal(
         private=(
             Card(3, Suit.CLUBS),
             Card(4, Suit.DIAMONDS),
@@ -335,12 +348,11 @@ def test_equity_agent_raises_with_monster_hand_without_bet():
             Card(9, Suit.HEARTS),
             Card(5, Suit.DIAMONDS),
         ),
-        cards_per_player=2,
     )
     agent = create_agent("equity", "holdem")
     state = HOLDEM.state_from_deal(deal)
-    state = state.apply(_by_kind(state, "call"))  # SB gördü
-    state = state.apply(_by_kind(state, "check"))  # BB opsiyonunu kullanmadi
+    for _ in range(4):
+        state = state.apply(_by_kind(state, "call", "check"))
     assert state.round_index == 1
     player = state.current_player()
     assert player == 1  # BB postflop ilk konusur, elinde uclu as var
@@ -356,11 +368,10 @@ def test_equity_agent_folds_when_equity_is_far_below_pot_odds():
     """
     from poker.core.actions import ActionKind
     from poker.core.cards import Card, Suit
-    from poker.core.engine import Deal
     from poker.core.games import HOLDEM
     from poker.core.equity import estimate_equity
 
-    deal = Deal(
+    deal = _holdem_four_player_deal(
         private=(
             Card(3, Suit.CLUBS),
             Card(4, Suit.DIAMONDS),
@@ -374,16 +385,16 @@ def test_equity_agent_folds_when_equity_is_far_below_pot_odds():
             Card(14, Suit.CLUBS),
             Card(2, Suit.SPADES),
         ),
-        cards_per_player=2,
     )
     state = HOLDEM.state_from_deal(deal)
-    state = state.apply(_by_kind(state, "call"))
-    state = state.apply(_by_kind(state, "check"))
-    for _ in range(2):  # flop ve turn paslasma
-        state = state.apply(_by_kind(state, "check"))
-        state = state.apply(_by_kind(state, "check"))
-    # River: BB bahis acar, sira SB'ye gecer
+    for _ in range(4):
+        state = state.apply(_by_kind(state, "call", "check"))
+    for _ in range(2):  # flop ve turn bahis turlari
+        for _ in range(4):
+            state = state.apply(_by_kind(state, "check"))
     state = state.apply(_by_kind(state, "bet"))
+    state = state.apply(_by_kind(state, "fold"))
+    state = state.apply(_by_kind(state, "fold"))
     assert state.current_player() == 0
     assert state.to_call == 4
 
