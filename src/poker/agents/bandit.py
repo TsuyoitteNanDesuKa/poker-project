@@ -30,11 +30,11 @@ class _Arm:
 @dataclass
 class BanditAgent(BaseAgent):
     key = "bandit"
-    label_tr = "Bandit Strateji Seçici"
+    label_tr = "Bandit Strategy Selector"
     learns_online = True
     description_tr = (
-        "UCB ile sıkı-pasif, dengeli ve gevşek-agresif profiller arasından "
-        "rakibe karşı sonuç veren stili öğrenir."
+        "Uses UCB to learn which tight-passive, balanced, or loose-aggressive "
+        "profile performs best against each opponent."
     )
     exploration: float = 1.4
     profiles: dict[str, HeuristicProfile] = field(
@@ -111,11 +111,17 @@ class BanditAgent(BaseAgent):
         }
 
     def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
-        selected = self._selected or "belirlenmedi"
+        selected = self._selected or "undetermined"
+        profile_names = {
+            "tight_passive": "Tight-Passive",
+            "balanced": "Balanced",
+            "loose_aggressive": "Loose-Aggressive",
+        }
+        selected_label = profile_names.get(selected, selected)
         arms = self._arms.get(self._opponent_key, {})
         tried = arms.get(selected)
         observations = tried.count if tried else 0
         return (
-            f"UCB strateji secicisi '{selected}' profilini secti "
-            f"({observations} onceki el); {action.kind.value} bu profile gore verildi."
+            f"The UCB strategy selector chose the '{selected_label}' profile "
+            f"({observations} previous hands); {action.kind.value} was chosen using this profile."
         )

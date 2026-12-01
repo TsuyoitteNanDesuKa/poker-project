@@ -46,7 +46,7 @@ def test_advice_says_calling_is_profitable_with_strong_hand(coach: Coach):
     result = coach.compare(state, 1, seed=4)
     assert result.to_call == 1
     assert result.equity > result.pot_odds
-    assert "karlidir" in result.advice
+    assert "profitable" in result.advice
 
 
 def test_advice_says_calling_is_losing_with_weak_hand(coach: Coach):
@@ -54,7 +54,7 @@ def test_advice_says_calling_is_losing_with_weak_hand(coach: Coach):
     state = KUHN.state_from_deal(kuhn_deal(13, 11)).apply(Action.bet(1))
     result = coach.compare(state, 1, seed=5)
     assert result.equity < result.pot_odds
-    assert "kayiplidir" in result.advice
+    assert "unprofitable" in result.advice
 
 
 def test_explain_action_mentions_agent_and_rationale(coach: Coach):

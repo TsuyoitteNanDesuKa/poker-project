@@ -26,10 +26,10 @@ class _Edge:
 @dataclass
 class InformationSetMCTSAgent(BaseAgent):
     key = "ismcts"
-    label_tr = "IS-MCTS (Bilgi Kümesi Araması)"
+    label_tr = "IS-MCTS (Information Set Search)"
     description_tr = (
-        "Aynı bilgi kümesine düşen gizli kart dağılımlarının arama istatistiklerini "
-        "paylaşarak determinize MCTS'in strategy fusion riskini azaltır."
+        "Reduces strategy-fusion risk in determinized MCTS by sharing search "
+        "statistics across hidden-card deals in the same information set."
     )
     iterations: int = 400
     exploration: float = 1.4
@@ -136,7 +136,6 @@ class InformationSetMCTSAgent(BaseAgent):
 
     def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
         return (
-            f"{self.iterations} IS-MCTS simulasyonunda gorunemeyen kartlar "
-            "tutarlilikla orneklendi; ayni bilgi kumesindeki arama istatistikleri "
-            "paylasildi."
+            f"Across {self.iterations} IS-MCTS simulations, hidden cards were "
+            "sampled consistently and search statistics were shared within the same information set."
         )

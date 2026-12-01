@@ -28,10 +28,10 @@ from poker.core.engine import LimitPoker, LimitPokerState
 @dataclass
 class CFRAgent(BaseAgent):
     key = "cfr"
-    label_tr = "CFR (Denge Stratejisi)"
+    label_tr = "CFR (Equilibrium Strategy)"
     description_tr = (
-        "Counterfactual Regret Minimization ile egitilmis, dengeye yakin "
-        "strateji oynar. Projenin 'optimal referans' ajanidir."
+        "Uses a strategy trained with Counterfactual Regret Minimization to "
+        "approximate equilibrium. Serves as the project's optimal reference agent."
     )
     iterations: int = 6000
     seed: int = 7
@@ -138,8 +138,8 @@ class CFRAgent(BaseAgent):
         strategy = self.average_strategy(state.information_set(player), legal)
         detail = ", ".join(f"{a.label_tr}: {strategy[a]:.0%}" for a in legal)
         return (
-            "CFR denge stratejisi bu bilgi kumesinde su olasiliklari oneriyor -> "
-            f"{detail}. Secim bu dagilimdan orneklenerek yapildi."
+            "The CFR equilibrium strategy recommends these probabilities in this "
+            f"information set: {detail}. The move was sampled from this distribution."
         )
 
     def policy(self, state: LimitPokerState, player: int) -> dict[Action, float]:
@@ -153,10 +153,10 @@ class EpsilonNashAgent(BaseAgent):
     """CFR stratejisinin kontrollu ve ölçülebilir biçimde gürültülü sürümü."""
 
     key = "epsilon_nash"
-    label_tr = "Epsilon-Nash Karışımı"
+    label_tr = "Epsilon-Nash Mixture"
     description_tr = (
-        "CFR politikasını küçük bir uniform aksiyon olasılığıyla karıştırır; "
-        "denge stratejisinin kontrollü sapmasını gösterir."
+        "Mixes the CFR policy with a small uniform action probability to demonstrate "
+        "a controlled deviation from equilibrium."
     )
     cfr: CFRAgent
     epsilon: float = 0.05
@@ -190,8 +190,8 @@ class EpsilonNashAgent(BaseAgent):
             for candidate, probability in distribution.items()
         )
         return (
-            f"CFR dagilimina %{self.epsilon:.0%} uniform gurultu eklendi -> {detail}. "
-            "Secim bu karisimdan orneklendi."
+            f"Added {self.epsilon:.0%} uniform noise to the CFR distribution: {detail}. "
+            "The move was sampled from this mixture."
         )
 
 

@@ -33,9 +33,23 @@ pip install -e ".[dev]"
 python run.py          # http://127.0.0.1:8000
 pytest                 # tum testler
 pytest --cov=poker     # kapsam raporu
+mutmut run             # core kodu icin mutasyon testi
+mutmut results         # hayatta kalan mutasyonlari listele
+mutmut browse          # mutasyon sonuclarini incele
 ```
 
 `run.py` sunucuyu CFR on egitimi yapmadan acar.
+
+Mutation testing ayari `src/poker/core/` kapsamindadir. Ilk calistirma uzun
+surebilir; mutmut ara sonuclari `.mutmut-cache/` icinde saklar ve sonraki
+calistirmalarda kaldigi yerden devam eder. `mutmut browse` ile hayatta kalan
+mutantlari inceleyip ilgili testleri guclendirin.
+
+Ilk tam kosu (`mutmut` 3.9.0, `src/poker/core/`): 971 mutantin 538'i testlerce
+olduruldu, 307'si hayatta kaldi, 125'i supheli, 1'i testsiz kaldi. Supheli
+sonuclar standart mutasyon skoruna dahil edilmez; ayrica incelenmelidir. Kosu,
+A-3-4-5 dizisini yanlislikla straight sayabilecek bir mutasyonu ortaya cikardi;
+regresyon testi eklendi ve ilgili mutant yeniden kosuda olduruldu.
 
 ---
 

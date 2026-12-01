@@ -30,7 +30,7 @@ from poker.match.simulation import MODES, run_simulation
 
 STATIC_DIR = Path(__file__).parent / "static"
 
-app = FastAPI(title="Poker Egitim Uygulamasi", version="0.1.0")
+app = FastAPI(title="Poker Training App", version="0.1.0")
 store = SessionStore()
 
 
@@ -176,9 +176,9 @@ def coach(session_id: str) -> dict:
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     if session.state.is_terminal:
-        raise HTTPException(status_code=409, detail="el bitti; kocluk icin yeni el baslatin")
+        raise HTTPException(status_code=409, detail="The hand is over; start a new hand to request coaching.")
     if session.state.current_player() != session.human_seat:
-        raise HTTPException(status_code=409, detail="kocluk yalnizca sizin siranizda alinabilir")
+        raise HTTPException(status_code=409, detail="You can only request coaching on your turn.")
     return session.coach.compare(session.state, session.human_seat).as_dict()
 
 

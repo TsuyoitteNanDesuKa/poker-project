@@ -251,14 +251,14 @@ def run_simulation(
     adapt_window : adaptif modda kac elde bir guncelleme yapilacagi
     """
     if mode not in MODES:
-        raise ValueError(f"bilinmeyen mod '{mode}'. Gecerli: {MODES}")
+        raise ValueError(f"Unknown mode '{mode}'. Valid modes: {MODES}")
     game: LimitPoker = get_game(variant)
     if game.num_players == 4 and len(agent_keys) != 4:
-        raise ValueError(f"{variant} icin tam 4 ajan gerekli")
+        raise ValueError(f"Exactly four agents are required for {variant}.")
     if game.num_players == 2 and not 2 <= len(agent_keys) <= 6:
-        raise ValueError("iki oyunculu arastirma oyunlari icin 2 ile 6 ajan gerekli")
+        raise ValueError("Two-player research games require between 2 and 6 agents.")
     if hands_per_pair < 1:
-        raise ValueError("hands_per_pair pozitif olmali")
+        raise ValueError("hands_per_pair must be positive.")
     if len(set(agent_keys)) == 1 and len(agent_keys) > 1:
         pass  # ayni tip ajanlar yarisabilir; engellemiyoruz
 
@@ -320,7 +320,7 @@ def _play_table(
     rng: random.Random,
 ) -> TableResult:
     if len(participants) != game.num_players:
-        raise ValueError(f"masada tam {game.num_players} ajan olmali")
+        raise ValueError(f"The table must have exactly {game.num_players} agents.")
     net = [0.0] * game.num_players
     agents = tuple(participant.agent for participant in participants)
 
@@ -385,42 +385,42 @@ def _play_pairing(
 
 def _build_notes(participants: list[SimParticipant], mode: str, variant: str) -> list[str]:
     notes = (
-        ["Dort ajan ayni masada oynar; button her elde koltuk degistirir."]
+        ["Four agents play at the same table, with the button rotating each hand."]
         if variant == "holdem"
         else [
-            "Kucuk oyunlar iki kisilidir; 4 ajan round-robin eslesmelerde oynatilir."
+            "The smaller research games are two-player; four agents play in round-robin pairings."
         ]
     )
     if mode == "adaptive":
         notes.append(
-            "Adaptif mod: tuner kullanan ajanlar kendi net sonucuna gore "
-            "(1+1) tepe tirmanisi + adim sondurme uygular; Rakip Modelleyen aksiyon "
-            "frekanslarini, Bandit ise el getirisini kullanir. "
-            "Ogrenme/parametre degisikligi, performansin arttigi anlamina gelmez."
+            "Adaptive mode: agents with tuners use (1+1) hill climbing with step decay "
+            "based on their net results. Opponent Model uses action frequencies, while "
+            "Bandit uses hand returns. Learning or parameter changes do not guarantee better performance."
         )
         notes.append(
-            "Dikkat: poker sonuclari cok gurultuludur (tek el sapmasi ~1.4 fis). "
-            "Kisa kosularda sabit ve adaptif arasindaki fark genellikle istatistiksel "
-            "olarak anlamsizdir; ayni tohumla degil, cok tohumla karsilastirin."
+            "Note: poker results are noisy (single-hand standard deviation is ~1.4 chips). "
+            "In short runs, differences between fixed and adaptive modes are usually not "
+            "statistically significant; compare multiple seeds."
         )
     else:
         notes.append(
-            "Sabit mod: parametreler baslangic degerinde donar; ajanlar strateji degistirmez."
+            "Fixed mode: parameters stay at their initial values and agents do not change strategy."
         )
 
     frozen = [p for p in participants if not p.tunable]
     if frozen and mode == "adaptive":
         labels = ", ".join(sorted({p.label for p in frozen}))
         notes.append(
-            f"Su ajanlarin ayarlanabilir parametresi yok, bu yuzden adapte olamaz: {labels}. "
-            "Bu bir eksiklik degil, tasarim gercegidir (denge/deterministik optimum)."
+            f"These agents have no tunable parameters and cannot adapt: {labels}. "
+            "This is by design, as they use equilibrium or deterministic-optimal strategies."
         )
     if mode == "adaptive" and not any(
         p.adaptations or (p.adaptive and p.agent.learns_online)
         for p in participants
     ):
         notes.append(
-            "Hicbir parametre degismedi: pencere dolmadi ya da skor farki adim atmaya yetmedi."
+            "No parameters changed: the observation window was not reached or the score difference "
+            "was too small to justify a step."
         )
     return notes
 

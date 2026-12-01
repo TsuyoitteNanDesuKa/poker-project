@@ -1,8 +1,8 @@
 """Ogretici katman: "hangi yaklasima gore hangi hamle?" sorusunu yanitlar.
 
-Bu modul, ayni duruma farkli ajanlarin (dolayisiyla farkli yaklasimlarin)
-nasil baktigini yan yana koyar ve Turkce gerekce uretir. Amac, test
-muhendisligi bakisiyla **karsilastirmali olcum** yapmak:
+This module compares how different agents (and approaches) view the same
+situation and generates English explanations for the coaching UI. Its purpose
+is to enable **comparative measurement** from a test-engineering perspective:
 
 * CFR  -> denge stratejisi (referans / "dogru cevap"a en yakin)
 * MCTS -> eksik bilgiye saygi duyan arama
@@ -115,13 +115,13 @@ class Coach:
 
                 label = hand_label_tr(best_five([*state.hole_cards(player), *board]))
                 return f"{cards} → {label}", strength
-            return f"{cards} ({STRENGTH_LABELS[heuristic._bucket(strength)]} baslangic)", strength
+            return f"{cards} ({STRENGTH_LABELS[heuristic._bucket(strength)]} starting hand)", strength
 
         card = state.private_card(player)
         if is_pair:
-            return f"{card.label} + {state.revealed_public_cards[0].label} (cift)", strength
+            return f"{card.label} + {state.revealed_public_cards[0].label} (pair)", strength
         if state.rules.showdown == "pair" and not state.revealed_public_cards:
-            return f"{card.label} (acik kart bekleniyor)", strength
+            return f"{card.label} (waiting for the face-up card)", strength
         return f"{card.label} ({STRENGTH_LABELS[heuristic._bucket(strength)]})", strength
 
     def _first(self, actions: tuple[Action, ...], kind: ActionKind) -> Action | None:
@@ -133,7 +133,7 @@ class Coach:
     def compare(self, state: LimitPokerState, player: int, seed: int = 0) -> Coaching:
         legal = state.legal_actions()
         if not legal:
-            raise ValueError("terminal durumda kocluk istenemez")
+            raise ValueError("Coaching is unavailable after the hand is over.")
 
         rng = random.Random(seed)
         hand_text, strength = self._hand_text(state, player)
@@ -153,9 +153,9 @@ class Coach:
             approaches.append(
                 ApproachView(
                     key="cfr",
-                    label="CFR denge stratejisi (referans)",
+                    label="CFR equilibrium strategy (reference)",
                     recommended=best_cfr[0].label_tr,
-                    detail=f"Denge dagilimi: {dist}. En yuksek olasilikli aksiyon secildi.",
+                    detail=f"Equilibrium distribution: {dist}. The most likely action was selected.",
                     probability=best_cfr[1],
                 )
             )
@@ -166,11 +166,11 @@ class Coach:
         approaches.append(
             ApproachView(
                 key="mcts",
-                label="MCTS (determinizasyonlu)",
+                label="MCTS (determinization)",
                 recommended=mcts_action.label_tr,
                 detail=(
-                    f"{self.mcts_iterations} simulasyonda gizli kartlar orneklendi; "
-                    "ortalama getirisi en yuksek hamle secildi."
+                    f"Hidden cards were sampled in {self.mcts_iterations} simulations; "
+                    "the action with the highest average return was selected."
                 ),
             )
         )
@@ -193,7 +193,7 @@ class Coach:
         approaches.append(
             ApproachView(
                 key="heuristic",
-                label="Kural tabanli (esik degerleri)",
+                label="Rule-based (thresholds)",
                 recommended=heuristic_action.label_tr,
                 detail=heuristic.rationale(state, player, heuristic_action),
             )
@@ -206,11 +206,11 @@ class Coach:
             approaches.append(
                 ApproachView(
                     key="minimax",
-                    label="Minimax (mukemmel bilgi, adil degil)",
+                    label="Minimax (perfect information, unfair)",
                     recommended=minimax_action.label_tr,
                     detail=(
-                        "Rakibin kartini bildigini varsayar; bu yuzden yalnizca "
-                        "teorik ust siniri gosterir, gercek rakip davranisi degildir."
+                        "Assumes the opponent's cards are known, so it only shows a "
+                        "theoretical upper bound and does not model a real opponent."
                     ),
                     fair=False,
                 )
@@ -243,34 +243,34 @@ class Coach:
         if to_call > 0:
             if equity > pot_odds + 0.05:
                 parts.append(
-                    f"Kazanma sansin ~%{equity * 100:.0f}, pot odds ~%{pot_odds * 100:.0f}. "
-                    "Bu oranla gormek matematiksel olarak karlidir."
+                    f"Your estimated equity is ~{equity * 100:.0f}% and pot odds are ~{pot_odds * 100:.0f}%. "
+                    "Calling is mathematically profitable at these odds."
                 )
             elif equity < pot_odds - 0.05:
                 parts.append(
-                    f"Kazanma sansin ~%{equity * 100:.0f}, pot odds ~%{pot_odds * 100:.0f}. "
-                    "Bu oranla gormek kayiplidir; cekilmek daha mantikli."
+                    f"Your estimated equity is ~{equity * 100:.0f}% and pot odds are ~{pot_odds * 100:.0f}%. "
+                    "Calling is unprofitable at these odds; folding is the better choice."
                 )
             else:
                 parts.append(
-                    f"Kazanma sansin (~%{equity * 100:.0f}) pot odds ile (~%{pot_odds * 100:.0f}) "
-                    "neredeyse ayni; karar sinirda."
+                    f"Your estimated equity (~{equity * 100:.0f}%) is almost equal to pot odds "
+                    f"(~{pot_odds * 100:.0f}%), so this is a close decision."
                 )
         else:
             parts.append(
-                f"Kazanma sansin ~%{equity * 100:.0f}. Ortada bahis yok; "
-                "bahis mi pas mi kararini el gucu ve rakibin egilimi belirler."
+                f"Your estimated equity is ~{equity * 100:.0f}%. There is no bet to call; "
+                "your hand strength and opponent tendencies should guide whether to bet or check."
             )
 
         reference: str | None = None
         if cfr_policy is not None:
             reference = max(cfr_policy.items(), key=lambda kv: kv[1])[0].label_tr
-            parts.append(f"Denge stratejisi bu durumda '{reference}' oneriyor.")
+            parts.append(f"The equilibrium strategy recommends '{reference}' in this situation.")
         else:
             reference = next((a.recommended for a in approaches if a.key == "equity"), None)
             parts.append(
-                "Bu varyantta denge stratejisi (CFR) hesaplanmiyor; referans olarak "
-                f"equity yaklasimi '{reference}' diyor."
+                "An equilibrium strategy (CFR) is not computed for this variant; "
+                f"the equity approach recommends '{reference}' as a reference."
             )
 
         disagreements = [
@@ -280,13 +280,13 @@ class Coach:
         ]
         if disagreements:
             parts.append(
-                "Farkli yaklasimlar ayni fikirde degil ("
+                "The approaches disagree ("
                 + ", ".join(disagreements)
-                + "); bu, ogrenilecek asil noktadir: eksik bilgide 'tek dogru hamle' yoktur, "
-                "dengeli bir karisim vardir."
+                + "). This is the key lesson: with incomplete information, there is no "
+                "single correct move—only a balanced mix of strategies."
             )
         else:
-            parts.append("Adil yaklasimlar bu hamlede hemfikir.")
+            parts.append("The fair approaches agree on this move.")
 
         return " ".join(parts)
 
@@ -294,5 +294,5 @@ class Coach:
         self, state: LimitPokerState, player: int, agent: BaseAgent, action: Action
     ) -> str:
         rationale = agent.rationale(state, player, action)
-        prefix = f"{agent.label_tr} '{action.label_tr}' dedi."
+        prefix = f"{agent.label_tr} chose '{action.label_tr}'."
         return f"{prefix} {rationale}".strip()

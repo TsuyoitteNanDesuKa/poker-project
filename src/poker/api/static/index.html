@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Poker Egitim Masasi</title>
+    <title>Poker Training Table</title>
     <link rel="stylesheet" href="/static/style.css" />
   </head>
   <body>
@@ -11,40 +11,72 @@
       <div class="brand">
         <span class="logo">&#9824;</span>
         <div>
-          <h1>Poker Egitim Masasi</h1>
-          <p class="tagline">Texas Hold'em: AI ajanlariyla oyna, her hamlenin gerekcesini ogren</p>
+          <h1>Poker Training Table</h1>
+          <p class="tagline">Four-player Texas Hold'em</p>
         </div>
-      </div>
-      <div class="setup">
-        <label>AI koltuk 1 <select id="opponent-1"></select></label>
-        <label>AI koltuk 2 <select id="opponent-2"></select></label>
-        <label>AI koltuk 3 <select id="opponent-3"></select></label>
-        <label>
-          Koltuk
-          <select id="seat">
-            <option value="0">Koltuk 1</option>
-            <option value="1">Koltuk 2</option>
-            <option value="2">Koltuk 3</option>
-            <option value="3">Koltuk 4</option>
-          </select>
-        </label>
-        <button id="new-game" class="primary">Yeni Oyun</button>
       </div>
     </header>
 
-    <main class="layout">
+    <main id="home-screen" class="home-screen">
+      <div class="home-intro">
+        <p class="eyebrow">TEXAS HOLD'EM</p>
+        <h2>Choose a table and play</h2>
+        <p>Play against three AI opponents, compare agents, or run a simulation.</p>
+      </div>
+      <div class="mode-cards">
+        <button id="home-play" class="mode-card mode-card-primary" disabled>
+          <span class="mode-icon">&#9824;</span>
+          <strong>Play</strong>
+          <span>Take a seat at a four-player table and play against three AI opponents.</span>
+        </button>
+        <button id="home-simulation" class="mode-card" disabled>
+          <span class="mode-icon">&#8635;</span>
+          <strong>Simulation</strong>
+          <span>Run four agents at the same table and review their results and adaptation.</span>
+        </button>
+        <button id="home-benchmark" class="mode-card" disabled>
+          <span class="mode-icon">&#8644;</span>
+          <strong>Benchmark</strong>
+          <span>Compare two agents under the same four-player table conditions.</span>
+        </button>
+      </div>
+    </main>
+
+    <main id="game-screen" class="layout" hidden>
+      <div class="game-toolbar">
+        <button id="back-home" class="small-button">&larr; Home</button>
+        <div class="table-tools">
+          <button id="history-open" class="small-button" aria-haspopup="dialog" aria-controls="rationale-dialog">Action reasoning</button>
+          <button id="coach-btn" class="small-button" aria-haspopup="dialog" aria-controls="coach-dialog">Coach</button>
+          <button id="setup-toggle" class="small-button" aria-expanded="false" aria-controls="game-setup">Table settings</button>
+          <button id="new-game" class="small-button">New game</button>
+        </div>
+      </div>
+      <div class="setup" id="game-setup" hidden>
+        <label>AI seat 1 <select id="opponent-1"></select></label>
+        <label>AI seat 2 <select id="opponent-2"></select></label>
+        <label>AI seat 3 <select id="opponent-3"></select></label>
+        <label>
+          Your seat
+          <select id="seat">
+            <option value="0">Seat 1</option>
+            <option value="1">Seat 2</option>
+            <option value="2">Seat 3</option>
+            <option value="3">Seat 4</option>
+          </select>
+        </label>
+      </div>
+
       <section class="table-panel">
         <div class="scorebar">
-          <span class="chip">El: <strong id="hand-count">0</strong></span>
-          <span class="chip">Skor (siz): <strong id="score-mine">0</strong></span>
-          <span class="chip">Skor (AI): <strong id="score-theirs">0</strong></span>
-          <span class="chip" id="opponent-label">Dört kişilik masa</span>
+          <span class="chip">Hands: <strong id="hand-count">0</strong></span>
+          <span class="chip">Your score: <strong id="score-mine">0</strong></span>
+          <span class="chip">AI score: <strong id="score-theirs">0</strong></span>
+          <span class="chip" id="opponent-label">Four-player table</span>
         </div>
 
         <div class="felt">
-          <div class="player-seats" id="player-seats">
-          </div>
-
+          <div class="player-seats" id="player-seats"></div>
           <div class="board">
             <div class="pot">Pot: <strong id="pot">0</strong></div>
             <div class="round" id="round-label"></div>
@@ -56,93 +88,96 @@
         <div class="controls">
           <div class="actions" id="actions"></div>
           <div class="controls-secondary">
-            <button id="coach-btn" class="ghost">Koc'a Sor</button>
-            <button id="next-hand" class="primary" hidden>Sonraki El</button>
+            <button id="next-hand" class="primary" hidden>Next hand</button>
           </div>
         </div>
-
         <div class="banner" id="result-banner" hidden></div>
-
-        <div class="history" id="history"></div>
       </section>
-
-      <aside class="side-panel">
-        <nav class="tabs">
-          <button class="tab active" data-tab="feed">Gerekce Akisi</button>
-          <button class="tab" data-tab="coach">Koc</button>
-          <button class="tab" data-tab="bench">Kiyaslama</button>
-          <button class="tab" data-tab="sim">Simulasyon</button>
-        </nav>
-
-        <div class="tab-body active" id="tab-feed">
-          <p class="hint">Her aksiyonun arkasindaki gerekce burada birikir.</p>
-          <ul class="feed" id="feed"></ul>
-        </div>
-
-        <div class="tab-body" id="tab-coach">
-          <p class="hint">
-            Ayni duruma dort yaklasim nasil bakiyor? Siraniz geldiginde
-            &quot;Koc'a Sor&quot; ile karsilastirin.
-          </p>
-          <div id="coach-content" class="coach-empty">Henuz kocluk istenmedi.</div>
-        </div>
-
-        <div class="tab-body" id="tab-bench">
-          <p class="hint">
-            Iki ajani, iki rastgele AI'nin de bulundugu dört kişilik masada
-            karsilastirir; %95 guven araligini gosterir.
-          </p>
-          <div class="bench-form">
-            <label>A <select id="bench-a"></select></label>
-            <label>B <select id="bench-b"></select></label>
-            <label>El <input id="bench-hands" type="number" min="20" max="1000" value="200" /></label>
-            <button id="bench-run" class="primary">Kos</button>
-          </div>
-          <div id="bench-result"></div>
-        </div>
-
-        <div class="tab-body" id="tab-sim">
-          <p class="hint">
-            Dört ajan aynı dört kişilik masada oynar; button her elde koltuk değiştirir.
-            <strong>Sabit</strong> modda
-            parametreler donar; <strong>Adaptif</strong> modda ajanlar kendi net
-            sonuclarina gore parametrelerini gunceller.
-          </p>
-          <div class="sim-form">
-            <label>Ajan 1 <select id="sim-1"></select></label>
-            <label>Ajan 2 <select id="sim-2"></select></label>
-            <label>Ajan 3 <select id="sim-3"></select></label>
-            <label>Ajan 4 <select id="sim-4"></select></label>
-          </div>
-          <div class="sim-form">
-            <label>
-              Strateji
-              <select id="sim-mode">
-                <option value="fixed">Sabit</option>
-                <option value="adaptive">Adaptif</option>
-              </select>
-            </label>
-            <label>
-              Masa basina el
-              <input id="sim-hands" type="number" min="4" max="200" value="30" />
-            </label>
-            <label>
-              Adaptasyon penceresi
-              <input id="sim-window" type="number" min="2" max="50" value="8" />
-            </label>
-            <label>
-              Tohum
-              <input id="sim-seed" type="number" min="0" max="99999" value="42" />
-            </label>
-            <button id="sim-run" class="primary">Simule Et</button>
-          </div>
-          <div id="sim-result"></div>
-        </div>
-      </aside>
     </main>
 
+    <main id="simulation-screen" class="tool-screen" hidden>
+      <div class="tool-heading">
+        <button class="small-button" data-home>&larr; Home</button>
+        <div>
+          <p class="eyebrow">FOUR AI · ONE TABLE</p>
+          <h2>Simulation</h2>
+          <p>Four agents play at the same table, with the button rotating each hand. Choose a fixed or adaptive strategy.</p>
+        </div>
+      </div>
+      <section class="tool-card">
+        <div class="sim-form">
+          <label>Agent 1 <select id="sim-1"></select></label>
+          <label>Agent 2 <select id="sim-2"></select></label>
+          <label>Agent 3 <select id="sim-3"></select></label>
+          <label>Agent 4 <select id="sim-4"></select></label>
+        </div>
+        <div class="sim-form">
+          <label>Strategy
+            <select id="sim-mode">
+              <option value="fixed">Fixed</option>
+              <option value="adaptive">Adaptive</option>
+            </select>
+          </label>
+          <label>Hands per table
+            <input id="sim-hands" type="number" min="4" max="200" value="30" />
+          </label>
+          <label>Adaptation window
+            <input id="sim-window" type="number" min="2" max="50" value="8" />
+          </label>
+          <label>Seed
+            <input id="sim-seed" type="number" min="0" max="99999" value="42" />
+          </label>
+          <button id="sim-run" class="primary">Run simulation</button>
+        </div>
+        <div id="sim-result"></div>
+      </section>
+    </main>
+
+    <main id="benchmark-screen" class="tool-screen" hidden>
+      <div class="tool-heading">
+        <button class="small-button" data-home>&larr; Home</button>
+        <div>
+          <p class="eyebrow">AGENT ANALYSIS</p>
+          <h2>Benchmark</h2>
+          <p>Compare two agents at the same four-player table, with two additional AI opponents. View the 95% confidence interval.</p>
+        </div>
+      </div>
+      <section class="tool-card">
+        <div class="bench-form">
+          <label>Agent A <select id="bench-a"></select></label>
+          <label>Agent B <select id="bench-b"></select></label>
+          <label>Hands <input id="bench-hands" type="number" min="20" max="1000" value="200" /></label>
+          <button id="bench-run" class="primary">Run benchmark</button>
+        </div>
+        <div id="bench-result"></div>
+      </section>
+    </main>
+
+    <dialog id="rationale-dialog" class="utility-dialog" aria-labelledby="rationale-title">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">TABLE HISTORY</p>
+          <h2 id="rationale-title">Action reasoning</h2>
+        </div>
+        <button id="rationale-close" class="close-button" aria-label="Close action reasoning">&times;</button>
+      </div>
+      <ul class="feed" id="feed"></ul>
+      <div class="history" id="history"></div>
+    </dialog>
+
+    <dialog id="coach-dialog" class="utility-dialog" aria-labelledby="coach-title">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">DECISION SUPPORT</p>
+          <h2 id="coach-title">Coach</h2>
+        </div>
+        <button id="coach-close" class="close-button" aria-label="Close coach">&times;</button>
+      </div>
+      <div id="coach-content" class="coach-empty">Press Coach when it is your turn.</div>
+    </dialog>
+
     <footer class="footer">
-      <span>Egitim amacli. Gercek parayla oynanmaz.</span>
+      <span>For educational use only. No real money is involved.</span>
       <span id="status" class="status"></span>
     </footer>
 

@@ -205,7 +205,8 @@ def test_default_session_and_benchmark_use_holdem(client: TestClient):
 def test_index_page_is_served(client: TestClient):
     response = client.get("/")
     assert response.status_code == 200
-    assert "Poker Egitim Masasi" in response.text
+    assert '<html lang="en">' in response.text
+    assert "Poker Training Table" in response.text
     assert "Texas Hold'em" in response.text
     assert 'id="variant"' not in response.text
 

@@ -260,31 +260,31 @@ def _replay_cached(
     for index, action in enumerate(history):
         if terminal:
             raise IllegalActionError(
-                f"{index}. aksiyon: el coktan bitti, yeni aksiyon eklenemez"
+                f"Action {index}: the hand is already over; no further actions can be added."
             )
         if not isinstance(action, Action):
-            raise IllegalActionError(f"{index}. aksiyon bir Action olmali")
+            raise IllegalActionError(f"Action {index} must be an Action.")
 
         bet_size = rules.bet_sizes[round_index]
         owed = _owed(tuple(bets), to_act)
         kind = action.kind
 
         if kind is ActionKind.CHECK and owed != 0:
-            raise IllegalActionError("pas (check) yalnizca borc yokken yapilabilir")
+            raise IllegalActionError("Check is only legal when there is nothing to call.")
         if kind is ActionKind.BET and owed != 0:
-            raise IllegalActionError("bahis (bet) yalnizca borc yokken yapilabilir")
+            raise IllegalActionError("Bet is only legal when there is nothing to call.")
         if kind is ActionKind.BET and aggressive != 0:
-            raise IllegalActionError("bu turda zaten bahis var; bet yerine raise kullanin")
+            raise IllegalActionError("There is already a bet this round; raise instead of betting.")
         if kind is ActionKind.CALL and owed == 0:
-            raise IllegalActionError("gormek (call) icin ortada bir bahis olmali")
+            raise IllegalActionError("There must be a bet to call.")
         if kind is ActionKind.FOLD and owed == 0:
-            raise IllegalActionError("ortada bahis yokken cekilmek (fold) yasal degil")
+            raise IllegalActionError("Folding is not legal when there is no bet to call.")
         if kind is ActionKind.RAISE:
             # owed == 0 durumunda yukseltme yalnizca BB'nin opsiyonu (preflop) icin yasaldir.
             if owed == 0 and aggressive == 0:
-                raise IllegalActionError("yukseltmek (raise) icin once bahis olmali")
+                raise IllegalActionError("There must be a bet before you can raise.")
             if aggressive > rules.max_raises_per_round:
-                raise IllegalActionError("tur basina yukseltme limiti doldu")
+                raise IllegalActionError("The raise limit for this round has been reached.")
 
         if kind is ActionKind.FOLD:
             folded_players.add(to_act)
@@ -453,7 +453,7 @@ class LimitPokerState:
         legal = self.legal_actions()
         if action not in legal:
             raise IllegalActionError(
-                f"'{action}' yasal degil. Yasal aksiyonlar: {[str(a) for a in legal]}"
+                f"'{action}' is not legal. Legal actions: {[str(a) for a in legal]}"
             )
         return LimitPokerState(self.game, self.deal, self.history + (action,))
 
@@ -534,7 +534,7 @@ class LimitPokerState:
         return tuple(sorted(player for player in active if scores[player] == best))
 
     def showdown_hand_label(self, player: int) -> str | None:
-        """7 kartli oyunda oyuncunun en iyi elinin Turkce etiketi."""
+        """Return the English label for a player's best hand in a seven-card game."""
         if self.rules.showdown != SHOWDOWN_FIVE_OF_SEVEN:
             return None
         from poker.core.hand_eval import hand_label_tr

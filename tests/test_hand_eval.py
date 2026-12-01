@@ -81,6 +81,10 @@ def test_wheel_is_five_high_straight():
     assert evaluate_five(hand("2H 3D 4C 5S 6D")) > evaluate_five(hand("AS 2H 3D 4C 5S"))
 
 
+def test_ace_three_four_five_without_deuce_is_not_a_straight():
+    assert evaluate_five(hand("AS 3H 4D 5C 7S")) == (HIGH_CARD, 14, 7, 5, 4, 3)
+
+
 def test_pair_kicker_matters():
     assert evaluate_five(hand("7S 7H AC 9C 2S")) > evaluate_five(hand("7S 7H KC 9C 2S"))
 
@@ -156,6 +160,6 @@ def test_evaluator_is_order_independent():
 
 
 def test_hand_label_is_human_readable():
-    assert "Kare" in hand_label_tr(evaluate_five(hand("7S 7H 7D 7C 2S")))
-    assert "Çift" in hand_label_tr(evaluate_five(hand("7S 7H KD 9C 2S")))
-    assert "Floş" in hand_label_tr(evaluate_five(hand("AS JS 8S 5S 2S")))
+    assert "Four of a kind" in hand_label_tr(evaluate_five(hand("7S 7H 7D 7C 2S")))
+    assert "One pair" in hand_label_tr(evaluate_five(hand("7S 7H KD 9C 2S")))
+    assert "Flush" in hand_label_tr(evaluate_five(hand("AS JS 8S 5S 2S")))

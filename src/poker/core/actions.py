@@ -19,12 +19,12 @@ class ActionKind(str, Enum):
     RAISE = "raise"
 
 
-LABELS_TR = {
-    ActionKind.FOLD: "\u00c7ekil",
-    ActionKind.CHECK: "Pas",
-    ActionKind.CALL: "G\u00f6r",
-    ActionKind.BET: "Bahis",
-    ActionKind.RAISE: "Y\u00fckselt",
+LABELS_EN = {
+    ActionKind.FOLD: "Fold",
+    ActionKind.CHECK: "Check",
+    ActionKind.CALL: "Call",
+    ActionKind.BET: "Bet",
+    ActionKind.RAISE: "Raise",
 }
 
 # Bilgi kumesi anahtarlari icin tek karakterlik kodlar.
@@ -56,7 +56,7 @@ class Action:
 
     @property
     def label_tr(self) -> str:
-        base = LABELS_TR[self.kind]
+        base = LABELS_EN[self.kind]
         if self.kind in (ActionKind.CALL, ActionKind.BET, ActionKind.RAISE) and self.amount:
             return f"{base} ({self.amount})"
         return base

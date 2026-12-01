@@ -28,8 +28,8 @@ class EquityAgent(BaseAgent):
     key = "equity"
     label_tr = "Equity (Pot Odds)"
     description_tr = (
-        "Monte Carlo ile kazanma sansini tahmin eder ve pot odds ile karsilastirir. "
-        "Kolay aciklanir; her varyantta calisir."
+        "Estimates win probability with Monte Carlo sampling and compares it with pot odds. "
+        "Easy to explain and works with every variant."
     )
     samples: int = 80
     raise_margin: float = 0.25  # pot odds'un bu kadar uzerindeyse yukselt
@@ -64,7 +64,7 @@ class EquityAgent(BaseAgent):
                 return folds[0]
             return calls[0]
 
-        # Ortada bahis yok: guclu elle bahis, aksi halde pas.
+        # With no bet to call, bet strong hands and otherwise check.
         if equity >= self.bet_threshold and bets:
             return bets[0]
         if checks:
@@ -79,10 +79,10 @@ class EquityAgent(BaseAgent):
         if to_call:
             pot_odds = to_call / (state.pot + to_call)
             return (
-                f"Kazanma sansi ~%{equity * 100:.0f}, pot odds ~%{pot_odds * 100:.0f}. "
-                f"Esik karsilastirmasi '{action.kind.value}' hamlesini secti."
+                f"Estimated equity is ~{equity * 100:.0f}% and pot odds are ~{pot_odds * 100:.0f}%. "
+                f"The threshold comparison selected '{action.kind.value}'."
             )
         return (
-            f"Kazanma sansi ~%{equity * 100:.0f}; bahis yokken esik "
-            f"%{self.bet_threshold * 100:.0f} oldugu icin '{action.kind.value}' secildi."
+            f"Estimated equity is ~{equity * 100:.0f}%; with no bet to call, "
+            f"the {self.bet_threshold * 100:.0f}% threshold led to '{action.kind.value}'."
         )

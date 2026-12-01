@@ -1,11 +1,11 @@
-"""Egitim odakli poker projesi.
+"""Educational poker project.
 
-Katmanlar:
-    poker.core    -> kart modeli, aksiyonlar, limit poker motoru ve oyun tanimlari
-    poker.agents  -> AI ajanlari (rastgele, kural tabanli, minimax, MCTS)
-    poker.explain -> ogretici aciklama motoru (Turkce)
-    poker.match   -> ajan karsilastirma / olcum kosucusu
-    poker.api     -> FastAPI web katmani
+Packages:
+    poker.core    -> card model, actions, limit poker engine, and game definitions
+    poker.agents  -> AI agents (random, heuristic, minimax, MCTS)
+    poker.explain -> coaching and explanations
+    poker.match   -> agent comparisons and measurement runner
+    poker.api     -> FastAPI web layer
 """
 
 from poker.core.games import GAMES, get_game

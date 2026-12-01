@@ -65,7 +65,7 @@ def create_agent(key: str, game_name: str = "leduc") -> BaseAgent:
     try:
         factory = catalog[key]
     except KeyError as exc:
-        raise KeyError(f"bilinmeyen ajan '{key}'. Gecerli: {sorted(catalog)}") from exc
+        raise KeyError(f"Unknown agent '{key}'. Valid agents: {sorted(catalog)}") from exc
     return factory()
 
 

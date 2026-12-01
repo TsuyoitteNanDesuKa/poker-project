@@ -172,21 +172,21 @@ class Tuner:
         threshold = self.z * (self._last_se or 0.0)
 
         if knob.last_score is None:
-            reason = "ilk ayar: sahayi kesfet"
+            reason = "initial adjustment: explore the space"
             new = knob.clamp(old + knob.direction * knob.step)
         elif score >= knob.last_score:
-            reason = "iyilesme: ayni yonde devam"
+            reason = "improvement: continue in the same direction"
             new = knob.clamp(old + knob.direction * knob.step)
         elif knob.last_score - score < threshold:
             reason = (
-                f"dusus gurultu icinde ({knob.last_score - score:.2f} < {threshold:.2f}): "
-                "yon korundu"
+                f"decline within noise ({knob.last_score - score:.2f} < {threshold:.2f}): "
+                "direction retained"
             )
             new = knob.clamp(old + knob.direction * knob.step)
         else:
             knob.direction *= -1.0
             knob.step = max(knob.min_step, knob.step * self.decay)
-            reason = f"anlamli kotulesme: yon degistir, adim {knob.step:.3f}"
+            reason = f"significant decline: reverse direction, step {knob.step:.3f}"
             new = knob.clamp(old + knob.direction * knob.step)
 
         if new == old:
@@ -194,7 +194,7 @@ class Tuner:
             knob.direction *= -1.0
             new = knob.clamp(old + knob.direction * knob.step)
             if new != old:
-                reason = "sinirdaydi: yon degistirildi"
+                reason = "at boundary: direction reversed"
 
         knob.value = new
         return reason

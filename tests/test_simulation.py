@@ -70,7 +70,7 @@ def test_tuner_reverses_direction_and_shrinks_step_on_significant_regression():
     changes = tuner.observe(-1.0)
     assert changes
     assert tuner.snapshot()["x"] < 0.7
-    assert "anlamli kotulesme" in changes[0].reason
+    assert "significant decline" in changes[0].reason
     assert tuner.knobs["x"].step < 0.2
 
 
@@ -249,7 +249,7 @@ def test_non_tunable_agents_are_reported_honestly():
     assert rows["random"]["tunable"] is True
 
     notes = " ".join(data["notes"])
-    assert "adapte olamaz" in notes
+    assert "cannot adapt" in notes
 
 
 def test_duplicate_agent_keys_get_unique_ids():
@@ -263,8 +263,8 @@ def test_notes_explain_round_robin_and_mode():
     adaptive = run_simulation("kuhn", FOUR, hands_per_pair=4, mode="adaptive", seed=1).as_dict()
 
     assert any("round-robin" in note for note in fixed["notes"])
-    assert any("Sabit mod" in note for note in fixed["notes"])
-    assert any("Adaptif mod" in note for note in adaptive["notes"])
+    assert any("Fixed mode" in note for note in fixed["notes"])
+    assert any("Adaptive mode" in note for note in adaptive["notes"])
 
 
 def test_holdem_simulation_works_with_all_supported_agents():

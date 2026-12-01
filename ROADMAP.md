@@ -143,7 +143,10 @@ gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulan
 - [x] Istatistiksel anlamlilik (guven araligi)
 - [x] CI (Python 3.12/3.13/3.14, kapsam esigi %85)
 - [x] Cok tohumlu ajan kiyaslamasi (bagimsiz kosular, tohum bazli %95 GA)
-- [ ] Mutation testing (ornegin `mutmut`) ile test gucu olcumu
+- [x] Mutation testing (`mutmut`) ile cekirdek test gucu olcumu; ilk tam kosu
+  971 mutanttan 538 oldurulen, 307 hayatta kalan, 125 supheli ve 1 testsiz sonuc
+  verdi. Tekerlek straight sinir durumu icin yakalanan eksiklik regresyon testiyle
+  duzeltildi; supheli ve hayatta kalan mutantlar incelenecek iyilestirme havuzudur.
 - [x] Ozellik tabanli (property-based) testler (`hypothesis`)
 - [ ] Yuke dayaniklilik: es zamanli oturumlar, bellek siniri
 
@@ -178,7 +181,7 @@ gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulan
 | **Kesin oracle** | CFR profili vs Kuhn oyun degeri (-1/18) | Uygulandi |
 | **Referans oracle (el sirasi)** | Standard poker el kategorileri + tie-break | Uygulandi |
 | **Degismezlik testi** | El degerlendirici kart sirasindan bagimsiz | Uygulandi |
-| **Mutasyon testi** | Testlerin hata yakalama gucu | Planli |
+| **Mutasyon testi** | `mutmut` ile `src/poker/core/` mutantlari; ilk kosu ve regressiyondan yakalanan eksigin testi | Uygulandi |
 | **Ozellik tabanli test** | Uretilen yasal/yasak aksiyon dizileri ve kart permutasyonlari (`hypothesis`) | Uygulandi |
 | **Back-to-back test** | Ayni durumu iki farkli yoldan uretip karsilastirma | Kismi (replay vs apply) |
 | **A/B ve karsilastirmali test** | Ajan maclari, koltuk degistirmeli | Uygulandi |

@@ -24,10 +24,10 @@ POS_INF = float("inf")
 @dataclass
 class MinimaxAgent(BaseAgent):
     key = "minimax"
-    label_tr = "Minimax (Mükemmel Bilgi)"
+    label_tr = "Minimax (Perfect Information)"
     description_tr = (
-        "Alfa-beta budamali minimax. Rakibin kartini da gordugu icin adil "
-        "degildir; teorik ust siniri olcer."
+        "Alpha-beta minimax. It also sees the opponent's cards, so it is unfair "
+        "and only measures a theoretical upper bound."
     )
 
     def act(self, state: LimitPokerState, player: int, rng: random.Random) -> Action:
@@ -63,6 +63,6 @@ class MinimaxAgent(BaseAgent):
     def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
         value = self._value(state.apply(action), player, NEG_INF, POS_INF)
         return (
-            "Minimax bu hamle icin beklenen sonucu "
-            f"{value:+.1f} fiş olarak hesapladi (rakibin eli biliniyor varsayimi)."
+            "Minimax estimates the value of this move as "
+            f"{value:+.1f} chips, assuming the opponent's hand is known."
         )

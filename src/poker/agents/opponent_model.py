@@ -14,11 +14,11 @@ from poker.core.engine import LimitPokerState
 @dataclass
 class OpponentModelAgent(HeuristicAgent):
     key = "opponent_model"
-    label_tr = "Rakip Modelleyen"
+    label_tr = "Opponent Model"
     learns_online = True
     description_tr = (
-        "Rakibin fold ve agresif aksiyon sıklıklarını izler; zayıf ve güçlü "
-        "eğilimlere göre bahis/call eşiklerini ayarlar."
+        "Tracks how often opponents fold and play aggressively, then adjusts "
+        "betting and calling thresholds based on those tendencies."
     )
     observations: dict[str, Counter[ActionKind]] = field(default_factory=dict, init=False)
     opponent_key: str = field(default="opponent", init=False)
@@ -67,11 +67,11 @@ class OpponentModelAgent(HeuristicAgent):
     def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
         _profile, total, fold_rate, aggression_rate = self._modeled_profile()
         if total == 0:
-            return "Rakip için henüz gözlem yok; başlangıç kural profili kullanıldı."
+            return "No opponent actions have been observed yet; the default rule profile was used."
         return (
-            f"{total} rakip aksiyonunda fold oranı %{fold_rate:.0%}, "
-            f"bet/raise oranı %{aggression_rate:.0%}; "
-            f"{action.kind.value} bu gözlemlere göre seçildi."
+            f"Across {total} opponent actions, the fold rate is {fold_rate:.0%} and "
+            f"the bet/raise rate is {aggression_rate:.0%}; "
+            f"{action.kind.value} was selected based on these observations."
         )
 
     def learning_summary(self) -> dict:

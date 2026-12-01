@@ -62,8 +62,8 @@ HOLDEM_RULES = PokerRules(
     showdown=SHOWDOWN_FIVE_OF_SEVEN,
     round_names=("Preflop", "Flop", "Turn", "River"),
     description=(
-        "Texas Hold'em (4 oyunculu limit): oyuncu basina 2 ozel kart, flop 3 / turn 1 / river 1 "
-        "ortak kart. En iyi 5'li el kazanir."
+        "Four-player limit Texas Hold'em: each player receives 2 private cards, "
+        "with 3 flop, 1 turn, and 1 river community card. The best five-card hand wins."
     ),
 )
 
@@ -79,4 +79,4 @@ def get_game(name: str) -> LimitPoker:
     try:
         return GAMES[name.lower()]
     except KeyError as exc:
-        raise KeyError(f"bilinmeyen oyun '{name}'. Gecerli: {sorted(GAMES)}") from exc
+        raise KeyError(f"Unknown game '{name}'. Valid games: {sorted(GAMES)}") from exc

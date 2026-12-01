@@ -39,7 +39,7 @@ class HeuristicProfile:
             raise ValueError("raise_pair 0..1 araliginda olmali")
 
 
-STRENGTH_LABELS = ("dusuk", "orta", "yuksek")
+STRENGTH_LABELS = ("low", "medium", "high")
 
 TIGHT_PASSIVE_PROFILE = HeuristicProfile(
     aggression=(0.0, 0.08, 0.30),
@@ -56,10 +56,10 @@ LOOSE_AGGRESSIVE_PROFILE = HeuristicProfile(
 @dataclass
 class HeuristicAgent(BaseAgent):
     key = "heuristic"
-    label_tr = "Kural Tabanli (Sıkı-Saldırgan)"
+    label_tr = "Heuristic (Tight-Aggressive)"
     description_tr = (
-        "El gucune gore esik degerleriyle karar verir. Guclu elle bahis, "
-        "orta elle kontrollu, zayif elle cekingen oynar."
+        "Uses hand-strength thresholds to make decisions: bets strong hands, "
+        "plays medium-strength hands cautiously, and weak hands conservatively."
     )
     profile: HeuristicProfile = field(default_factory=HeuristicProfile)
 
@@ -166,24 +166,24 @@ class HeuristicAgent(BaseAgent):
         bucket = self._bucket(strength)
         label = STRENGTH_LABELS[bucket]
         if is_pair:
-            label = "cift (public kartla eslesme)"
+            label = "pair (matching a community card)"
         return (
-            f"El gucu {strength:.2f} ({label}) olarak olculdu; "
-            f"profilin {action.kind.value} esigine gore secim yapildi."
+            f"Hand strength was measured at {strength:.2f} ({label}); "
+            f"the action was selected using the profile's {action.kind.value} threshold."
         )
 
 
 @dataclass
 class TightPassiveAgent(HeuristicAgent):
     key = "tight_passive"
-    label_tr = "Siki-Pasif"
-    description_tr = "Zayif ve orta ellerde temkinli oynar; guclu elle deger alir."
+    label_tr = "Tight-Passive"
+    description_tr = "Plays cautiously with weak and medium hands and seeks value with strong hands."
     profile: HeuristicProfile = field(default_factory=lambda: TIGHT_PASSIVE_PROFILE)
 
 
 @dataclass
 class LooseAggressiveAgent(HeuristicAgent):
     key = "loose_aggressive"
-    label_tr = "Gevsek-Agresif"
-    description_tr = "Daha genis el araligiyla sik bahis ve yukseltme dener."
+    label_tr = "Loose-Aggressive"
+    description_tr = "Plays a wider range of hands and frequently bets and raises."
     profile: HeuristicProfile = field(default_factory=lambda: LOOSE_AGGRESSIVE_PROFILE)

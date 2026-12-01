@@ -31,7 +31,7 @@ def resolve_action(state: LimitPokerState, kind: str) -> Action:
         if action.kind.value == kind:
             return action
     legal = [a.kind.value for a in state.legal_actions()]
-    raise IllegalActionError(f"'{kind}' su anda yasal degil. Yasal tipler: {legal}")
+    raise IllegalActionError(f"'{kind}' is not legal right now. Legal actions: {legal}")
 
 
 @dataclass
@@ -72,9 +72,9 @@ class Session:
     # -- akis -----------------------------------------------------------
     def human_action(self, kind: str) -> None:
         if self.state.is_terminal:
-            raise IllegalActionError("el bitti; yeni el baslatin")
+            raise IllegalActionError("The hand is over; start a new hand.")
         if self.state.current_player() != self.human_seat:
-            raise IllegalActionError("sira sizde degil")
+            raise IllegalActionError("It is not your turn.")
         action = resolve_action(self.state, kind)
         self._apply(action, actor="human", seat=self.human_seat)
 
@@ -106,7 +106,7 @@ class Session:
             agent = self.agents[seat]
             action = agent.act(self.state, seat, self.rng)
             if action not in self.state.legal_actions():  # pragma: no cover - savunma
-                raise IllegalActionError(f"{agent.key} yasal olmayan aksiyon uretti")
+                raise IllegalActionError(f"{agent.key} returned an illegal action.")
             self._apply(action, actor="agent", seat=seat)
 
     def result_for(self, state: LimitPokerState | None = None) -> dict | None:
@@ -170,10 +170,10 @@ class Session:
     def _hand_summary(self, returns: tuple[float, float]) -> str:
         mine = returns[self.human_seat]
         if mine > 0:
-            return f"Eli kazandin: {mine:+.0f} fiş."
+            return f"You won the hand: {mine:+.0f} chips."
         if mine < 0:
-            return f"Eli kaybettin: {mine:+.0f} fiş."
-        return "Berabere: 0 fiş."
+            return f"You lost the hand: {mine:+.0f} chips."
+        return "The hand was a tie: 0 chips."
 
     def start_hand(self) -> None:
         for agent in self.agents.values():
@@ -220,13 +220,13 @@ class SessionStore:
     ) -> Session:
         game = get_game(variant)
         if not 0 <= human_seat < game.num_players:
-            raise ValueError(f"human_seat 0..{game.num_players - 1} araliginda olmali")
+            raise ValueError(f"human_seat must be between 0 and {game.num_players - 1}")
         opponent_seats = [
             seat for seat in range(game.num_players) if seat != human_seat
         ]
         keys = agent_keys if agent_keys is not None else [agent_key] * len(opponent_seats)
         if len(keys) != len(opponent_seats):
-            raise ValueError(f"{len(opponent_seats)} rakip ajani gerekli")
+            raise ValueError(f"Exactly {len(opponent_seats)} opponent agents are required.")
         agents = {
             seat: create_agent(key, game.rules.name)
             for seat, key in zip(opponent_seats, keys, strict=True)
@@ -246,7 +246,7 @@ class SessionStore:
         try:
             return self._sessions[session_id]
         except KeyError as exc:
-            raise KeyError(f"oturum bulunamadi: {session_id}") from exc
+            raise KeyError(f"Session not found: {session_id}") from exc
 
     def drop(self, session_id: str) -> None:
         self._sessions.pop(session_id, None)

@@ -34,10 +34,10 @@ class _Node:
 @dataclass
 class MCTSAgent(BaseAgent):
     key = "mcts"
-    label_tr = "MCTS (Monte Carlo Agac Aramasi)"
+    label_tr = "MCTS (Monte Carlo Tree Search)"
     description_tr = (
-        "Her simulasyonda gizli kartlari rastgele ornekler, UCT ile umut verici "
-        "hamleleri daha cok dener. Eksik bilgiye saygi duyar."
+        "Samples hidden cards in each simulation and uses UCT to explore promising "
+        "moves more often while respecting imperfect information."
     )
     iterations: int = 400
     exploration: float = EXPLORATION
@@ -139,7 +139,6 @@ class MCTSAgent(BaseAgent):
 
     def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
         return (
-            f"{self.iterations} simulasyon yapildi; her birinde gizli kartlar "
-            "gozleme uygun rastgele dagitimlardan orneklendi ve rastgele "
-            "oynanisin ortalama sonucu olculdu."
+            f"Ran {self.iterations} simulations, sampling hidden cards from deals "
+            "consistent with the observation and measuring the average result of random rollouts."
         )

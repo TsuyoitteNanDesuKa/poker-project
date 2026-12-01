@@ -31,16 +31,16 @@ TWO_PAIR = 2
 ONE_PAIR = 1
 HIGH_CARD = 0
 
-CATEGORY_LABELS_TR = {
-    STRAIGHT_FLUSH: "Floş royal / sıralı floş",
-    FOUR_OF_A_KIND: "Kare",
+CATEGORY_LABELS_EN = {
+    STRAIGHT_FLUSH: "Straight flush",
+    FOUR_OF_A_KIND: "Four of a kind",
     FULL_HOUSE: "Full house",
-    FLUSH: "Floş",
-    STRAIGHT: "Sıralı (straight)",
-    THREE_OF_A_KIND: "Üçlü",
-    TWO_PAIR: "İki çift",
-    ONE_PAIR: "Çift",
-    HIGH_CARD: "Yüksek kart",
+    FLUSH: "Flush",
+    STRAIGHT: "Straight",
+    THREE_OF_A_KIND: "Three of a kind",
+    TWO_PAIR: "Two pair",
+    ONE_PAIR: "One pair",
+    HIGH_CARD: "High card",
 }
 
 WHEEL_LOW = 5  # A-2-3-4-5 siralamasinin en yuksek karti
@@ -127,9 +127,9 @@ def hand_category(score: tuple[int, ...]) -> int:
 
 
 def hand_label_tr(score: tuple[int, ...]) -> str:
-    """Skoru Turkce okunabilir etikete cevirir (kocluk metinleri icin)."""
+    """Convert a hand score to a readable label for coaching and results."""
     category = score[0]
-    base = CATEGORY_LABELS_TR[category]
+    base = CATEGORY_LABELS_EN[category]
     if category == FOUR_OF_A_KIND:
         return f"{base} ({rank_name(score[1])})"
     if category == THREE_OF_A_KIND:
@@ -137,13 +137,13 @@ def hand_label_tr(score: tuple[int, ...]) -> str:
     if category == ONE_PAIR:
         return f"{base} ({rank_name(score[1])})"
     if category == TWO_PAIR:
-        return f"{base} ({rank_name(score[1])} ve {rank_name(score[2])})"
+        return f"{base} ({rank_name(score[1])} and {rank_name(score[2])})"
     if category == FULL_HOUSE:
-        return f"{base} ({rank_name(score[1])} üzeri {rank_name(score[2])})"
+        return f"{base} ({rank_name(score[1])} over {rank_name(score[2])})"
     if category in (STRAIGHT, STRAIGHT_FLUSH):
-        return f"{base} ({rank_name(score[1])} tepeli)"
+        return f"{base} (high card: {rank_name(score[1])})"
     if category == FLUSH:
-        return f"{base} ({rank_name(score[1])} yüksek)"
+        return f"{base} (high card: {rank_name(score[1])})"
     return f"{base} ({rank_name(score[1])})"
 
 

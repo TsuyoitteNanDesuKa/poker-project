@@ -23,10 +23,10 @@ AGGRESSIVE_KINDS = (ActionKind.BET, ActionKind.RAISE)
 @dataclass
 class RandomAgent(BaseAgent):
     key = "random"
-    label_tr = "Rastgele Oyuncu"
+    label_tr = "Random Agent"
     description_tr = (
-        "Tum yasal aksiyonlar arasindan esit olasilikla secer. "
-        "Kartlarina bakmaz; yalnizca bir kiyas tabani (baseline) sunar."
+        "Chooses uniformly from all legal actions without considering its cards. "
+        "Provides a baseline for comparison."
     )
     bet_bias: float | None = None
 
@@ -45,8 +45,8 @@ class RandomAgent(BaseAgent):
 
     def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
         if self.bet_bias is None:
-            return "Rastgele ajan kartlara bakmadigi icin secim tamamen sansa dayanir."
+            return "The agent does not consider its cards, so its choice is entirely random."
         return (
-            "Rastgele ajan kartlara bakmaz; yalnizca ayarlanmis "
-            f"saldirganlik egilimine (%{self.bet_bias * 100:.0f}) gore secer."
+            "The agent does not consider its cards; it chooses based only on its "
+            f"configured aggression bias ({self.bet_bias * 100:.0f}%)."
         )

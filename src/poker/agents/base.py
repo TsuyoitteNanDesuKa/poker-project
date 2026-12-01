@@ -25,7 +25,7 @@ class BaseAgent(ABC):
     """Tum ajanlarin ortak arayuzu."""
 
     key: str = "base"
-    label_tr: str = "Temel Ajan"
+    label_tr: str = "Base Agent"
     description_tr: str = ""
     learns_online: bool = False
 
@@ -34,7 +34,7 @@ class BaseAgent(ABC):
         """Duruma gore yasal bir aksiyon secer."""
 
     def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
-        """Secilen aksiyonun Turkce gerekcesi (ogretici katman icin)."""
+        """Return a rationale for the selected action for the coaching UI."""
         return ""
 
     def reset(self) -> None:  # pragma: no cover - durum tutan ajanlar icin

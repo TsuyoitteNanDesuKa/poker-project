@@ -203,7 +203,7 @@ def test_showdown_uses_best_five_of_seven():
             state = state.apply(Action.check())
     assert state.is_terminal
     assert state.showdown_winner() == 1  # uclu, as yuksekten guclu
-    assert "Üçlü" in (state.showdown_hand_label(1) or "")
+    assert "Three of a kind" in (state.showdown_hand_label(1) or "")
 
 
 def test_board_tie_splits_pot_between_all_four_players():
