@@ -25,8 +25,8 @@ class RandomAgent(BaseAgent):
     key = "random"
     label_tr = "Random Agent"
     description_tr = (
-        "Chooses uniformly from all legal actions without considering its cards. "
-        "Provides a baseline for comparison."
+        "Chooses legal actions randomly without considering its cards, adapting "
+        "its aggression bias based on results."
     )
     bet_bias: float | None = None
 

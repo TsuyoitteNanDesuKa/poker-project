@@ -38,7 +38,7 @@ amacidir. Oturum kaliciligi yuksek; erisilebilirlik ve yuk testleri dusuk onceli
 | D11 | Tum Hold'em akislarinda **4 koltuklu masa** | Her el 4 oyuncuyla oynanir; button, blindlar ve bahis sirasi koltuk rotasyonuyla dengelenir. All-in olmadigi icin yan pot yoktur. |
 | D12 | Adaptasyon = **(1+1) tepe tirmanisi + anlamlilik kapisi** | Aciklanabilir, test edilebilir, kutuphane gerektirmez. Kapi, tek bir sansli/sanssiz pencerenin ajani yanlis yone itmesini onler. |
 | D13 | MCTS'te **hesaplama butcesi** (iterations) knob'u degil | Butce dusurmek ajani zayiflatir, artirmak hep yardim eder; ikisi de "strateji ogrenme" degildir ve olcumu karistirir. |
-| D14 | Ajan **yetenegi** (`tunable`) ile **modu** (`adaptive`) ayri | Sabit modda da ayni parametreler gorunur; karsilastirma ayni baslangictan baslar. |
+| D14 | Urun akislarinda ajanlar **adaptif** | Sabit strateji secenegi kaldirildi; ayarlanamayan ic arastirma ajanlari raporda acikca belirtilir. |
 | D15 | Uygulama ve API'de yalnizca **Texas Hold'em** | Kucuk oyunlar urun secenegi degil, arastirma ve test altyapisidir. |
 | D16 | Hold'em masasi daima **4 koltukludur** | Egitim: bir insan + uc AI; simulasyon: dort AI ayni masada. Iki kisilik kiyaslama da diger iki koltuga AI ekler. |
 
@@ -103,8 +103,8 @@ ayrica dogrular (`IllegalAgentAction`). Bu, ajanlar icin bir "sozlesme testi"dir
 ### Faz 3b - Simulasyon modu (TAMAMLANDI)
 - [x] Dört AI'nin ayni Hold'em masasında oynamasi
 - [x] Button rotasyonu ile pozisyon ve blind dengesi
-- [x] **Sabit** strateji: parametreler baslangic degerinde donar
 - [x] **Adaptif** strateji: ajan kendi net sonucuna gore parametrelerini gunceller
+- [x] Sabit strateji secenegi kaldirildi; egitim ve kiyaslama masalarinda da adaptasyon etkin
 - [x] Adaptasyon izi (hangi elde, hangi parametre, neden) + son parametreler
 - [x] Ayarlanamayan ajanlar raporda acikca belirtilir (minimax ve CFR yalniz ic arastirmada)
 - [x] `/api/simulation` ucu + arayuzde *Simulasyon* sekmesi
@@ -128,7 +128,7 @@ gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulan
    kararlarini bu modele gore ayarla. Mevcut tuner'dan ayri olarak rakip aksiyonlarini
    kullanir.
    **Kabul:** sentetik aksiyon gozlemleri fold/agresiflik profilini dogru yone kaydirir;
-   gozlemler rakip bazinda tutulur ve sabit/adaptif mod test edilir.
+   gozlemler rakip bazinda tutulur ve online ogrenme test edilir.
 4. [x] **IS-MCTS (Information Set MCTS)**: determinizasyonlu MCTS'teki strategy fusion
    riskini azaltmayi hedefle.
    **Kabul:** bilgi kumesi istatistikleri paylasilir; yasal ve tekrarlanabilir kararlar
@@ -139,6 +139,14 @@ gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulan
    ayrilir ve simulasyon raporunda gorunur.
 
 ### Faz 4 - Test derinlestirme (DEVAM EDIYOR)
+- [ ] **Hold'em ajan gucu olcumu ve iyilestirmesi (yuksek oncelik):** Once mevcut
+  ajanlari 4 kisilik masalarda en az 50 bagimsiz tohum ve tohum basina 1000 elle,
+  koltuk/button rotasyonu ve cesitli rakip karmalariyla olc. Sonraki strateji
+  surumunu ayni tohum ve kosullarla karsilastir; gelistirme ve nihai degerlendirme
+  tohumlarini ayir. Tohum bazli eslesmis el basi net fis farki, %95 guven araligi
+  ve karar suresini raporla. Kabul hedefi: toplamda en az +0.05 fis/el iyilesme,
+  farkin %95 guven araligi sifirin ustunde ve rakip karmalarinda belirgin gerileme
+  yok. Olcum sonucu hedefi saglamazsa guclenme iddia edilmez.
 - [x] Birim + motor + API testleri
 - [x] Metamorfik testler (MR1..MR7)
 - [x] Kombinatoryal (pairwise) kapsama

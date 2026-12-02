@@ -170,6 +170,7 @@ def play_match(
     swap_seats: bool = True,
     keep_samples: int = 3,
     extra_agents: tuple[BaseAgent, ...] | None = None,
+    adaptive: bool = False,
 ) -> MatchReport:
     """Iki ajan arasinda cok elli bir karsilasma oynatir ve olcumleri toplar."""
     if hands <= 0:
@@ -197,6 +198,16 @@ def play_match(
     if len(extra_agents) != game.num_players - 2:
         raise ValueError(f"{game.num_players - 2} ek ajan gerekli")
 
+    tuners = {}
+    if adaptive:
+        from poker.agents.tuning import bind_tuner
+
+        for agent in (agent_a, agent_b, *extra_agents):
+            agent.set_adaptive(True)
+            tuner = bind_tuner(agent)
+            if tuner is not None:
+                tuners[id(agent)] = tuner
+
     for index in range(hands):
         swap = swap_seats and index % 2 == 1
         lead_agents = (agent_b, agent_a) if swap else (agent_a, agent_b)
@@ -205,6 +216,11 @@ def play_match(
 
         button = index % game.num_players if game.rules.blinds is not None else None
         state, record = play_hand(game, agents, rng, button=button)
+        if adaptive:
+            for seat, agent in enumerate(agents):
+                tuner = tuners.get(id(agent))
+                if tuner is not None:
+                    tuner.observe(record.returns[seat])
         total_pot += record.pot
 
         for seat in range(2):

@@ -6,7 +6,7 @@ bir parametreye (knob) sahipse "adaptif" olur:
     RandomAgent    -> bahis egilimi (bet_bias)         [ayarlanabilir]
     HeuristicAgent -> orta el saldirganligi/cagri esigi [ayarlanabilir]
     EquityAgent    -> bahis esigi, yukseltme marji      [ayarlanabilir]
-    MCTSAgent      -> kesif sabiti, simulasyon sayisi   [ayarlanabilir]
+    MCTS/IS-MCTS   -> kesif sabiti                     [ayarlanabilir]
     MinimaxAgent   -> yok (deterministik optimum)       [ADAPTE OLAMAZ]
     CFRAgent       -> yok (denge zaten hedef)          [ADAPTE OLAMAZ]
 
@@ -34,7 +34,7 @@ from __future__ import annotations
 import math
 import statistics
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 
 DEFAULT_WINDOW = 8
 DEFAULT_DECAY = 0.85
@@ -124,6 +124,7 @@ class Tuner:
         self._buffer: list[float] = []
         self._hands = 0
         self._last_se: float | None = None
+        self._applied = False
 
     # -- sorgular -------------------------------------------------------
     @property
@@ -135,6 +136,32 @@ class Tuner:
 
     def describe(self) -> dict:
         return {name: knob.as_dict() for name, knob in self.knobs.items()}
+
+    def persistence_state(self) -> dict:
+        return {
+            "knobs": {name: asdict(knob) for name, knob in self.knobs.items()},
+            "window": self.window,
+            "decay": self.decay,
+            "z": self.z,
+            "buffer": list(self._buffer),
+            "hands": self._hands,
+            "last_se": self._last_se,
+            "applied": self._applied,
+        }
+
+    def restore_persistence_state(self, data: dict) -> None:
+        if set(data["knobs"]) != set(self.knobs):
+            raise ValueError("Persisted tuner parameters do not match the agent")
+        self.knobs = {name: Knob(**values) for name, values in data["knobs"].items()}
+        self.window = data["window"]
+        self.decay = data["decay"]
+        self.z = data["z"]
+        self._buffer = list(data["buffer"])
+        self._hands = data["hands"]
+        self._last_se = data["last_se"]
+        self._applied = data["applied"]
+        if self._applied:
+            self.apply_fn(self.snapshot())
 
     # -- ana dongu ------------------------------------------------------
     def observe(self, value: float) -> list[Adaptation]:
@@ -160,6 +187,7 @@ class Tuner:
 
         if changes:
             self.apply_fn(self.snapshot())
+            self._applied = True
         return changes
 
     def _step(self, knob: Knob, score: float) -> str:
@@ -210,28 +238,28 @@ def bind_tuner(agent) -> Tuner | None:
     """
     from poker.agents.equity_agent import EquityAgent
     from poker.agents.heuristic import HeuristicAgent, HeuristicProfile
+    from poker.agents.ismcts import InformationSetMCTSAgent
     from poker.agents.mcts import MCTSAgent
     from poker.agents.random_agent import RandomAgent
 
-    if isinstance(agent, HeuristicAgent) and agent.key == HeuristicAgent.key:
-        mid_aggression = agent.profile.aggression[1]
-        mid_call = agent.profile.call[1]
+    if isinstance(agent, HeuristicAgent):
+        initial = agent.profile
+        mid_aggression = initial.aggression[1]
+        mid_call = initial.call[1]
 
         def apply(values: dict[str, float]) -> None:
-            aggression = values["aggression"]
-            tightness = values["tightness"]
+            aggression_delta = values["aggression"] - mid_aggression
+            call_delta = values["tightness"] - mid_call
             agent.profile = HeuristicProfile(
-                aggression=(
-                    aggression * 0.15,
-                    aggression,
-                    aggression + (1.0 - aggression) * 0.9,
+                aggression=tuple(
+                    max(0.0, min(1.0, value + aggression_delta))
+                    for value in initial.aggression
                 ),
-                call=(
-                    tightness * 0.15,
-                    tightness,
-                    tightness + (1.0 - tightness) * 0.9,
+                call=tuple(
+                    max(0.0, min(1.0, value + call_delta))
+                    for value in initial.call
                 ),
-                raise_pair=agent.profile.raise_pair,
+                raise_pair=initial.raise_pair,
             )
 
         return Tuner(
@@ -257,7 +285,7 @@ def bind_tuner(agent) -> Tuner | None:
             apply,
         )
 
-    if isinstance(agent, MCTSAgent):
+    if isinstance(agent, (MCTSAgent, InformationSetMCTSAgent)):
         # Yalnizca STRATEJI parametresi (kesif sabiti) ayarlanir. ``iterations``
         # bir hesaplama BUTCESIDIR: butceyi dusurmek ajani sadece zayiflatir,
         # artirmak ise her zaman yardim eder; ikisi de "strateji ogrenme"
@@ -286,7 +314,10 @@ def bind_tuner(agent) -> Tuner | None:
     return None
 
 
-TUNABLE_KEYS = {"random", "heuristic", "equity", "mcts"}
+TUNABLE_KEYS = {
+    "random", "heuristic", "tight_passive", "loose_aggressive",
+    "opponent_model", "equity", "mcts", "ismcts",
+}
 FIXED_KEYS = {"minimax", "cfr"}
 
 

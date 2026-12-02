@@ -1,15 +1,11 @@
-"""Sabit veya adaptif modda cok ajanli simulasyon.
+"""Adaptif cok ajanli simulasyon.
 
 Hold'em'de dort ajan ayni masada oynar; button her elde rotasyonla pozisyon
 avantajini dengeler. Kuhn/Leduc gibi iki oyunculu arastirma oyunlari round-robin
 eslesmelerini korur.
 
-Sabit vs adaptif
-----------------
-Iki mod da **ayni baslangic parametreleriyle** yola cikar. Adaptif mod tuner
-parametrelerini ve online ogrenme ajanlarini etkinlestirir; sabit mod tuner'i
-calistirmaz, Bandit'i dengeli profilde tutar ve rakip modelinin gozlemlerini
-kapatarak adil bir A/B karsilastirmasi saglar.
+Hold'em ajanlari tuner veya kendi online ogrenme mekanizmalariyla uyum saglar.
+Kucuk arastirma oyunlarindaki denge ajanlari adaptif olmayabilir.
 """
 
 from __future__ import annotations
@@ -27,16 +23,14 @@ from poker.core.games import get_game
 from poker.match.metrics import confidence_interval_95
 from poker.match.runner import play_hand
 
-MODES = ("fixed", "adaptive")
+MODES = ("adaptive",)
 
 
 @dataclass
 class SimParticipant:
     """Simulasyona katilan tek bir ajan ve kumülatif kayitlari.
 
-    ``tuner`` her iki modda da baglanir; ``adaptive`` yalnizca observe cagrilip
-    cagrilmayacagini belirler. Boylece ``tunable`` ajanin **yeteneğini**
-    tanimlar, modu degil.
+    Adaptasyon yetenegi olmayan arastirma ajanlari raporda ayri belirtilir.
     """
 
     index: int
@@ -193,15 +187,14 @@ class SimulationReport:
 # ---------------------------------------------------------------------
 # Hazirlik
 # ---------------------------------------------------------------------
-def _prepare_agent(key: str, variant: str, adaptive: bool, fast: bool) -> SimParticipant:
+def _prepare_agent(key: str, variant: str, fast: bool) -> SimParticipant:
     """Ajani kurar, simulasyon butcesini ayarlar ve (gerekirse) tuner baglar.
 
     ``fast`` acikken pahali ajanlarin butceleri kucultulur; boylece cok elli
-    simulasyonlar makul surede tamamlanir. Bu ayar her iki modda da aynidir,
-    dolayisiyla karsilastirma adil kalir.
+    simulasyonlar makul surede tamamlanir.
     """
     agent = create_agent(key, variant)
-    agent.set_adaptive(adaptive)
+    agent.set_adaptive(True)
 
     if fast:
         from poker.agents.equity_agent import EquityAgent
@@ -215,8 +208,6 @@ def _prepare_agent(key: str, variant: str, adaptive: bool, fast: bool) -> SimPar
         elif isinstance(agent, InformationSetMCTSAgent):
             agent.iterations = min(agent.iterations, 120)
 
-    # Tuner her iki modda da baglanir: baslangic parametreleri ayni olsun.
-    # Sabit modda ``observe`` hic cagrilmaz, yani parametreler degismez.
     tuner = bind_tuner(agent)
     return SimParticipant(
         index=-1,
@@ -224,7 +215,7 @@ def _prepare_agent(key: str, variant: str, adaptive: bool, fast: bool) -> SimPar
         label=agent.label_tr,
         agent=agent,
         tuner=tuner,
-        adaptive=adaptive,
+        adaptive=tuner is not None or agent.learns_online,
         params_initial=tuner.snapshot() if tuner else {},
     )
 
@@ -233,7 +224,7 @@ def run_simulation(
     variant: str,
     agent_keys: list[str],
     hands_per_pair: int = 40,
-    mode: str = "fixed",
+    mode: str = "adaptive",
     seed: int = 42,
     fast: bool = True,
     adapt_window: int = 8,
@@ -245,7 +236,7 @@ def run_simulation(
     variant : "kuhn" | "leduc" | "holdem"
     agent_keys : ajan anahtarlari (Hold'em'de tam dort ajan)
     hands_per_pair : kucuk oyunlarda eslesme basina, Hold'em'de masa basina el
-    mode : "fixed" (sabit strateji) | "adaptive" (kendini guncelleyen)
+    mode : "adaptive"
     seed : tekrarlanabilirlik tohumu
     fast : pahali ajanlarin butcelerini kucult (varsayilan acik)
     adapt_window : adaptif modda kac elde bir guncelleme yapilacagi
@@ -262,20 +253,18 @@ def run_simulation(
     if len(set(agent_keys)) == 1 and len(agent_keys) > 1:
         pass  # ayni tip ajanlar yarisabilir; engellemiyoruz
 
-    adaptive = mode == "adaptive"
     rng = random.Random(seed)
 
     participants = [
-        _prepare_agent(key, variant, adaptive, fast) for key in agent_keys
+        _prepare_agent(key, variant, fast) for key in agent_keys
     ]
     for position, participant in enumerate(participants):
         participant.index = position
 
     # Adaptif penceresi simulasyon boyutuna gore ayarlanir.
-    if adaptive:
-        for participant in participants:
-            if participant.tuner is not None:
-                participant.tuner.window = max(2, min(adapt_window, hands_per_pair))
+    for participant in participants:
+        if participant.tuner is not None:
+            participant.tuner.window = max(2, min(adapt_window, hands_per_pair))
 
     pairings: list[PairingResult] = []
     tables: list[TableResult] = []
@@ -299,7 +288,7 @@ def run_simulation(
 
     elapsed = (time.perf_counter() - started) * 1000
 
-    notes = _build_notes(participants, mode, variant)
+    notes = _build_notes(participants, variant)
     return SimulationReport(
         variant=variant,
         mode=mode,
@@ -383,7 +372,7 @@ def _play_pairing(
     return PairingResult(a=a.id, b=b.id, hands=hands, net_a=net_a, net_b=net_b)
 
 
-def _build_notes(participants: list[SimParticipant], mode: str, variant: str) -> list[str]:
+def _build_notes(participants: list[SimParticipant], variant: str) -> list[str]:
     notes = (
         ["Four agents play at the same table, with the button rotating each hand."]
         if variant == "holdem"
@@ -391,30 +380,23 @@ def _build_notes(participants: list[SimParticipant], mode: str, variant: str) ->
             "The smaller research games are two-player; four agents play in round-robin pairings."
         ]
     )
-    if mode == "adaptive":
-        notes.append(
-            "Adaptive mode: agents with tuners use (1+1) hill climbing with step decay "
-            "based on their net results. Opponent Model uses action frequencies, while "
-            "Bandit uses hand returns. Learning or parameter changes do not guarantee better performance."
-        )
-        notes.append(
-            "Note: poker results are noisy (single-hand standard deviation is ~1.4 chips). "
-            "In short runs, differences between fixed and adaptive modes are usually not "
-            "statistically significant; compare multiple seeds."
-        )
-    else:
-        notes.append(
-            "Fixed mode: parameters stay at their initial values and agents do not change strategy."
-        )
+    notes.append(
+        "Adaptive mode: agents with tuners use (1+1) hill climbing with step decay "
+        "based on their net results. Opponent Model uses action frequencies, while "
+        "Bandit uses hand returns. Learning or parameter changes do not guarantee better performance."
+    )
+    notes.append(
+        "Poker results are noisy; evaluate performance over multiple independent seeds."
+    )
 
     frozen = [p for p in participants if not p.tunable]
-    if frozen and mode == "adaptive":
+    if frozen:
         labels = ", ".join(sorted({p.label for p in frozen}))
         notes.append(
             f"These agents have no tunable parameters and cannot adapt: {labels}. "
             "This is by design, as they use equilibrium or deterministic-optimal strategies."
         )
-    if mode == "adaptive" and not any(
+    if not any(
         p.adaptations or (p.adaptive and p.agent.learns_online)
         for p in participants
     ):

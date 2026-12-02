@@ -57,3 +57,19 @@ def test_multiseed_starts_each_run_with_fresh_learning_agents(monkeypatch):
             arm["hands"] for arm in agent.learning_summary()["random"].values()
         )
         assert 0 < learned_hands <= 4
+
+
+def test_multiseed_benchmark_adapts_tunable_agents(monkeypatch):
+    import poker.match.benchmark as benchmark
+
+    original = benchmark.create_agent
+    created = []
+
+    def create(key, variant):
+        agent = original(key, variant)
+        created.append(agent)
+        return agent
+
+    monkeypatch.setattr(benchmark, "create_agent", create)
+    benchmark.benchmark_agents("holdem", ["random"], ["random"], [1, 2], 8)
+    assert all(agent.bet_bias == pytest.approx(0.55) for agent in created)

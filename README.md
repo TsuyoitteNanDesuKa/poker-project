@@ -19,7 +19,7 @@ gecis testi, istatistiksel oracle) gercek kod uzerinde uygulanmistir.
 | Gerekce akisi | Rakibin her hamlesinin arkasindaki hesaplama, Ingilizce |
 | Oturum kaliciligi | Masa, skorlar ve ajanlarin ogrenme durumu SQLite ile saklanir |
 | Kiyaslama | Iki ajan cok el oynar; el basi getiri + %95 guven araligi + anlamlilik karari |
-| **Simulasyon** | 4 AI ayni masada oynar; **sabit** ya da **adaptif** strateji; adaptasyon izi |
+| **Simulasyon** | 4 adaptif AI ayni masada oynar; adaptasyon izi |
 | Test paketi | Metamorfik, kombinatoryal, Hypothesis, API ve ajan davranis testleri |
 
 ---
@@ -79,23 +79,28 @@ Dort ajan ayni masada belirlenen sayida el oynar:
 
 - **4 kisilik masa**: her elde button bir sonraki koltuga ilerler; blinds ve aksiyon
   sirasi button'a gore yeniden hesaplanir. Her ajan ayni masada, her elde oynar.
-- **Sabit strateji**: tuner parametreleri degismez; online ogrenme ajanlari dondurulur.
 - **Adaptif strateji**: tuner ajanlari kendi net sonucunu gozlemler, pencere (varsayilan 8 el)
   dolunca parametrelerini gunceller. Her degisiklik *hangi elde, hangi parametre, neden*
   diye kaydedilir.
 - **Rakip modelleyen** masadaki AI koltuklarinin aksiyon frekanslarini izler.
-- **Bandit ajanı** UCB ile masa basina profil istatistikleri tutar; sabit modda
-  dengeli profil kullanir, adaptif modda secimlerini el sonu getirisiyle gunceller.
+- **Bandit ajanı** UCB ile masa basina profil istatistikleri tutar ve secimlerini
+  el sonu getirisiyle gunceller.
+
+Insanli masada ve arayuzdeki kiyaslamada da ajanlar adaptiftir. Insanli
+masada tuner durumu oturumla birlikte saklanir; eski oturumlar tuner olmadan
+yuklenirse adaptasyon yeni gozlemlerle baslar. Simulasyon API'sinde `mode`
+belirtilmezse `adaptive` kullanilir; kaldirilan `fixed` degeri reddedilir.
+Rastgele ajan adaptif akislarin baslangicinda 0.35 bahis egilimi kullanir;
+kartlari hesaba katmaz, ancak artik esit olasilikli sabit bir baseline degildir.
 
 | Ajan | Ayarlanan parametre |
 | --- | --- |
-| Kural tabanli | saldirganlik, cagri esigi |
+| Kural tabanli profiller | saldirganlik, cagri esigi |
 | Equity | bahis esigi, yukseltme marji |
-| MCTS | kesif sabiti (UCT) |
+| MCTS / IS-MCTS | kesif sabiti (UCT) |
 | Rastgele | bahis egilimi |
-| Rakip modelleyen | masadaki rakiplerin birlesik aksiyon frekanslari (yalniz adaptif modda) |
+| Rakip modelleyen | birlesik aksiyon frekanslari ve kural profili parametreleri |
 | Bandit | strateji profili secimi (UCB; masa basina) |
-| IS-MCTS | tuner knob'u yok |
 
 **Yontem:** (1+1) tepe tirmanisi + adim sondurme + anlamlilik kapisi. Dusus,
 `z x standart hata`dan kucukse gurultu sayilir ve yon degistirilmez.
@@ -110,7 +115,8 @@ Dort ajan ayni masada belirlenen sayida el oynar:
 
 Varsayilan deney, yeni ajanlari Kuhn'da rastgele ve kural tabanli rakibe karsi
 bagimsiz tohumlarla olcer. Her tohumda ajanlar yeniden kurulur, koltuklar el
-bazinda degisir ve cikti JSON'dur:
+bazinda degisir ve cikti JSON'dur. Ayarlanabilir ajanlarda tuner etkindir;
+Kuhn ve Leduc'taki denge ajanlari adaptif olmayabilir.
 
 ```powershell
 python -m poker.match.benchmark --hands 200 --seeds 0 1 2 3 4 5 6 7 --search-iterations 120
@@ -121,7 +127,9 @@ python -m poker.match.benchmark --hands 200 --seeds 0 1 2 3 4 5 6 7 --search-ite
 ve birbirinden farkli olmalidir. Hold'em'de `--agents` ile epsilon-Nash icermeyen bir
 liste secilmelidir; CFR tabanli ajanlar Hold'em'de desteklenmez.
 
-Yukaridaki komutun Kuhn sonucu (8 tohum x 200 el/eslesme, IS-MCTS 120 iterasyon):
+Eski tuner uygulamasiyla alinmis Kuhn sonucu (8 tohum x 200 el/eslesme,
+IS-MCTS 120 iterasyon). Komut artik tum ayarlanabilir ajanlarda tuneri
+etkinlestirdiginden bu tarihsel tabloyu birebir yeniden uretmez:
 
 | Ajan | Rastgeleye karsi getiri/el [%95 GA] | Kural tabanliya karsi getiri/el [%95 GA] |
 | --- | --- | --- |

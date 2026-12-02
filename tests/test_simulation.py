@@ -1,8 +1,7 @@
-"""Simulasyon modu testleri: sabit vs adaptif strateji.
+"""Adaptif simulasyon modu testleri.
 
 Bu dosya, simulasyonun **iddia ettigi davranisi** dogrular:
 
-* Sabit modda parametreler degismez ve kosu tekrarlanabilir.
 * Adaptif modda parametreler gercekten degisir, sinirlar icinde kalir ve
   iz kaydi tutulur.
 * Her eslesme sifir toplamdir (para korunumu).
@@ -125,10 +124,28 @@ def test_tuner_integer_knob_stays_integral():
         assert float(tuner.snapshot()["i"]).is_integer()
 
 
+def test_tuner_restores_direction_step_and_partial_window():
+    first_values = []
+    tuner = Tuner({"x": Knob("x", 0.5, 0.0, 1.0, 0.2)}, first_values.append, window=2)
+    for value in (1, 1, -1, -1, 2):
+        tuner.observe(value)
+    restored_values = []
+    restored = Tuner({"x": Knob("x", 0.5, 0.0, 1.0, 0.2)}, restored_values.append)
+    restored.restore_persistence_state(tuner.persistence_state())
+    assert restored_values[-1] == first_values[-1]
+    assert restored.knobs["x"].direction == -1
+    assert restored.knobs["x"].step < 0.2
+    assert restored.observe(2) == tuner.observe(2)
+    assert restored.persistence_state() == tuner.persistence_state()
+
+
 def test_is_tunable_key_matches_bindable_agents():
     from poker.agents import create_agent
 
-    for key in ("random", "heuristic", "equity", "mcts"):
+    for key in (
+        "random", "heuristic", "tight_passive", "loose_aggressive",
+        "opponent_model", "equity", "mcts", "ismcts",
+    ):
         assert is_tunable_key(key)
         assert bind_tuner(create_agent(key, "kuhn")) is not None
     for key in ("minimax", "cfr"):
@@ -136,10 +153,39 @@ def test_is_tunable_key_matches_bindable_agents():
         assert bind_tuner(create_agent(key, "kuhn")) is None
 
 
+@pytest.mark.parametrize("key", ["tight_passive", "loose_aggressive", "ismcts"])
+def test_new_tunable_agents_change_strategy_after_observations(key):
+    from poker.agents import create_agent
+
+    agent = create_agent(key, "holdem")
+    tuner = bind_tuner(agent)
+    initial = tuner.snapshot()
+    for _ in range(tuner.window):
+        tuner.observe(1.0)
+    assert tuner.snapshot() != initial
+    if key == "ismcts":
+        assert agent.exploration == tuner.snapshot()["exploration"]
+    else:
+        assert agent.profile.aggression[1] == pytest.approx(tuner.snapshot()["aggression"])
+        assert agent.profile.call[1] == pytest.approx(tuner.snapshot()["tightness"])
+
+
+def test_adaptive_comparison_updates_all_four_agents():
+    from poker.agents.random_agent import RandomAgent
+    from poker.core.games import HOLDEM
+    from poker.match.runner import play_match
+
+    agents = [RandomAgent() for _ in range(4)]
+    play_match(HOLDEM, agents[0], agents[1], hands=8, seed=3,
+               extra_agents=(agents[2], agents[3]), adaptive=True)
+    assert all(agent.bet_bias == pytest.approx(0.55) for agent in agents)
+
+
 # --- simulasyon testleri ----------------------------------------------
 def test_invalid_mode_is_rejected():
-    with pytest.raises(ValueError):
-        run_simulation("kuhn", ["random", "heuristic"], hands_per_pair=4, mode="sihirli")
+    for mode in ("fixed", "sihirli"):
+        with pytest.raises(ValueError):
+            run_simulation("kuhn", ["random", "heuristic"], hands_per_pair=4, mode=mode)
 
 
 def test_agent_count_bounds_are_enforced():
@@ -154,17 +200,6 @@ def test_unknown_agent_key_raises():
         run_simulation("kuhn", ["random", "yok-boyle-ajan"], hands_per_pair=4)
 
 
-def test_fixed_mode_never_touches_parameters():
-    report = run_simulation("kuhn", FOUR, hands_per_pair=10, mode="fixed", seed=3)
-    data = report.as_dict()
-
-    for row in data["leaderboard"]:
-        assert row["tunable"] is True  # dort ajanin da knob'u var
-        assert row["adaptive"] is False
-        assert row["adaptations"] == []
-        assert row["params"] == row["params_initial"]  # hic degismedi
-
-
 def test_adaptive_mode_produces_traces_and_changes_params():
     report = run_simulation("kuhn", FOUR, hands_per_pair=24, mode="adaptive", seed=5)
     data = report.as_dict()
@@ -176,23 +211,6 @@ def test_adaptive_mode_produces_traces_and_changes_params():
 
     changes = [change for row in data["leaderboard"] for change in row["adaptations"]]
     assert all({"knob", "old", "new", "hands", "reason"} <= set(c) for c in changes)
-
-
-def test_fixed_and_adaptive_start_from_same_parameters():
-    """Adil A/B: iki mod ayni baslangic noktasindan baslar."""
-    fixed = run_simulation("kuhn", FOUR, hands_per_pair=8, mode="fixed", seed=9)
-    adaptive = run_simulation("kuhn", FOUR, hands_per_pair=8, mode="adaptive", seed=9)
-
-    fixed_rows = {row["key"]: row for row in fixed.as_dict()["leaderboard"]}
-    adaptive_rows = {row["key"]: row for row in adaptive.as_dict()["leaderboard"]}
-
-    for key in ("random", "heuristic", "equity", "mcts"):
-        assert fixed_rows[key]["params_initial"] == adaptive_rows[key]["params_initial"]
-
-    # Adaptif kosuda en az bir ajanin son parametresi baslangictan farklidir.
-    assert any(
-        row["params"] != row["params_initial"] for row in adaptive_rows.values()
-    )
 
 
 def test_every_pairing_is_zero_sum_and_hands_add_up():
@@ -212,7 +230,7 @@ def test_every_pairing_is_zero_sum_and_hands_add_up():
 
 
 def test_leaderboard_is_sorted_by_ev_per_hand():
-    report = run_simulation("kuhn", FOUR, hands_per_pair=10, mode="fixed", seed=13)
+    report = run_simulation("kuhn", FOUR, hands_per_pair=10, seed=13)
     values = [row["ev_per_hand"] for row in report.as_dict()["leaderboard"]]
     assert values == sorted(values, reverse=True)
     assert [row["rank"] for row in report.as_dict()["leaderboard"]] == [1, 2, 3, 4]
@@ -229,8 +247,8 @@ def test_run_is_reproducible_with_same_seed():
 
 
 def test_different_seeds_produce_different_results():
-    first = run_simulation("kuhn", FOUR, hands_per_pair=8, mode="fixed", seed=1)
-    second = run_simulation("kuhn", FOUR, hands_per_pair=8, mode="fixed", seed=2)
+    first = run_simulation("kuhn", FOUR, hands_per_pair=8, seed=1)
+    second = run_simulation("kuhn", FOUR, hands_per_pair=8, seed=2)
     assert [r["net"] for r in first.as_dict()["leaderboard"]] != [
         r["net"] for r in second.as_dict()["leaderboard"]
     ]
@@ -245,6 +263,8 @@ def test_non_tunable_agents_are_reported_honestly():
 
     assert rows["minimax"]["tunable"] is False
     assert rows["cfr"]["tunable"] is False
+    assert rows["minimax"]["adaptive"] is False
+    assert rows["cfr"]["adaptive"] is False
     assert rows["minimax"]["params"] == {}
     assert rows["random"]["tunable"] is True
 
@@ -259,11 +279,9 @@ def test_duplicate_agent_keys_get_unique_ids():
 
 
 def test_notes_explain_round_robin_and_mode():
-    fixed = run_simulation("kuhn", FOUR, hands_per_pair=4, mode="fixed", seed=1).as_dict()
-    adaptive = run_simulation("kuhn", FOUR, hands_per_pair=4, mode="adaptive", seed=1).as_dict()
+    adaptive = run_simulation("kuhn", FOUR, hands_per_pair=4, seed=1).as_dict()
 
-    assert any("round-robin" in note for note in fixed["notes"])
-    assert any("Fixed mode" in note for note in fixed["notes"])
+    assert any("round-robin" in note for note in adaptive["notes"])
     assert any("Adaptive mode" in note for note in adaptive["notes"])
 
 
@@ -280,14 +298,23 @@ def test_holdem_simulation_works_with_all_supported_agents():
     assert sum(data["tables"][0]["button_hands_per_seat"]) == 4
 
 
-def test_online_agents_obey_fixed_and_adaptive_simulation_modes():
+@pytest.mark.parametrize("keys", [
+    ["tight_passive", "loose_aggressive", "opponent_model", "bandit"],
+    ["random", "heuristic", "equity", "mcts"],
+    ["ismcts", "random", "random", "random"],
+])
+def test_every_holdem_agent_adapts_in_simulation(keys):
+    report = run_simulation("holdem", keys, hands_per_pair=4, adapt_window=2, seed=8)
+    for row in report.as_dict()["leaderboard"]:
+        assert row["adaptive"]
+        assert row["adaptations"] or row["learning"]
+
+
+def test_online_agents_learn_in_simulation():
     keys = ["opponent_model", "bandit"]
-    fixed = run_simulation("kuhn", keys, hands_per_pair=8, mode="fixed", seed=17)
     adaptive = run_simulation("kuhn", keys, hands_per_pair=8, mode="adaptive", seed=17)
 
-    fixed_rows = {row["key"]: row for row in fixed.as_dict()["leaderboard"]}
     adaptive_rows = {row["key"]: row for row in adaptive.as_dict()["leaderboard"]}
-    assert all(not row["learning"] for row in fixed_rows.values())
     assert all(row["tunable"] for row in adaptive_rows.values())
     assert adaptive_rows["opponent_model"]["learning"]["bandit"]
     learned_hands = sum(
@@ -297,4 +324,4 @@ def test_online_agents_obey_fixed_and_adaptive_simulation_modes():
 
 
 def test_modes_constant_is_exposed():
-    assert set(MODES) == {"fixed", "adaptive"}
+    assert set(MODES) == {"adaptive"}

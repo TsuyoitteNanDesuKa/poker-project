@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from importlib import import_module
 import shutil
 import sqlite3
@@ -132,6 +133,73 @@ def test_restored_game_continues_with_same_random_and_learning_state(client: Tes
     assert [agent.persistence_state() for agent in restored.agents.values()] == [
         agent.persistence_state() for agent in original.agents.values()
     ]
+
+
+def test_tuners_learn_and_resume_across_store_instances(client: TestClient, tmp_path):
+    created = client.post(
+        "/api/session",
+        json={"agent_keys": ["tight_passive", "random", "heuristic"], "seed": 15},
+    ).json()
+    session_id = created["session_id"]
+
+    def finish_hand(session):
+        while not session.state.is_terminal:
+            legal = {action.kind.value for action in session.state.legal_actions()}
+            kind = "fold" if "fold" in legal else "check"
+            session.human_action(kind)
+            session.run_agent_turns()
+        session.settle_if_over()
+        session.settle_if_over()
+
+    for hand in range(9):
+        if hand:
+            api_module.store.update(session_id, lambda session: session.start_hand())
+        api_module.store.update(session_id, finish_hand)
+
+    original = api_module.store.get(session_id)
+    assert original.hands == 9
+    for tuner in original.tuners.values():
+        assert tuner.hands_observed == 9
+        assert tuner.persistence_state()["applied"]
+        assert len(tuner.persistence_state()["buffer"]) == 1
+
+    duplicate = tmp_path / "duplicate.sqlite3"
+    shutil.copyfile(tmp_path / "sessions.sqlite3", duplicate)
+    restored_store = SessionStore(duplicate)
+    restored = restored_store.get(session_id)
+    assert {seat: tuner.persistence_state() for seat, tuner in restored.tuners.items()} == {
+        seat: tuner.persistence_state() for seat, tuner in original.tuners.items()
+    }
+    assert restored.agents[1].profile == original.agents[1].profile
+    assert restored.agents[2].bet_bias == original.agents[2].bet_bias
+
+    def next_hand(session):
+        session.start_hand()
+        finish_hand(session)
+
+    original = api_module.store.update(session_id, next_hand)
+    restored = restored_store.update(session_id, next_hand)
+    assert restored.view() == original.view()
+    assert {seat: tuner.persistence_state() for seat, tuner in restored.tuners.items()} == {
+        seat: tuner.persistence_state() for seat, tuner in original.tuners.items()
+    }
+
+
+def test_legacy_session_without_tuners_remains_loadable(client: TestClient, tmp_path):
+    created = client.post("/api/session", json={"agent_key": "random", "seed": 1}).json()
+    with sqlite3.connect(tmp_path / "sessions.sqlite3") as connection:
+        payload = connection.execute(
+            "SELECT payload FROM sessions WHERE id = ?", (created["session_id"],)
+        ).fetchone()[0]
+        data = json.loads(payload)
+        del data["tuners"]
+        connection.execute(
+            "UPDATE sessions SET payload = ? WHERE id = ?",
+            (json.dumps(data), created["session_id"]),
+        )
+    restored = api_module.store.get(created["session_id"])
+    assert restored.view() == created
+    assert all(tuner.hands_observed == 0 for tuner in restored.tuners.values())
 
 
 def test_unsupported_session_format_is_not_reported_as_missing(client: TestClient, tmp_path):
@@ -303,14 +371,13 @@ def test_simulation_endpoint_returns_leaderboard(client: TestClient):
             "variant": "holdem",
             "agents": ["heuristic", "equity", "random", "mcts"],
             "hands_per_table": 6,
-            "mode": "fixed",
             "seed": 5,
         },
     )
     assert response.status_code == 200
     body = response.json()
 
-    assert body["mode"] == "fixed"
+    assert body["mode"] == "adaptive"
     assert len(body["leaderboard"]) == 4
     assert len(body["tables"]) == 1
     assert body["total_hands"] == 6
@@ -355,6 +422,11 @@ def test_simulation_endpoint_validates_agent_count(client: TestClient):
     assert response.status_code == 422  # pydantic min_length
 
 
+def test_simulation_rejects_removed_fixed_mode(client: TestClient):
+    response = client.post("/api/simulation", json={"mode": "fixed"})
+    assert response.status_code == 422
+
+
 def test_health_exposes_modes(client: TestClient):
     body = client.get("/api/health").json()
-    assert set(body["modes"]) == {"fixed", "adaptive"}
+    assert set(body["modes"]) == {"adaptive"}

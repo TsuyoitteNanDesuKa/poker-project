@@ -59,7 +59,10 @@ def benchmark_agents(
                 for participant in (agent, opponent):
                     if isinstance(participant, (MCTSAgent, InformationSetMCTSAgent)):
                         participant.iterations = search_iterations
-                report = play_match(game, agent, opponent, hands=hands, seed=seed, keep_samples=0)
+                report = play_match(
+                    game, agent, opponent, hands=hands, seed=seed,
+                    keep_samples=0, adaptive=True,
+                )
                 runs.append({"seed": seed, "ev_per_hand": report.ev_per_hand["a"]})
             values = [run["ev_per_hand"] for run in runs]
             low, high = confidence_interval_95(values)

@@ -17,6 +17,7 @@ from pathlib import Path
 
 from poker.agents import create_agent
 from poker.agents.base import BaseAgent
+from poker.agents.tuning import Tuner, bind_tuner
 from poker.core.actions import Action, ActionKind
 from poker.core.cards import Card, Suit
 from poker.core.engine import Deal, LimitPoker, LimitPokerState, IllegalActionError
@@ -55,10 +56,18 @@ class Session:
     score: list[float] = field(default_factory=list)
     hands: int = 0
     events: list[dict] = field(default_factory=list)
+    tuners: dict[int, Tuner] = field(default_factory=dict, init=False, repr=False)
     _settled: bool = field(default=False, init=False, repr=False)
 
     def __post_init__(self) -> None:
         self.score = [0.0] * self.game.num_players
+        for agent in self.agents.values():
+            agent.set_adaptive(True)
+        self.tuners = {
+            seat: tuner
+            for seat, agent in self.agents.items()
+            if (tuner := bind_tuner(agent)) is not None
+        }
         self.state = self.new_state()
 
     def new_state(self) -> LimitPokerState:
@@ -162,6 +171,8 @@ class Session:
             self.score[seat] += returns[seat]
             if seat in self.agents:
                 self.agents[seat].observe_result(returns[seat])
+            if seat in self.tuners:
+                self.tuners[seat].observe(returns[seat])
         self.hands += 1
         self._settled = True
         self.add_event(
@@ -240,6 +251,10 @@ class SessionStore:
                 str(seat): {"key": agent.key, "state": agent.persistence_state()}
                 for seat, agent in session.agents.items()
             },
+            "tuners": {
+                str(seat): tuner.persistence_state()
+                for seat, tuner in session.tuners.items()
+            },
             "rng": session.rng.getstate(),
             "deal": {
                 "private": [[card.rank, card.suit.value] for card in deal.private],
@@ -268,6 +283,11 @@ class SessionStore:
             id=session_id, game=game, agents=agents,
             human_seat=data["human_seat"], rng=random.Random(),
         )
+        if "tuners" in data:
+            if {int(seat) for seat in data["tuners"]} != set(session.tuners):
+                raise ValueError("Persisted tuners do not match the session agents")
+            for seat, saved_tuner in data["tuners"].items():
+                session.tuners[int(seat)].restore_persistence_state(saved_tuner)
         rng_state = data["rng"]
         session.rng.setstate((rng_state[0], tuple(rng_state[1]), rng_state[2]))
         saved_deal = data["deal"]

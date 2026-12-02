@@ -8,7 +8,7 @@ Uclar:
     POST /api/session/{id}/coach  -> karsilastirmali kocluk
     POST /api/session/{id}/new-hand
     POST /api/benchmark           -> ajan karsilastirma kosusu + olcumler
-    POST /api/simulation          -> dort oyunculu masa (sabit/adaptif)
+    POST /api/simulation          -> dort oyunculu adaptif masa
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ class SimulationRequest(BaseModel):
         max_length=4,
     )
     hands_per_table: int = Field(default=30, ge=2, le=200)
-    mode: Literal["fixed", "adaptive"] = "fixed"
+    mode: Literal["adaptive"] = "adaptive"
     seed: int = 42
     fast: bool = True
     adapt_window: int = Field(default=8, ge=2, le=50)
@@ -191,13 +191,15 @@ def benchmark(request: BenchmarkRequest) -> dict:
     except KeyError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    report = play_match(game, agent_a, agent_b, hands=request.hands, seed=request.seed)
+    report = play_match(
+        game, agent_a, agent_b, hands=request.hands, seed=request.seed, adaptive=True
+    )
     return report.as_dict(include_samples=True)
 
 
 @app.post("/api/simulation")
 def simulation(request: SimulationRequest) -> dict:
-    """Dort ajanli masa simulasyonu (sabit ya da adaptif strateji)."""
+    """Dort ajanli adaptif masa simulasyonu."""
     try:
         report = run_simulation(
             variant=request.variant,

@@ -492,7 +492,6 @@ async function runSimulation() {
         variant: VARIANT,
         agents,
         hands_per_table: Number(el("sim-hands").value),
-        mode: el("sim-mode").value,
         seed: Number(el("sim-seed").value),
         adapt_window: Number(el("sim-window").value),
       }),
@@ -508,7 +507,7 @@ async function runSimulation() {
 }
 
 function renderSimulation(report) {
-  const modeText = report.mode === "adaptive" ? "Adaptive" : "Fixed";
+  const modeText = "Adaptive";
   const rows = report.leaderboard
     .map(
       (row) => `
