@@ -1,24 +1,33 @@
 """Oyun oturumlari: insan oyuncu + AI rakip.
 
-Durum bellekte tutulur (egitim uygulamasi icin yeterli). Her oturum kendi
-rastgelelik kaynagini (rng) ve skor tablosunu tasir; boylece testlerde
-tekrarlanabilir davranis elde edilir.
+Sessions are stored in SQLite, including the current hand, RNG and agent state.
 """
 
 from __future__ import annotations
 
+import json
+import os
 import random
+import sqlite3
 import uuid
+from collections.abc import Callable, Iterator
+from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from poker.agents import create_agent
 from poker.agents.base import BaseAgent
-from poker.core.actions import Action
-from poker.core.engine import LimitPoker, LimitPokerState, IllegalActionError
+from poker.core.actions import Action, ActionKind
+from poker.core.cards import Card, Suit
+from poker.core.engine import Deal, LimitPoker, LimitPokerState, IllegalActionError
 from poker.core.games import get_game
 from poker.explain.coach import Coach
 
 MAX_EVENTS = 200
+
+
+class SessionNotFound(KeyError):
+    pass
 
 
 def resolve_action(state: LimitPokerState, kind: str) -> Action:
@@ -207,8 +216,81 @@ class Session:
 
 
 class SessionStore:
-    def __init__(self) -> None:
-        self._sessions: dict[str, Session] = {}
+    def __init__(self, path: str | Path | None = None) -> None:
+        self.path = str(path if path is not None else os.environ.get("POKER_DB_PATH", "db.sqlite3"))
+
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        with closing(sqlite3.connect(self.path, timeout=30)) as connection:
+            connection.execute(
+                "CREATE TABLE IF NOT EXISTS sessions "
+                "(id TEXT PRIMARY KEY, payload TEXT NOT NULL)"
+            )
+            connection.commit()
+            yield connection
+
+    @staticmethod
+    def _serialize(session: Session) -> str:
+        deal = session.state.deal
+        return json.dumps({
+            "version": 1,
+            "variant": session.game.rules.name,
+            "human_seat": session.human_seat,
+            "agents": {
+                str(seat): {"key": agent.key, "state": agent.persistence_state()}
+                for seat, agent in session.agents.items()
+            },
+            "rng": session.rng.getstate(),
+            "deal": {
+                "private": [[card.rank, card.suit.value] for card in deal.private],
+                "public": [[card.rank, card.suit.value] for card in deal.public],
+                "button": deal.button,
+            },
+            "history": [[action.kind.value, action.amount] for action in session.state.history],
+            "score": session.score,
+            "hands": session.hands,
+            "events": session.events,
+            "settled": session._settled,
+        })
+
+    @staticmethod
+    def _deserialize(session_id: str, payload: str) -> Session:
+        data = json.loads(payload)
+        if data["version"] != 1:
+            raise ValueError(f"Unsupported session format: {data['version']}")
+        game = get_game(data["variant"])
+        agents = {}
+        for seat, saved in data["agents"].items():
+            agent = create_agent(saved["key"], game.rules.name)
+            agent.restore_persistence_state(saved["state"])
+            agents[int(seat)] = agent
+        session = Session(
+            id=session_id, game=game, agents=agents,
+            human_seat=data["human_seat"], rng=random.Random(),
+        )
+        rng_state = data["rng"]
+        session.rng.setstate((rng_state[0], tuple(rng_state[1]), rng_state[2]))
+        saved_deal = data["deal"]
+        deal = Deal(
+            private=tuple(Card(rank, Suit(suit)) for rank, suit in saved_deal["private"]),
+            public=tuple(Card(rank, Suit(suit)) for rank, suit in saved_deal["public"]),
+            cards_per_player=game.rules.cards_per_player,
+            num_players=game.num_players,
+            button=saved_deal["button"],
+        )
+        history = tuple(Action(ActionKind(kind), amount) for kind, amount in data["history"])
+        session.state = LimitPokerState(game, deal, history)
+        session.score = data["score"]
+        session.hands = data["hands"]
+        session.events = data["events"]
+        session._settled = data["settled"]
+        return session
+
+    def _load(self, connection: sqlite3.Connection, session_id: str) -> Session:
+        row = connection.execute("SELECT payload FROM sessions WHERE id = ?", (session_id,)).fetchone()
+        if row is None:
+            raise SessionNotFound(f"Session not found: {session_id}")
+        return self._deserialize(session_id, row[0])
 
     def create(
         self,
@@ -239,17 +321,33 @@ class SessionStore:
             rng=random.Random(seed),
         )
         session.start_hand()
-        self._sessions[session.id] = session
+        session.settle_if_over()
+        with self._connect() as connection, connection:
+            connection.execute(
+                "INSERT INTO sessions (id, payload) VALUES (?, ?)",
+                (session.id, self._serialize(session)),
+            )
         return session
 
     def get(self, session_id: str) -> Session:
-        try:
-            return self._sessions[session_id]
-        except KeyError as exc:
-            raise KeyError(f"Session not found: {session_id}") from exc
+        with self._connect() as connection:
+            return self._load(connection, session_id)
+
+    def update(self, session_id: str, operation: Callable[[Session], None]) -> Session:
+        with self._connect() as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            session = self._load(connection, session_id)
+            operation(session)
+            connection.execute(
+                "UPDATE sessions SET payload = ? WHERE id = ?",
+                (self._serialize(session), session_id),
+            )
+            return session
 
     def drop(self, session_id: str) -> None:
-        self._sessions.pop(session_id, None)
+        with self._connect() as connection, connection:
+            connection.execute("DELETE FROM sessions WHERE id = ?", (session_id,))
 
     def __len__(self) -> int:
-        return len(self._sessions)
+        with self._connect() as connection:
+            return connection.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]

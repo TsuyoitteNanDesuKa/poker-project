@@ -22,7 +22,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from poker.agents import agent_metadata, create_agent
-from poker.api.sessions import SessionStore
+from poker.api.sessions import SessionNotFound, SessionStore
 from poker.core.engine import IllegalActionError
 from poker.core.games import HOLDEM, get_game
 from poker.match.runner import IllegalAgentAction, play_match
@@ -127,45 +127,45 @@ def create_session(request: SessionRequest) -> dict:
         )
     except KeyError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    view = session.view()
-    session.settle_if_over()
-    view["score"] = list(session.score)
-    view["hands"] = session.hands
-    return view
+    return session.view()
 
 
 @app.get("/api/session/{session_id}")
 def get_session(session_id: str) -> dict:
     try:
         session = store.get(session_id)
-    except KeyError as exc:
+    except SessionNotFound as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return session.view()
 
 
 @app.post("/api/session/{session_id}/action")
 def act(session_id: str, request: ActionRequest) -> dict:
-    try:
-        session = store.get(session_id)
+    def apply_action(session):
         session.human_action(request.kind)
         session.run_agent_turns()
-    except KeyError as exc:
+        session.settle_if_over()
+
+    try:
+        session = store.update(session_id, apply_action)
+    except SessionNotFound as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except (IllegalActionError, IllegalAgentAction) as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-    session.settle_if_over()
     return session.view()
 
 
 @app.post("/api/session/{session_id}/new-hand")
 def new_hand(session_id: str) -> dict:
+    def start_next_hand(session):
+        session.settle_if_over()
+        session.start_hand()
+        session.settle_if_over()
+
     try:
-        session = store.get(session_id)
-    except KeyError as exc:
+        session = store.update(session_id, start_next_hand)
+    except SessionNotFound as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
-    session.settle_if_over()
-    session.start_hand()
-    session.settle_if_over()
     return session.view()
 
 
@@ -173,7 +173,7 @@ def new_hand(session_id: str) -> dict:
 def coach(session_id: str) -> dict:
     try:
         session = store.get(session_id)
-    except KeyError as exc:
+    except SessionNotFound as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     if session.state.is_terminal:
         raise HTTPException(status_code=409, detail="The hand is over; start a new hand to request coaching.")

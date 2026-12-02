@@ -81,3 +81,18 @@ class OpponentModelAgent(HeuristicAgent):
             }
             for opponent, counts in self.observations.items()
         }
+
+    def persistence_state(self) -> dict:
+        return {
+            "observations": self.learning_summary(),
+            "opponent_key": self.opponent_key,
+            "adaptive": self.adaptive,
+        }
+
+    def restore_persistence_state(self, data: dict) -> None:
+        self.observations = {
+            opponent: Counter({ActionKind(action): count for action, count in counts.items()})
+            for opponent, counts in data["observations"].items()
+        }
+        self.opponent_key = data["opponent_key"]
+        self.adaptive = data["adaptive"]

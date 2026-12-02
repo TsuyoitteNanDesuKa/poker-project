@@ -2,14 +2,22 @@
 
 from __future__ import annotations
 
+from importlib import import_module
+import shutil
+import sqlite3
+
 import pytest
 from fastapi.testclient import TestClient
 
-from poker.api.app import app, store
+from poker.api.app import app
+from poker.api.sessions import SessionStore
+
+api_module = import_module("poker.api.app")
 
 
 @pytest.fixture()
-def client() -> TestClient:
+def client(tmp_path, monkeypatch) -> TestClient:
+    monkeypatch.setattr(api_module, "store", SessionStore(tmp_path / "sessions.sqlite3"))
     return TestClient(app)
 
 
@@ -65,6 +73,78 @@ def test_session_can_be_created_and_viewed(client: TestClient):
     assert fetched.json()["session_id"] == session["session_id"]
 
 
+def test_session_restores_across_store_instances(client: TestClient, tmp_path, monkeypatch):
+    created = client.post(
+        "/api/session",
+        json={"agent_keys": ["bandit", "opponent_model", "random"], "seed": 15},
+    ).json()
+    session_id = created["session_id"]
+    action = created["state"]["legal_actions"][0]["kind"]
+    updated = client.post(f"/api/session/{session_id}/action", json={"kind": action}).json()
+    before = api_module.store.get(session_id)
+    learning = {seat: agent.persistence_state() for seat, agent in before.agents.items()}
+    rng_state = before.rng.getstate()
+
+    monkeypatch.setattr(api_module, "store", SessionStore(tmp_path / "sessions.sqlite3"))
+    restored = api_module.store.get(session_id)
+    assert client.get(f"/api/session/{session_id}").json() == updated
+    assert restored.rng.getstate() == rng_state
+    assert {seat: agent.persistence_state() for seat, agent in restored.agents.items()} == learning
+
+    if updated["state"]["is_terminal"]:
+        next_hand = client.post(f"/api/session/{session_id}/new-hand").json()
+        assert next_hand["hands"] == updated["hands"]
+        assert next_hand["score"] == updated["score"]
+        monkeypatch.setattr(api_module, "store", SessionStore(tmp_path / "sessions.sqlite3"))
+        assert client.get(f"/api/session/{session_id}").json() == next_hand
+
+
+def test_failed_action_does_not_change_persisted_session(client: TestClient, tmp_path, monkeypatch):
+    created = client.post("/api/session", json={"agent_key": "random", "seed": 1}).json()
+    session_id = created["session_id"]
+    legal = {action["kind"] for action in created["state"]["legal_actions"]}
+    illegal = "fold" if "fold" not in legal else "check"
+    assert client.post(f"/api/session/{session_id}/action", json={"kind": illegal}).status_code == 409
+    monkeypatch.setattr(api_module, "store", SessionStore(tmp_path / "sessions.sqlite3"))
+    assert client.get(f"/api/session/{session_id}").json() == created
+
+
+def test_restored_game_continues_with_same_random_and_learning_state(client: TestClient, tmp_path):
+    created = client.post(
+        "/api/session",
+        json={"agent_keys": ["bandit", "opponent_model", "random"], "seed": 15},
+    ).json()
+    session_id = created["session_id"]
+    duplicate = tmp_path / "duplicate.sqlite3"
+    shutil.copyfile(tmp_path / "sessions.sqlite3", duplicate)
+    restored_store = SessionStore(duplicate)
+
+    def play(session):
+        legal = {action.kind.value for action in session.state.legal_actions()}
+        session.human_action("check" if "check" in legal else "call")
+        session.run_agent_turns()
+        session.settle_if_over()
+
+    original = api_module.store.update(session_id, play)
+    restored = restored_store.update(session_id, play)
+    assert restored.view() == original.view()
+    assert restored.rng.getstate() == original.rng.getstate()
+    assert [agent.persistence_state() for agent in restored.agents.values()] == [
+        agent.persistence_state() for agent in original.agents.values()
+    ]
+
+
+def test_unsupported_session_format_is_not_reported_as_missing(client: TestClient, tmp_path):
+    created = client.post("/api/session", json={"seed": 1}).json()
+    with sqlite3.connect(tmp_path / "sessions.sqlite3") as connection:
+        connection.execute(
+            "UPDATE sessions SET payload = ? WHERE id = ?",
+            ('{"version": 999}', created["session_id"]),
+        )
+    with pytest.raises(ValueError, match="Unsupported session format"):
+        client.get(f"/api/session/{created['session_id']}")
+
+
 @pytest.mark.parametrize("agent_key", ["opponent_model", "bandit"])
 def test_online_agents_learn_during_human_session(client: TestClient, agent_key: str):
     session = client.post(
@@ -85,7 +165,7 @@ def test_online_agents_learn_during_human_session(client: TestClient, agent_key:
         assert response.status_code == 200
         view = response.json()
 
-    agent = store.get(session_id).agent
+    agent = api_module.store.get(session_id).agent
     learning = agent.learning_summary()
     assert "table" in learning
 

@@ -56,6 +56,14 @@ class BaseAgent(ABC):
         """Online ogrenme durumunun raporlanabilir ozeti."""
         return {}
 
+    def persistence_state(self) -> dict:
+        """Return mutable agent state needed to resume a human session."""
+        return {}
+
+    def restore_persistence_state(self, data: dict) -> None:
+        if data:
+            raise ValueError(f"Unexpected persisted state for agent {self.key}")
+
     def _choose_legal(
         self, state: LimitPokerState, player: int, rng: random.Random
     ) -> Action:

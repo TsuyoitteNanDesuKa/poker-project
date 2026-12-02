@@ -7,6 +7,7 @@ const state = {
 };
 
 const el = (id) => document.getElementById(id);
+const SAVED_SESSION_KEY = "poker-session-id";
 
 const RED_SUITS = new Set(["\u2665", "\u2666"]);
 const VARIANT = "holdem";
@@ -150,6 +151,8 @@ async function newGame() {
       }),
     });
     state.session = session;
+    localStorage.setItem(SAVED_SESSION_KEY, session.session_id);
+    el("home-continue").hidden = false;
     state.busy = false;
     render();
     setStatus("");
@@ -596,8 +599,36 @@ function showScreen(screenId) {
   }
 }
 
+async function continueGame() {
+  if (state.busy) return;
+  const sessionId = localStorage.getItem(SAVED_SESSION_KEY);
+  if (!sessionId) {
+    setStatus("No saved game is available.", true);
+    return;
+  }
+  state.busy = true;
+  setStatus("Loading saved game...");
+  try {
+    const session = await api(`/api/session/${encodeURIComponent(sessionId)}`);
+    state.session = session;
+    el("seat").value = String(session.human_seat);
+    session.opponents.forEach((opponent, index) => {
+      el(`opponent-${index + 1}`).value = opponent.key;
+    });
+    state.busy = false;
+    render();
+    showScreen("game-screen");
+    setStatus("");
+  } catch (error) {
+    setStatus("Could not load the saved game: " + error.message, true);
+  } finally {
+    state.busy = false;
+  }
+}
+
 /* ---------- baslat ---------- */
 async function boot() {
+  el("home-continue").addEventListener("click", continueGame);
   el("home-play").addEventListener("click", () => {
     if (state.busy) {
       setStatus("Please wait for the current operation to finish.", true);
@@ -635,6 +666,7 @@ async function boot() {
   el("sim-run").addEventListener("click", runSimulation);
   try {
     await loadConfig();
+    el("home-continue").hidden = !localStorage.getItem(SAVED_SESSION_KEY);
     for (const button of document.querySelectorAll(".mode-card")) {
       button.disabled = false;
     }

@@ -16,7 +16,8 @@ gecis testi, istatistiksel oracle) gercek kod uzerinde uygulanmistir.
 | Oynanabilir masa | **4 kisilik Texas Hold'em**: 1 insan + 3 AI, tarayicida |
 | 9 AI ajan secenegi | Rastgele, 3 kural profili, rakip modelleme, bandit, **equity/pot odds**, MCTS ve IS-MCTS |
 | Koc paneli | Ayni duruma yaklasimlarin onerisi + kazanma sansi + pot odds + tavsiye |
-| Gerekce akisi | Rakibin her hamlesinin arkasindaki hesaplama, Turkce |
+| Gerekce akisi | Rakibin her hamlesinin arkasindaki hesaplama, Ingilizce |
+| Oturum kaliciligi | Masa, skorlar ve ajanlarin ogrenme durumu SQLite ile saklanir |
 | Kiyaslama | Iki ajan cok el oynar; el basi getiri + %95 guven araligi + anlamlilik karari |
 | **Simulasyon** | 4 AI ayni masada oynar; **sabit** ya da **adaptif** strateji; adaptasyon izi |
 | Test paketi | Metamorfik, kombinatoryal, Hypothesis, API ve ajan davranis testleri |
@@ -39,6 +40,16 @@ mutmut browse          # mutasyon sonuclarini incele
 ```
 
 `run.py` sunucuyu CFR on egitimi yapmadan acar.
+
+Oyun oturumlari varsayilan olarak sunucunun calisma dizinindeki `db.sqlite3`
+dosyasinda saklanir. Baska bir konum icin sunucuyu baslatmadan once
+`$env:POKER_DB_PATH = "C:\poker-data\sessions.sqlite3"` ayarlayin; ust dizin
+mevcut olmalidir. Ana sayfadaki **Continue game** ayni tarayicida son acilan
+oyuna doner; baska bir oyuna baslamak bu tarayicinin devam baglantisini
+degistirir, eski kaydi veritabanindan silmez. Veritabani tum kartlari ve ajan
+durumunu icerir: dosyayi guvenli tutun ve uygulamayi yalnizca guvenilir yerel
+ortamda kullanin. Bu ozellik hesap, paylasilan skor tablosu veya kimlik
+dogrulama saglamaz.
 
 Mutation testing ayari `src/poker/core/` kapsamindadir. Ilk calistirma uzun
 surebilir; mutmut ara sonuclari `.mutmut-cache/` icinde saklar ve sonraki

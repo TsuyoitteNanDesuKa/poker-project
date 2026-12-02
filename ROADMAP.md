@@ -18,6 +18,9 @@ Uygulama ve API yalnizca dort oyunculu limit Texas Hold'em sunar. Her masada
 bir insan ve uc AI (ya da simulasyonda dort AI) bulunur. Kuhn ve Leduc motorlari,
 ajanlari ve olcumleri ic arastirma ve testler icin korunur.
 
+Oncelik: ISTQB AI Testing yaklasimlarinin uygulanmasi ve olculmesi projenin asil
+amacidir. Oturum kaliciligi yuksek; erisilebilirlik ve yuk testleri dusuk onceliklidir.
+
 ## 2. Alinan kararlar (karar kaydi)
 
 | # | Karar | Gerekce |
@@ -82,7 +85,7 @@ ayrica dogrular (`IllegalAgentAction`). Bu, ajanlar icin bir "sozlesme testi"dir
 - [x] Monte Carlo equity (gozleme saygili, gizli kart sizdirmaz)
 - [x] Pot odds hesabi ve tavsiye metni
 - [x] 4 yaklasimin karsilastirmasi + anlasmazlik vurgusu
-- [x] Rakip aksiyonlari icin Turkce gerekce akisi
+- [x] Rakip aksiyonlari icin Ingilizce gerekce akisi
 - [ ] Kisisel ilerleme takibi (hata tekrar analizi, "en cok kaybettigin durum")
 - [ ] Ders modu: senaryo kutuphanesi ("cift ile yuzlesme", "bluff yakalama")
 
@@ -148,7 +151,7 @@ gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulan
   verdi. Tekerlek straight sinir durumu icin yakalanan eksiklik regresyon testiyle
   duzeltildi; supheli ve hayatta kalan mutantlar incelenecek iyilestirme havuzudur.
 - [x] Ozellik tabanli (property-based) testler (`hypothesis`)
-- [ ] Yuke dayaniklilik: es zamanli oturumlar, bellek siniri
+- [ ] Yuke dayaniklilik: es zamanli oturumlar, bellek siniri (dusuk oncelik)
 
 ### Faz 5 - Ileri AI (ARASTIRMA)
 - [ ] Kart soyutlama + CFR (Hold'em icin; yuksek hesaplama ve dogrulama maliyeti)
@@ -158,8 +161,9 @@ gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulan
 - [ ] Insan loglarindan taklit ogrenmesi (behavioral cloning; veri kumesi gerekir)
 
 ### Faz 6 - Urunlesme
-- [ ] Oturum kaliciligi (SQLite/Postgres), skor tablolari
-- [ ] Erisilebilirlik (klavye, ekran okuyucu, kontrast)
+- [x] Oturum kaliciligi: SQLite ile el, skor ve ajan durumunu saklama; tarayicida devam etme
+- [ ] Paylasilan skor tablolari
+- [ ] Erisilebilirlik (klavye, ekran okuyucu, kontrast; dusuk oncelik)
 - [ ] Docker imaji + tek komutla calistirma
 - [ ] I18n (TR/EN)
 
@@ -265,7 +269,7 @@ Ajan onerileri icin [docs/AGENT_RESEARCH.md](docs/AGENT_RESEARCH.md). Her iddia
 | CFR egitimi yavasligi (ic arastirma) | Yavas deneyler | Onbellek + is parcacigi kilidi; uygulama acilisinda egitim yok |
 | Testlerin yavaslamasi (CFR) | CI suresi | Testlerde kucuk iterasyon; agir testler ayri isaretlenebilir |
 | Kucuk oyunlardan Hold'em'e gecis | Yeniden yazim | Motor soyutlamasi + kademeli soyutlama (Faz 3) |
-| Skorlarin bellekte tutulmasi | Veri kaybi | Faz 6'da kalicilik |
+| Yerel SQLite dosyasinin kaybi | Oturum ve skor kaybi | Guvenli yedekleme; veritabani yolu ayarlanabilir |
 
 ---
 

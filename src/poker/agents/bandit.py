@@ -110,6 +110,32 @@ class BanditAgent(BaseAgent):
             for opponent, arms in self._arms.items()
         }
 
+    def persistence_state(self) -> dict:
+        return {
+            "arms": {
+                opponent: {
+                    name: {"count": arm.count, "reward": arm.reward}
+                    for name, arm in arms.items()
+                }
+                for opponent, arms in self._arms.items()
+            },
+            "opponent_key": self._opponent_key,
+            "selected": self._selected,
+            "adaptive": self._adaptive,
+        }
+
+    def restore_persistence_state(self, data: dict) -> None:
+        self._arms = {
+            opponent: {
+                name: _Arm(count=arm["count"], reward=arm["reward"])
+                for name, arm in arms.items()
+            }
+            for opponent, arms in data["arms"].items()
+        }
+        self._opponent_key = data["opponent_key"]
+        self._selected = data["selected"]
+        self._adaptive = data["adaptive"]
+
     def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
         selected = self._selected or "undetermined"
         profile_names = {
