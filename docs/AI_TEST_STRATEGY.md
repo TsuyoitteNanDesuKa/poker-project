@@ -1,0 +1,117 @@
+# AI Test Stratejisi: Poker Ajanlari
+
+## 1. Amac ve kapsam
+
+Bu strateji, dort kisilik limit Texas Hold'em ajanlarini ISTQB AI Testing
+yaklasimlariyla test etmek ve test sonuclarini ogretici olarak gostermek icindir.
+Referans: [ISTQB CT-AI Syllabus v2.0](https://istqb.org/wp-content/uploads/2026/05/ISTQB-_CTAI_Syllabus_v2.0_Release.pdf),
+ozellikle bolum 2, 4, 5, 6 ve 7. Bu belge sertifika veya standarda uygunluk
+iddiasi degildir.
+
+Test nesneleri: ajan karar ve adaptasyonlari, oyun motoruyla etkilesim, koc ve
+gerekce ciktilari, simulasyon/kiyaslama, oturum kaliciligi ve ilerideki veriyle
+egitilmis adaylar. Urun yalnizca dort kisilik Hold'em sunar; Kuhn ve Leduc
+referanslari sadece ic arastirmada kullanilir. Tek bir Hold'em kararinin tek
+dogru cevabi oldugu varsayilmaz.
+
+### Ajan envanteri
+
+| Ajan | Temel yaklasim | Urun akislari icin uyum | Baslica risk |
+| --- | --- | --- | --- |
+| Random | Karttan bagimsiz rastgele secim | Bahis egilimi tuner ile degisir | Artik esit olasilikli sabit baseline degil |
+| Heuristic, tight-passive, loose-aggressive | El gucu ve olasilikli kurallar | Profil parametreleri tuner ile degisir | Sinirlar, gecerli olasiliklar ve rakip karmasina duyarlilik |
+| Opponent model | Kural profili ve gozlenen aksiyonlar | Frekanslar ve tuner parametreleri degisir | Diger koltuklarin gozlemleri Hold'em'de `table` altinda birlesir |
+| Bandit | UCB ile kural profili secimi | El getirileri profil secimini etkiler | Gurultulu odul, az gozlem ve masa bazli model |
+| Equity | Ornekleme ve pot odds | Bahis esigi ve yukseltme marji ayarlanir | Ornekleme belirsizligi ve karar suresi |
+| MCTS, IS-MCTS | Eksik bilgide ornekleme tabanli arama | Kesif sabiti ayarlanir | Gizli bilgi sizintisi, arama kalitesi ve karar suresi |
+| Minimax, CFR, epsilon-Nash | Kucuk oyun arastirma referanslari | Hold'em katalogunda yok | Hold'em icin kesin oracle gibi yorumlanmalari |
+
+Bu envanter [ajan katalogu](../src/poker/agents/__init__.py),
+[tuner](../src/poker/agents/tuning.py) ve
+[mac kosucusuna](../src/poker/match/runner.py) dayanir. Ajanlar tam oyun
+durumunu alir; gizli bilgiyi kullanmamaktan ajan sorumludur
+([BaseAgent](../src/poker/agents/base.py)). Dolayisiyla veri siniri onemli bir
+test riskidir; arayuz tek basina bunu garanti etmez.
+
+## 2. Test seviyeleri ve yontem
+
+| Seviye | Test nesnesi | Yaklasim |
+| --- | --- | --- |
+| Bilesen | Ajan, tuner, motor, aciklama | Birim, sinir, sozlesme, ozellik ve metamorfik test |
+| Bilesen entegrasyonu | Ajan-motor, adaptasyon-oturum, gozlem akisi | Kontrollu el, kayit/yukleme ve yeniden oynatma |
+| Sistem | Dort kisilik masa, simulasyon ve API | Yasal aksiyon, gizli bilgi, skor, adaptasyon ve hata akislarini test et |
+| Kabul/arastirma | Ajanin temsil edilen rakip karmalarindaki davranisi | Bagimsiz tohum, eslesmis A/B, guven araligi ve kaynak olcumu |
+| ML'ye ozel - planli | Egitim verisi, pipeline ve egitilmis model | Veri kalitesi/sizintisi, model metrikleri, genelleme, drift ve dagitim testleri |
+
+Model ve girdi verisi testleri egitilmis bir aday uretilince uygulanir.
+Mevcut kural/arama ajanlarini siniflandirici veya sinir agi gibi degerlendirmek
+dogru degildir. Tahmini equity icin hata olcumu, siniflandirma metriklerinden
+ayri planlanmalidir.
+
+## 3. Risk, kabul ve kanit matrisi
+
+Sorumlu roller kisi atamasi degil is sahipligidir: **Ajan gelistirici** ajan
+ve adaptasyonu; **Test sorumlusu** senaryo, oracle ve kanitlari; **Uygulama
+gelistiricisi** API, kalicilik ve arayuzu; **Deney sorumlusu** deney tasarimi
+ve analizi sahiplenir. Roller ayni katki saglayici tarafindan ustlenilebilir.
+Risk onceligi bu egitim uygulamasinin etkisi ve olasiligi icin gorelidir.
+Esikler test hedefidir; mevcut sistemin bunlari sagladigi anlamina gelmez.
+
+| ID / oncelik | Risk ve sorumlu | Test teknigi ve oracle | Kabul esigi | Mevcut kanit / durum |
+| --- | --- | --- | --- | --- |
+| R1 / yuksek | Yasal olmayan aksiyon veya yanlis skor; ajan gelistirici + test sorumlusu | Sozlesme, durum gecisi; motorun yasal aksiyon kumesi ve sifir toplam | Test edilen her karar yasal; her terminal elde getiriler toplami 0, tolerans 1e-8 | [Hold'em ajan testi](../tests/test_agents.py) uc tohum ve sinirli gecmis kullanir; [motor testleri](../tests/test_holdem.py) kapsami sinirli. Daha genis adaptasyon sonrasi kapsam planli |
+| R2 / yuksek | Gizli kartlar karari veya erken arayuz ciktisini etkiler; ajan + uygulama gelistiricisi | Ayni gorunur bilgi ve ajan durumu, ayni RNG ile yalniz gizli kartlari degistir; API'de el bitmeden gorunurlugu denetle | Test edilen her eslenik durumda karar ayni; terminal olmayan gorunum rakip kartlarini aciklamaz | [Adaptif ajan testleri](../tests/test_adaptive_agents.py) dokuz ajanda dort sokak ve iki RNG tohumu ornekler; [API testi](../tests/test_api.py) kontrollu dort sokakta gorunurlugu denetler. Kapsam tum kart ve gecmisleri kapsamaz |
+| R3 / yuksek | Online adaptasyon sinir disina cikar, yanlis zamanda veya tutarsiz guncellenir; ajan gelistirici | Kontrollu odul/aksiyon dizileri, sinir ve durum gecisi; tuner ve ajan sozlesmesi | Pencere dolmadan tuner degismez; doldugunda tanimlanan kural uygulanir; her knob kendi araliginda kalir | [Adaptif ajan testleri](../tests/test_adaptive_agents.py) sekiz tunerli ajanda pencere, tekrarlanan guncelleme ve sinirlari; iki online ajanda sentetik rakip degisimi ve geri donusu kontrol eder |
+| R4 / yuksek | Kayit/yukleme veya tekrar settlement ogrenmeyi ya da skoru bozar; uygulama gelistiricisi | Ayni durum/RNG ile kesintili ve kesintisiz devam; durum ve skor eslesmesi | Test edilen her elde settlement bir kez; ayni kayittan devamda aksiyonlar, skor, RNG ve ajan/tuner durumu ayni | [Oturum testleri](../tests/test_api.py) her Hold'em ajani icin dokuz el sonrasi sekiz ellik kesintili/kesintisiz devami, bandit icin el ortasinda geri yuklemeyi ve settlement tekrarini ornekler |
+| R5 / yuksek | Guclenme ya da fark iddiasi pozisyon, sans veya veri sizintisindan kaynaklanir; deney + test sorumlusu | Dengeli karmalarda eslesmis A/B; bagimsiz tohum ortalamalari ve %95 GA | En az 50 tohum x 1000 el; genel fark ortalamasi >= +0.05 fis/el, genel %95 GA alt siniri > 0; her karmada alt sinir >= -0.05 fis/el | [Eslesmis deney testleri](../tests/test_experiment.py) denge, tekrar uretim ve esik oracle'ini kontrol eder; gercek ajan iyilesmesi icin kabul olcumu henuz yapilmadi |
+| R6 / orta | Rakip degisimi veya odul gurultusu adaptasyonu bozar; ajan gelistirici + deney sorumlusu | Kontrollu rakip gecisi, odul izi, cok tohumlu karsilastirma; R5 esikleri ve knob sinirlari | Degisim sonrasi test edilen kararlar yasal ve knoblar sinir icinde; guclenme iddiasi yalniz R5 saglanirsa yapilir | [Adaptif ajan testleri](../tests/test_adaptive_agents.py) iki online ajan icin sentetik rakip degisimi ve ogrenmenin devamini ornekler; drift ve karma bazli etki testi planli. Hold'em'de rakip gozlemleri `table` altinda birlesir |
+| R7 / yuksek | Gerekce karar mekanizmasini yanlis yansitir; ajan gelistirici + test sorumlusu | Kaynak inceleme ve karar/gerekce back-to-back; gercek secim kurali oracle | Incelenen her gerekce secilen aksiyonu ve gercek secim olcutunu dogru belirtir; orneklerde 0 celiski | [Aciklama testleri](../tests/test_explain.py) temel bicimi ornekler. [Koc](../src/poker/explain/coach.py) MCTS icin ortalama getiri diyor; [MCTS](../src/poker/agents/mcts.py) en cok ziyaret edilen eylemi seciyor: celiski incelenmeli |
+| R8 / orta | Ajan karari kullanici icin cok yavas; deney + uygulama gelistiricisi | Tek karar wall-clock suresi, ajan ve butce bazinda p95; sabitlenmis donanim/kosullar | Hedef: 400 iterasyonlu MCTS kararinda p95 < 300 ms; raporda donanim ve ornek sayisi belirtilir. Diger ajan esikleri olculmeden once belirlenecek | Yol haritasinda eski bir MCTS suresi var; p95, donanim ve Hold'em kapsaminda kanit yeterli degil. Yeni test planli |
+| R9 / orta | Test iliskisi gecersizdir veya rastgeleligi yanlis yorumlar; test sorumlusu | Metamorfik test; kurallardan turetilmis onkosul ve iliski | Gecerli global renk permutasyonu icin test edilen showdown sonucu korunur; iliskilerin onkosullari ve kapsam disi durumlari belgelenir | [Metamorfik testler](../tests/test_metamorphic.py) motor orneklerini kapsar; tum adaptif ajanlar icin iliski ve dagilim testleri planli |
+| R10 / yuksek | Egitim/test veri sizintisi veya yanlis etiket egitilmis adayi yaniltir; test + ajan gelistiricisi | Veri sozu, kaynagi, grup bazli bolme ve bagimsiz etiket kontrolu; poker motoru/gorunur bilgi oracle'i | Bolumler arasinda ayni el/oturum kimligi 0; her ornekte sema, kart tekilligi ve gorunurluk kurallari saglanir | Egitilmis aday ve veri henuz yok; Faz 4a 6-7 planli |
+| R11 / orta | Veri degisimi, overfitting veya model dagitimi regresyona yol acar; ajan + test + uygulama gelistiricisi | Bagimsiz test, veri/model karti, drift ve rollback; sakli test ve onceki surum referansi | Egitim/dogrulama/test gruplari ayrik; surumler izlenebilir; rollback testi onceki durumu geri getirir. Performans iddiasi icin R5 | Egitilmis model henuz yok; mevcut oturum restore testi model dagitim testi degildir |
+| R12 / orta | Kontrol ve hata geri bildirimi eksik; uygulama gelistiricisi | API ve arayuz sozlesme testi; kullanicinin yasal aksiyonlari ve hata yaniti | Test edilen her yasal insan aksiyonu kabul edilir; yasa disi aksiyon 409 doner ve kaydi degistirmez | [API testleri](../tests/test_api.py) yasadisi aksiyon/rollback ve akisi ornekler; tum durumlar ve arayuzde kontrol testleri planli |
+
+R5'in guven araligi elde degil bagimsiz kosu/tohum duzeyinde hesaplanir.
+Eslesmis dagitimlar ve rakip yerlesimi onceden belirlenir; gelistirme
+tohumlari nihai testte kullanilmaz. Karmalar icin ayri araliklar raporlanir;
+coklu karsilastirma ve orneklem belirsizligi aciklanir. Yetersiz veriyle
+esigin saglandigi iddia edilmez. Onceki 50 tohumlu olcumde button sirasi
+urun akisi ile farkli ve rakiplere gore oturma sirasi sabitti; bu sonuc
+sadece sinirli tarihsel baseline'dir.
+
+## 4. Kalite ozellikleri ve kapsam disi alanlar
+
+- **Dogruluk ve uyarlanabilirlik:** R1, R3, R5, R6; performans hedefi bir
+  mekanizmanin guncellenmis olmasindan ayri degerlendirilir.
+- **Saglamlik ve seffaflik:** R2, R7, R8, R9; karar suresi ayrica olculur.
+  Su anki aciklamalar deterministik metin/ajan mantigidir, GenAI degildir.
+- **Kullanici kontrolu:** R12 ile insanin kendi aksiyonlari ve hata bildirimi
+  sinanir. AI'yi acil durdurma veya ajan kararini gecersiz kilma ozelligi
+  varsayilmaz.
+- **Gizlilik ve guvenlik:** Yerel SQLite dosyasi gizli kart ve oturum icerir;
+  [README](../README.md) guvenilir yerel kullanim ve dosya korumasini belirtir.
+  Hesap/kimlik dogrulama veya paylasimli, internet uzerinden guvenli kullanim
+  bu stratejinin kabul kapsaminda degildir.
+- **Toplumsal adalet ve fiziksel emniyet:** Bu yerel oyun demografik ozelliklere
+  dayali karar veya fiziksel kontrol amaclamaz; demografik adalet ve kritik
+  emniyet testleri mevcut kapsam icin uygulanmaz. Koltuk dengesi deneysel
+  yanliligi ele alir, demografik adalet testi degildir.
+- **GenAI/red teaming:** [Koc](../src/poker/explain/coach.py) mevcut durumda
+  kural ve ajan hesaplamalari kullanir; LLM testleri mevcut katmana uygulanmaz.
+  Istege bagli ayri GenAI alistirmasi Faz 4a madde 10'dadir.
+
+## 5. Yurutme ve cikis kriterleri
+
+1. R1-R4 ve R7 icin mevcut testleri temel al; eksik senaryolari ayri test
+   maddeleri olarak uygula. Kanit adini, surumu ve sonucu raporla.
+2. Faz 4a madde 2'deki deney duzenegini kurup dogrula; R5 ve R8'i olcmeden
+   yeni guc veya gecikme sonucu ilan etme.
+3. Egitilmis aday secilince R10-R11 icin veri/test tasarimini ve esikleri
+   deneyden once tamamla; gizli veya hassas verileri kullanma.
+4. Her test icin surum, tohum/veri, ajan butcesi, ortam, oracle, beklenen ve
+   gercek sonuc, bilinen sinirlar ve sorumlu rolunu sakla. Basarisiz veya
+   belirsiz sonuclari gecti olarak raporlama.
+
+Strateji belgesinin olusturulmasi bu risklerin giderildigi anlamina gelmez;
+her riskin uygulama ve kabul durumu ayri takip edilir.

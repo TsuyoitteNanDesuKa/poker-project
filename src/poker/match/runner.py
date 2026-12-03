@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import random
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from poker.agents.base import BaseAgent
 from poker.core.actions import Action
-from poker.core.engine import LimitPoker, LimitPokerState
+from poker.core.engine import Deal, LimitPoker, LimitPokerState
 from poker.match.metrics import confidence_interval_95
 
 
@@ -46,16 +47,31 @@ def play_hand(
     agents: tuple[BaseAgent, ...],
     rng: random.Random,
     button: int | None = None,
+    *,
+    deal: Deal | None = None,
+    agent_rngs: Sequence[random.Random] | None = None,
+    decision_times: list[list[float]] | None = None,
 ) -> tuple[LimitPokerState, HandRecord]:
     """Bir eli oynatir; ajan ciktisinin yasal oldugunu dogrular."""
     if len(agents) != game.num_players:
         raise ValueError(f"{game.num_players} oyuncu icin ayni sayida ajan gerekli")
+    if deal is not None and button is not None:
+        raise ValueError("button is specified by the supplied deal")
+    if deal is not None and (
+        len(deal.public) != game.rules.public_cards
+        or not set(deal.private + deal.public).issubset(game.rules.deck)
+    ):
+        raise ValueError("deal does not match the game deck or public card count")
+    if agent_rngs is not None and len(agent_rngs) != game.num_players:
+        raise ValueError("one random generator is required per player")
+    if decision_times is not None and len(decision_times) != game.num_players:
+        raise ValueError("one timing list is required per player")
     for seat, agent in enumerate(agents):
         if game.num_players == 2:
             agent.set_opponent(agents[1 - seat].key)
         else:
             agent.set_opponent("table")
-    state = game.initial_state(rng, button=button)
+    state = game.state_from_deal(deal) if deal is not None else game.initial_state(rng, button=button)
     log: list[dict] = []
 
     guard = 0
@@ -64,7 +80,13 @@ def play_hand(
         if guard > 200:  # pragma: no cover - sonsuz dongu korumasi
             raise RuntimeError("el makul adimda bitmedi; motor hatasi olabilir")
         player = state.current_player()
-        action = agents[player].act(state, player, rng)
+        action_rng = agent_rngs[player] if agent_rngs is not None else rng
+        if decision_times is None:
+            action = agents[player].act(state, player, action_rng)
+        else:
+            start = time.perf_counter()
+            action = agents[player].act(state, player, action_rng)
+            decision_times[player].append(time.perf_counter() - start)
         legal = state.legal_actions()
         if action not in legal:
             raise IllegalAgentAction(

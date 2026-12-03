@@ -141,12 +141,14 @@ gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulan
 ### Faz 4 - Test derinlestirme (DEVAM EDIYOR)
 - [ ] **Hold'em ajan gucu olcumu ve iyilestirmesi (yuksek oncelik):** Once mevcut
   ajanlari 4 kisilik masalarda en az 50 bagimsiz tohum ve tohum basina 1000 elle,
-  koltuk/button rotasyonu ve cesitli rakip karmalariyla olc. Sonraki strateji
-  surumunu ayni tohum ve kosullarla karsilastir; gelistirme ve nihai degerlendirme
-  tohumlarini ayir. Tohum bazli eslesmis el basi net fis farki, %95 guven araligi
-  ve karar suresini raporla. Kabul hedefi: toplamda en az +0.05 fis/el iyilesme,
-  farkin %95 guven araligi sifirin ustunde ve rakip karmalarinda belirgin gerileme
-  yok. Olcum sonucu hedefi saglamazsa guclenme iddia edilmez.
+  Faz 4a'daki duzeltilmis button, koltuk ve rakip sirasi dengesiyle, cesitli
+  rakip karmalarina karsi olc. Sonraki strateji surumunu ayni deney kosullariyla
+  karsilastir; gelistirme ve nihai degerlendirme tohumlarini ayir. Tohum bazli
+  eslesmis el basi net fis farki, %95 guven araligi ve karar suresini raporla.
+  Kabul: genel ortalama iyilesme en az +0.05 fis/el ve %95 GA alt siniri sifirin
+  ustunde; her rakip karmasinda farkin %95 GA alt siniri -0.05 fis/el'den dusuk
+  degil. Bu esikler deneyden once belirlenmis hedeflerdir; belirsizlik dahil bir
+  kriter saglanmazsa guclenme iddia edilmez.
 - [x] Birim + motor + API testleri
 - [x] Metamorfik testler (MR1..MR7)
 - [x] Kombinatoryal (pairwise) kapsama
@@ -160,6 +162,115 @@ gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulan
   duzeltildi; supheli ve hayatta kalan mutantlar incelenecek iyilestirme havuzudur.
 - [x] Ozellik tabanli (property-based) testler (`hypothesis`)
 - [ ] Yuke dayaniklilik: es zamanli oturumlar, bellek siniri (dusuk oncelik)
+
+### Faz 4a - ISTQB AI Testing test stratejisi (YUKSEK ONCELIK - DEVAM EDIYOR)
+
+**Kaynak:** [ISTQB CT-AI Syllabus v2.0](https://istqb.org/wp-content/uploads/2026/05/ISTQB-_CTAI_Syllabus_v2.0_Release.pdf),
+17 Nisan 2026. Amac, yalnizca kazanma oranini iyilestirmek degil; AI test
+tekniklerini poker uzerinde uygulanabilir, izlenebilir ve tekrarlanabilir
+orneklerle sergilemektir. Asagidaki maddeler mevcut testleri yeniden yapmayi
+degil, eksikleri belirleyip dogrulanabilir kanitla tamamlamayi hedefler.
+
+Mevcut ajanlarin bazilari arama, kural veya online adaptasyon kullanir; hepsi
+egitim veri kumesi kullanan ML modeli degildir. ML'ye ozel testler bir aday
+egitilmis ajan/model icin uygulanir; diger ajanlara uygun olmayan metrikler
+zorlanmaz. Gerektiginde mevcut ajana egitilmis bir politika veya bilesen
+eklenebilir; uygulamada adaptif ajan davranisi ve 4 kisilik Hold'em korunur.
+Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
+
+1. [x] **Kapsam, riskler ve kalite kriterleri** (CT-AI bolum 1, 2 ve 4.3):
+   Ajan turlerini, amaclarini, varsayimlarini, test seviyelerini ve risklerini
+   belgeleyip dogruluk, uyarlanabilirlik, saglamlik, aciklanabilirlik, karar
+   suresi ve kullanici kontrolu icin olculebilir kabul kriterleri belirle.
+   Guvenlik ve toplumsal adalet gibi alanlarin poker icin uygulanabilirligini
+   degerlendir; uygulanmayanlari gerekcelendir, pozisyon dengesiyle demografik
+   ayrimciligi karistirma. **Kabul:** her riskin ilgili teknik, oracle, esik,
+   test kaniti ve sorumlusu/uygulanmama gerekcesi kayitli. Strateji ve risk
+   matrisi: [AI_TEST_STRATEGY.md](docs/AI_TEST_STRATEGY.md); risklerin
+   giderilmesi ve planli kabul testleri sonraki maddelerde takip edilir.
+2. [x] **Deney duzenegi ve istatistiksel oracle** (4.1.2-4.1.3, 6.1.3):
+   Onceki olcumdeki sinirlari gider: button her elde ilerlesin, rakiplerin
+   goreli oturma siralari ve koltuklar dengelensin; dagitim ve ajan rastgeleligi
+   ayri yonetilsin. Eski/yeni surumler icin ayni onceden uretilmis dagitimlari
+   ve eslesmis kosullari kullan; karar yollari ayrilabildiginden ayni tohumun
+   tek basina ayni eli garanti ettigini varsayma. Gelistirme ve nihai test
+   tohumlarini ayir; temsil edilen senaryolari, varyansi, %95 GA'yi, orneklem
+   boyutunu ve gerekcesini, kaynak maliyetini raporla.
+   **Kabul:** tekrar kosulan deney ayni dagitim ve sonuclari uretir; tum koltuk,
+   button ve rakip sirasi sayimlari dogrulanir; Faz 4 hedefleri bu duzenekle
+   test edilir. Onceki 50 tohumlu olcumu sinirlariyla tarihsel baseline say.
+   Kanit: [eslesmis deney testleri](tests/test_experiment.py) ve
+   [deney kullanimi](README.md#eslesmis-holdem-deney-duzenegi). Gercek ajan
+   iyilesme olcumu Faz 4'te halen aciktir.
+3. [x] **Adaptif ajan testleri** (4.1.1, 4.1.3): Ayni baslangic durumu ve
+   kontrollu rakip davranisiyla ogrenme penceresi, parametre sinirlari, rakip
+   degisimi, ogrenmenin devam etmesi ve kayit/yukleme sonrasi deterministik
+   devam test edilsin. Guncelleme sonrasi yasal aksiyon ve gizli bilgi sinirlari
+   icin regresyon calistir. **Kabul:** kontrollu girdiler beklenen durum
+   degisimini saglar; ayni kayittan devam tutarlidir ve sinirlar ihlal edilmez.
+   Kanit: [adaptif ajan testleri](tests/test_adaptive_agents.py) ve
+   [oturum testleri](tests/test_api.py). Gizli bilgi kontrolleri dort sokak ve
+   iki RNG tohumu ile sinirlidir; rakip kimligi degisimi sentetiktir, urundeki
+   dort kisilik masa gozlemleri halen `table` altinda birlestirilir.
+4. [ ] **Metamorfik ve referans oracle'lari** (4.1.3, 6.1.5-6.1.6):
+   Mevcut iliskilerin onkosullarini dogrula ve ajan kararlarini da kapsa:
+   ornegin tum gorunen kartlarda gecerli global renk permutasyonu ve yasal
+   aksiyon korunumunu test et. Rastgele ajanlarda uygun durumlarda tek karar
+   esitligi yerine karar dagilimlarini karsilastir. Kuhn/Leduc referanslari ve
+   Hold'em icin oyun kurallari ayri oracle'lardir; tek bir mutlak optimum
+   varsayma. **Kabul:** her iliskinin onkosulu, beklenen donusumu, testi ve
+   gecersiz ornekleri belgelenir.
+5. [ ] **A/B ve back-to-back** (6.1.9-6.1.10): Ayni senaryolarda eski/yeni
+   ajanlarin karar ve getiri farklarini incele; A/B performans testi ile
+   back-to-back davranis farki tespitini ayir. Referansin ortak hata
+   tasiyabilecegini belirt; tekil karar farkini otomatik hata sayma.
+   **Kabul:** Faz 4 esikleri ve karma bazli belirsizlik raporlanir;
+   davranis farklarina incelenebilir ornekler eklenir.
+6. [ ] **Veri kumesi ve ML adayi** (3.1-3.4, 5.1): Lisansi ve kaynagi
+   belirli, tercihen sentetik poker verisi uret; bilgiler oyuncunun gorusuyle
+   sinirli olsun, gizli kart sizintisi ve veri bolumleri arasi el/oturum
+   sizintisi engellensin. Egitim, dogrulama ve bagimsiz test bolumlerini
+   ayir; sokak, pozisyon, el gucu ve rakip tarzi temsilini incele. Semayi,
+   araliklari, eksikleri, tekrarlari, aykiri degerleri, etiket kaynagini ve
+   dogrulugunu test et; surum ve uretim tohumlarini kaydet.
+   **Kabul:** yeniden uretilebilir veri karti ve otomatik veri kalite raporu;
+   bolumler birbirinden bagimsiz ve sizintisiz.
+7. [ ] **Egitim ve model testleri** (3.3-3.4, 6.1): Veriyle egitilen en az
+   bir kucuk politika veya ajan bileseni olustur; egitim, ayar ve nihai testi
+   ayri veriyle tekrarla, mevcut ajanlarla karsilastir. Siniflandirma
+   kullaniliyorsa confusion matrix, accuracy, precision, recall ve F1'i uygun
+   sinif/baseline ile raporla; strateji gucu icin net getiri ve yasal aksiyon
+   testlerini ayrica kullan. Sinir agi kullaniliyorsa uygun noron kapsamlarini
+   ve kisitlarini incele. Overfitting/underfitting icin egitim-dogrulama
+   egrilerini ve sakli test sonucunu karsilastir.
+   **Kabul:** veri/model surumu, metrikler ve tekrar uretim komutlari kayitli;
+   yalnizca yuksek siniflandirma skoru poker gucu olarak sunulmaz.
+8. [ ] **Robustluk, drift ve odul riskleri** (5.1, 6.1.4, 6.1.7): Gecerli
+   ama zor oyun durumlari ve rakip stratejileriyle adversarial/kesif testleri
+   yap; girdi dagilimi degisimi ile strateji/hedef iliskisindeki degisimi ayir.
+   Rakip dagilimi degisiminde uyumu, performans dususunu ve odulun hedefi
+   yaniltici bicimde optimize edilmesi riskini izle.
+   **Kabul:** bilinen zor senaryolar, olcum esikleri ve yeniden uretilebilir
+   hata ornekleri raporlanir; drift tespiti iyilesme garantisi sayilmaz.
+9. [ ] **Model belgeleme ve dagitim testleri** (6.1.2, 7.1): Her egitilmis
+   model/ajan icin amac, kisitlar, veri kaynagi, surum, metrik, donanim,
+   adaptasyon ve bilinen riskleri belgeleyen model karti olustur. Paketleme,
+   API, kayit/yukleme, eski oturum uyumlulugu, smoke ve geri alma testleri
+   planla; shadow/canary yalnizca ilgili dagitim akisi varsa uygula.
+   **Kabul:** model surumu ve veri izi kayittan belirlenir; geri yukleme
+   ve basarisiz degisim sonrasi onceki duruma donus test edilir.
+10. [ ] **GenAI kapsam degerlendirmesi ve uygulama** (4.2): Mevcut koc ve
+    gerekce katmaninin GenAI/LLM kullanip kullanmadigini dogrula. Kullaniliyorsa
+    guvenli test ortaminda kesifsel test, red teaming ve ciktinin poker
+    kurallarina uygunlugunu degerlendir; kullanilmiyorsa bunu N/A gerekcesiyle
+    kaydet ve mufredati gostermek icin poker disi, izole ve istege bagli bir
+    LLM test alistirmasi tasarla. **Kabul:** kapsam karari ve varsa test
+    senaryolari, oracle, sinirlar ve sonuclar belgelenir; dis servise veri
+    gonderimi veya LLM entegrasyonu varsayilmaz.
+
+**Bagimlilik sirasi:** 1 -> 2 -> 3-5; 6 -> 7 -> 8-9. Zor senaryolar (8)
+mevcut ajanlarla da erken baslatilabilir. 10 bagimsizdir. Faz 4 performans
+iddialari, 2'deki duzenek ve 5'teki karsilastirma tamamlanmadan kapatilmaz.
 
 ### Faz 5 - Ileri AI (ARASTIRMA)
 - [ ] Kart soyutlama + CFR (Hold'em icin; yuksek hesaplama ve dogrulama maliyeti)
@@ -196,10 +307,10 @@ gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulan
 | **Mutasyon testi** | `mutmut` ile `src/poker/core/` mutantlari; ilk kosu ve regressiyondan yakalanan eksigin testi | Uygulandi |
 | **Ozellik tabanli test** | Uretilen yasal/yasak aksiyon dizileri ve kart permutasyonlari (`hypothesis`) | Uygulandi |
 | **Back-to-back test** | Ayni durumu iki farkli yoldan uretip karsilastirma | Kismi (replay vs apply) |
-| **A/B ve karsilastirmali test** | Ajan maclari, koltuk degistirmeli | Uygulandi |
+| **A/B ve karsilastirmali test** | Ajan maclari, koltuk degistirmeli; eslesmis eski/yeni surum duzenegi Faz 4a'da | Kismi |
 | **Veri kalitesi / onyargi kontrolu** | Dagitim sayimlari, olasilik tutarliligi | Uygulandi |
 | **Performans / kaynak davranisi** | `elapsed_ms`, simulasyon maliyeti | Kismi |
-| **Drift izleme** | Yeni ajan surumlerinde regresyon | Planli |
+| **Drift izleme** | Girdi ve rakip davranisi dagilimindaki degisimi ve performans etkisini izleme | Planli |
 
 ### 5.2 Metamorfik iliskiler (ayrintili)
 

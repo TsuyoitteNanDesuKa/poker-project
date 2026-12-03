@@ -74,6 +74,46 @@ def test_session_can_be_created_and_viewed(client: TestClient):
     assert fetched.json()["session_id"] == session["session_id"]
 
 
+def test_nonterminal_api_views_hide_opponent_and_future_cards(client, monkeypatch):
+    import poker.api.sessions as sessions
+    from poker.agents.random_agent import RandomAgent
+    from poker.core.actions import ActionKind
+
+    class PassiveAgent(RandomAgent):
+        def act(self, state, player, rng):
+            return next(
+                action for action in state.legal_actions()
+                if action.kind in (ActionKind.CHECK, ActionKind.CALL)
+            )
+
+    monkeypatch.setattr(sessions, "create_agent", lambda key, variant: PassiveAgent())
+    response = client.post(
+        "/api/session", json={"agent_key": "random", "human_seat": 0, "seed": 0}
+    )
+    assert response.status_code == 200
+    view = response.json()
+    session_id = view["session_id"]
+    streets = set()
+    while not view["state"]["is_terminal"]:
+        state = view["state"]
+        streets.add(state["round_index"])
+        assert state["private"][0] == [
+            {"rank": card.rank, "label": card.label, "suit": card.suit.value}
+            for card in api_module.store.get(session_id).state.hole_cards(0)
+        ]
+        assert state["private"][1:] == [[None, None]] * 3
+        assert len(state["public"]) == (0, 3, 4, 5)[state["round_index"]]
+        assert view["result"] is None
+        legal = {action["kind"] for action in state["legal_actions"]}
+        response = client.post(
+            f"/api/session/{session_id}/action",
+            json={"kind": "check" if "check" in legal else "call"},
+        )
+        assert response.status_code == 200
+        view = response.json()
+    assert streets == {0, 1, 2, 3}
+
+
 def test_session_restores_across_store_instances(client: TestClient, tmp_path, monkeypatch):
     created = client.post(
         "/api/session",
@@ -183,6 +223,121 @@ def test_tuners_learn_and_resume_across_store_instances(client: TestClient, tmp_
     assert {seat: tuner.persistence_state() for seat, tuner in restored.tuners.items()} == {
         seat: tuner.persistence_state() for seat, tuner in original.tuners.items()
     }
+
+
+@pytest.mark.parametrize(
+    "agent_key",
+    [
+        "random", "heuristic", "tight_passive", "loose_aggressive", "opponent_model",
+        "bandit", "equity", "mcts", "ismcts",
+    ],
+)
+def test_each_adaptive_agent_resumes_learning_across_sessions(
+    tmp_path, monkeypatch, agent_key
+):
+    import poker.api.sessions as sessions
+    from poker.agents.equity_agent import EquityAgent
+    from poker.agents.ismcts import InformationSetMCTSAgent
+    from poker.agents.mcts import MCTSAgent
+
+    original_factory = sessions.create_agent
+
+    def fast_factory(key, variant):
+        agent = original_factory(key, variant)
+        if isinstance(agent, (MCTSAgent, InformationSetMCTSAgent)):
+            agent.iterations = 6
+        elif isinstance(agent, EquityAgent):
+            agent.samples = 8
+        return agent
+
+    monkeypatch.setattr(sessions, "create_agent", fast_factory)
+    original_path = tmp_path / "original.sqlite3"
+    original_store = SessionStore(original_path)
+    session = original_store.create(
+        "holdem", agent_keys=[agent_key, "random", "random"], seed=15
+    )
+
+    def finish_hand(current):
+        while not current.state.is_terminal:
+            legal = {action.kind.value for action in current.state.legal_actions()}
+            current.human_action("fold" if "fold" in legal else "check")
+            current.run_agent_turns()
+        current.settle_if_over()
+
+    def next_hand(current):
+        current.start_hand()
+        finish_hand(current)
+
+    original_store.update(session.id, finish_hand)
+    for _ in range(8):
+        original_store.update(session.id, next_hand)
+    before = original_store.get(session.id)
+    assert before.hands == 9
+    if 1 in before.tuners:
+        assert before.tuners[1].hands_observed == 9
+        assert len(before.tuners[1].persistence_state()["buffer"]) == 1
+        assert before.tuners[1].persistence_state()["applied"]
+    if agent_key == "opponent_model":
+        assert before.agents[1].learning_summary()["table"]
+    if agent_key == "bandit":
+        assert sum(
+            arm["hands"] for arm in before.agents[1].learning_summary()["table"].values()
+        ) > 0
+
+    duplicate = tmp_path / "duplicate.sqlite3"
+    shutil.copyfile(original_path, duplicate)
+    restored_store = SessionStore(duplicate)
+    original = before
+    for _ in range(8):
+        next_hand(original)
+        restored = restored_store.update(session.id, next_hand)
+        assert restored.view() == original.view()
+        assert restored.rng.getstate() == original.rng.getstate()
+        assert {
+            seat: agent.persistence_state() for seat, agent in restored.agents.items()
+        } == {
+            seat: agent.persistence_state() for seat, agent in original.agents.items()
+        }
+        assert {
+            seat: tuner.persistence_state() for seat, tuner in restored.tuners.items()
+        } == {
+            seat: tuner.persistence_state() for seat, tuner in original.tuners.items()
+        }
+    if 1 in original.tuners:
+        assert original.tuners[1].hands_observed == 17
+
+
+def test_bandit_selected_profile_survives_mid_hand_restore(tmp_path):
+    store = SessionStore(tmp_path / "original.sqlite3")
+    session = store.create(
+        "holdem", agent_keys=["random", "bandit", "random"], seed=7
+    )
+    assert not session.state.is_terminal
+    assert session.agents[2].persistence_state()["selected"] is not None
+    duplicate = tmp_path / "duplicate.sqlite3"
+    shutil.copyfile(tmp_path / "original.sqlite3", duplicate)
+    restored_store = SessionStore(duplicate)
+    assert restored_store.get(session.id).agents[2].persistence_state() == (
+        session.agents[2].persistence_state()
+    )
+
+    def finish_hand(current):
+        while not current.state.is_terminal:
+            legal = {action.kind.value for action in current.state.legal_actions()}
+            current.human_action("check" if "check" in legal else "call")
+            current.run_agent_turns()
+        current.settle_if_over()
+
+    original = session
+    finish_hand(original)
+    restored = restored_store.update(session.id, finish_hand)
+    assert restored.view() == original.view()
+    assert restored.rng.getstate() == original.rng.getstate()
+    assert restored.agents[2].persistence_state() == original.agents[2].persistence_state()
+    assert restored.agents[2].persistence_state()["selected"] is None
+    assert sum(
+        arm["hands"] for arm in restored.agents[2].learning_summary()["table"].values()
+    ) == 1
 
 
 def test_legacy_session_without_tuners_remains_loadable(client: TestClient, tmp_path):

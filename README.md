@@ -149,6 +149,43 @@ yalnizca belirtilen Kuhn kosullari ve rakipleri icindir.
 Kuhn ve Leduc yalnizca ic arastirma ve test altyapisinda bulunur; web arayuzunde
 ve API'de secilemez. Bu deney sonuclari Hold'em performansini gostermez.
 
+### Eslesmis Hold'em deney duzenegi
+
+Faz 4 icin `poker.match.experiment`, dagitimlari once JSON planina kaydeder ve
+ayni plani farkli kod surumlerinde calistirir. Her 96 elde 24 rol-koltuk
+permutasyonunun her biri dort button konumunda birer kez gorulur; button her
+elde ilerler. Her el/rol icin bagimsiz ajan RNG akisi kullanilir. Her tohum ve
+rakip karmasinda ajanlar ve adaptasyon durumlari yeniden baslatilir.
+
+Ornek (PowerShell; iki ayri karmayla, nihai esik icin 50 test tohumu):
+
+```powershell
+python -m poker.match.experiment plan --development-seeds (0..49) --test-seeds (1000..1049) --hands 1056 --opponents random heuristic tight_passive --opponents loose_aggressive opponent_model bandit --output plan.json
+python -m poker.match.experiment run --plan plan.json --split test --agent mcts --label baseline --output baseline.json
+# Yeni ajan surumunde ayni plan ve butceyle:
+python -m poker.match.experiment run --plan plan.json --split test --agent mcts --label candidate --output candidate.json
+python -m poker.match.experiment compare --baseline baseline.json --candidate candidate.json --output comparison.json
+```
+
+Plani ve baseline sonucunu surum degisikliginden once saklayin; her iki surumde
+bu deney modulunun ayni sozlesmesi bulunmalidir. Once `development` tohumlariyla
+gelistirip secimi sabitleyin, `test` tohumlarini yalniz nihai degerlendirmede
+kullanin. Kucuk denemelerde `--hands 96` ve her grupta iki tohum kullanilabilir;
+bunlar kabul kaniti degildir. Her karma sirali uc ayri rol belirtir; tekrar
+edilen ajan tipleri de ayri orneklerdir.
+
+Sonuclar plan ozeti, kaynak commit/degisiklik ve Python kodu ozeti, Python/ortam,
+butce, her tohumdaki getiri, sifir toplam, pozisyon sayimlari ve karar suresi
+bilgilerini icerir. Karsilastirma eslesmis tohum ortalamalarinin varyans ve
+normal yaklasimli %95 GA'sini, karma bazinda sonuclari ve karar maliyetlerini
+raporlar. Yalniz test grubu, en az 50 tohum ve en az 1000 el ile Faz 4
+esikleri degerlendirilir. 1056, 1000'i asan ilk tam 96 ellik blok sayisidir.
+GA'lar coklu karsilastirmaya gore duzeltilmez; ozellikle az tohumda normal
+yaklasim ve genellenebilirlik sinirlidir. Sabit dengeli siralama zaman/sira
+etkilerini ortadan kaldirmaz. Zamanlar ortamdan etkilenir.
+Farkin ajana atfedilmesi icin rakip ve motor degisiklikleri de kontrol edilmelidir;
+ayni seed farkli karar veya adaptasyon yollarini ayni yapmaz.
+
 ### Texas Hold'em akisi
 
 ```

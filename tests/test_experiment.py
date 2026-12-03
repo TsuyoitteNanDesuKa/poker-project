@@ -1,0 +1,178 @@
+"""Paired Hold'em experiment contract."""
+
+import copy
+import random
+
+import pytest
+
+from poker.agents.random_agent import RandomAgent
+from poker.core.cards import Card, Suit
+from poker.core.engine import Deal
+from poker.core.games import KUHN
+from poker.match import experiment
+from poker.match.metrics import confidence_interval_95
+from poker.match.runner import play_hand
+
+
+@pytest.fixture
+def plan():
+    return experiment.create_plan(
+        [1, 2], [11, 12], 96, [["random", "random", "random"]]
+    )
+
+
+def test_plan_balances_each_role_button_and_permutation(plan):
+    result = experiment.run_plan(plan, "development", "random", "baseline")
+    assert [deal["button"] for deal in plan["deals"]["1"]] == list(range(4)) * 24
+    for row in result["runs"]:
+        assert row["seat_counts"] == [[24] * 4] * 4
+        assert row["relative_button_counts"] == [[24] * 4] * 4
+        assert row["permutation_button_counts"] == [[1] * 4] * 24
+        assert sum(row["net"]) == pytest.approx(0)
+        assert row["decisions"] > 0
+
+
+def test_paired_deals_survive_different_random_consumption_and_reproduce(plan, monkeypatch):
+    original_factory = experiment.create_agent
+    original_play_hand = experiment.play_hand
+    dealt = []
+    tuners = []
+    original_tuner = experiment.bind_tuner
+    noisy = False
+
+    class NoisyAgent(RandomAgent):
+        def act(self, state, player, rng):
+            for _ in range(37):
+                rng.random()
+            return super().act(state, player, rng)
+
+    def bind(agent):
+        tuner = original_tuner(agent)
+        tuners.append(tuner)
+        return tuner
+
+    def record(*args, **kwargs):
+        dealt.append(experiment._encode_deal(kwargs["deal"]))
+        return original_play_hand(*args, **kwargs)
+
+    # Apply the noisy implementation only to the first role of each fresh table.
+    role_index = 0
+
+    def create(key, variant):
+        nonlocal role_index
+        target = role_index % 4 == 0
+        role_index += 1
+        return NoisyAgent() if noisy and target else original_factory(key, variant)
+
+    monkeypatch.setattr(experiment, "create_agent", create)
+    monkeypatch.setattr(experiment, "bind_tuner", bind)
+    monkeypatch.setattr(experiment, "play_hand", record)
+    first = experiment.run_plan(plan, "development", "random", "before")
+    first_deals = dealt[:]
+    dealt.clear()
+    noisy = True
+    changed = experiment.run_plan(plan, "development", "random", "after")
+    assert dealt == first_deals
+    assert any(a["trace_sha256"] != b["trace_sha256"]
+               for a, b in zip(first["runs"], changed["runs"]))
+    assert all(tuner is not None and tuner.hands_observed == 96 for tuner in tuners)
+    noisy = False
+    repeated = experiment.run_plan(plan, "development", "random", "repeat")
+    for first_row, repeated_row in zip(first["runs"], repeated["runs"]):
+        assert first_row["trace_sha256"] == repeated_row["trace_sha256"]
+        assert first_row["net"] == repeated_row["net"]
+
+
+def test_compare_uses_paired_seed_means_and_rejects_mismatches(plan):
+    baseline = experiment.run_plan(plan, "development", "random", "before")
+    candidate = copy.deepcopy(baseline)
+    candidate["label"] = "after"
+    for row, difference in zip(candidate["runs"], [0.2, 0.4]):
+        row["ev_per_hand"] += difference
+        row["net"][0] += difference * 96
+        row["net"][1] -= difference * 96
+    report = experiment.compare_runs(baseline, candidate)
+    assert report["overall"]["mean_difference"] == pytest.approx(0.3)
+    assert report["overall"]["variance"] == pytest.approx(0.02)
+    assert report["overall"]["ci95"] == pytest.approx(confidence_interval_95([0.2, 0.4]))
+    assert report["acceptance"] == "insufficient"
+    candidate["budgets"]["search_iterations"] += 1
+    with pytest.raises(ValueError, match="budgets"):
+        experiment.compare_runs(baseline, candidate)
+    candidate["budgets"] = baseline["budgets"]
+    candidate["runs"][0]["permutation_button_counts"][0][0] = 0
+    with pytest.raises(ValueError, match="balance"):
+        experiment.compare_runs(baseline, candidate)
+
+
+def test_acceptance_requires_test_split_all_mix_thresholds_and_sample_size(plan):
+    template = experiment.run_plan(plan, "development", "random", "baseline")
+    template["split"] = "test"
+    template["hands"] = 1056
+    template["seeds"] = list(range(50))
+    template["opponents"] *= 2
+    template["runs"] = []
+    for mix in range(2):
+        for seed in template["seeds"]:
+            template["runs"].append({
+                "mix_index": mix,
+                "seed": seed,
+                "net": [0.0] * 4,
+                "ev_per_hand": 0.0,
+                "seat_counts": [[264] * 4] * 4,
+                "relative_button_counts": [[264] * 4] * 4,
+                "permutation_button_counts": [[11] * 4] * 24,
+                "decisions": 1,
+                "mean_decision_ms": 1.0,
+                "p95_decision_ms": 1.0,
+                "elapsed_seconds": 1.0,
+            })
+    candidate = copy.deepcopy(template)
+    for row in candidate["runs"]:
+        difference = 0.2 if row["mix_index"] == 0 else 0.1
+        row["net"][0] = difference * 1056
+        row["net"][1] = -difference * 1056
+        row["ev_per_hand"] = difference
+    report = experiment.compare_runs(template, candidate)
+    assert report["overall"]["mean_difference"] == pytest.approx(0.15)
+    assert report["acceptance"] == "pass"
+    for row in candidate["runs"]:
+        if row["mix_index"] == 1:
+            row["net"][0] = -0.06 * 1056
+            row["net"][1] = 0.06 * 1056
+            row["ev_per_hand"] = -0.06
+    assert experiment.compare_runs(template, candidate)["acceptance"] == "fail"
+
+
+@pytest.mark.parametrize(
+    "development,test,hands,opponents",
+    [
+        ([1, 1], [2, 3], 96, [["random"] * 3]),
+        ([1, 2], [2, 3], 96, [["random"] * 3]),
+        ([1, 2], [3, 4], 1000, [["random"] * 3]),
+        ([1, 2], [3, 4], 96, [["random"] * 2]),
+        ([1, 2], [3, 4], 96, [["cfr"] * 3]),
+    ],
+)
+def test_invalid_plans_are_rejected(development, test, hands, opponents):
+    with pytest.raises(ValueError):
+        experiment.create_plan(development, test, hands, opponents)
+
+
+def test_modified_plan_is_rejected(plan):
+    plan["deals"]["1"][0]["button"] = 1
+    with pytest.raises(ValueError, match="plan differs"):
+        experiment.run_plan(plan, "development", "random", "invalid")
+
+
+def test_play_hand_rejects_conflicting_or_invalid_deal_inputs():
+    rng = random.Random(1)
+    deal = KUHN.initial_state(rng).deal
+    agents = (RandomAgent(), RandomAgent())
+    with pytest.raises(ValueError, match="button"):
+        play_hand(KUHN, agents, rng, button=0, deal=deal)
+    with pytest.raises(ValueError, match="random generator"):
+        play_hand(KUHN, agents, rng, deal=deal, agent_rngs=[rng])
+    invalid = Deal(private=deal.private, public=(Card(2, Suit.SPADES),))
+    with pytest.raises(ValueError, match="deal does not match"):
+        play_hand(KUHN, agents, rng, deal=invalid)
