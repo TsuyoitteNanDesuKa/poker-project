@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import random
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
 from poker.agents.base import BaseAgent
@@ -51,6 +51,7 @@ def play_hand(
     deal: Deal | None = None,
     agent_rngs: Sequence[random.Random] | None = None,
     decision_times: list[list[float]] | None = None,
+    decision_observer: Callable[[LimitPokerState, int, random.Random], None] | None = None,
 ) -> tuple[LimitPokerState, HandRecord]:
     """Bir eli oynatir; ajan ciktisinin yasal oldugunu dogrular."""
     if len(agents) != game.num_players:
@@ -81,6 +82,8 @@ def play_hand(
             raise RuntimeError("el makul adimda bitmedi; motor hatasi olabilir")
         player = state.current_player()
         action_rng = agent_rngs[player] if agent_rngs is not None else rng
+        if decision_observer is not None:
+            decision_observer(state, player, action_rng)
         if decision_times is None:
             action = agents[player].act(state, player, action_rng)
         else:

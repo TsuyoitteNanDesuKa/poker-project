@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import itertools
 import json
@@ -20,7 +21,8 @@ from poker.agents.ismcts import InformationSetMCTSAgent
 from poker.agents.mcts import MCTSAgent
 from poker.agents.tuning import bind_tuner
 from poker.core.cards import Card, Suit
-from poker.core.engine import Deal
+from poker.core.actions import Action, ActionKind
+from poker.core.engine import Deal, LimitPokerState
 from poker.core.games import HOLDEM
 from poker.match.metrics import confidence_interval_95
 from poker.match.runner import play_hand
@@ -112,6 +114,17 @@ def _p95(values: list[float]) -> float:
     return sorted(values)[math.ceil(len(values) * 0.95) - 1]
 
 
+def _configure_agent(key: str, search_iterations: int, equity_samples: int):
+    agent = create_agent(key, "holdem")
+    agent.set_adaptive(True)
+    if isinstance(agent, (MCTSAgent, InformationSetMCTSAgent)):
+        agent.iterations = search_iterations
+    elif isinstance(agent, EquityAgent):
+        agent.samples = equity_samples
+    tuner = bind_tuner(agent)
+    return agent, tuner
+
+
 def _source() -> dict:
     root = Path(__file__).resolve().parents[3]
 
@@ -140,6 +153,7 @@ def run_plan(
     search_iterations: int = 120,
     equity_samples: int = 60,
     adapt_window: int = 8,
+    capture_decisions: int = 0,
 ) -> dict:
     """Run one variant; identical plans supply identical deals and role RNGs."""
     _validate_plan(plan)
@@ -151,28 +165,28 @@ def run_plan(
         raise ValueError("label must not be empty")
     if search_iterations < 1 or equity_samples < 1 or adapt_window < 2:
         raise ValueError("invalid agent budget or adaptation window")
+    if capture_decisions < 0:
+        raise ValueError("capture_decisions cannot be negative")
     seeds = plan[f"{split}_seeds"]
     runs = []
     for mix_index, mix in enumerate(plan["opponents"]):
         for seed in seeds:
-            agents = [create_agent(key, "holdem") for key in [agent_key, *mix]]
-            tuners = []
-            for agent in agents:
-                agent.set_adaptive(True)
-                if isinstance(agent, (MCTSAgent, InformationSetMCTSAgent)):
-                    agent.iterations = search_iterations
-                elif isinstance(agent, EquityAgent):
-                    agent.samples = equity_samples
-                tuner = bind_tuner(agent)
+            configured = [
+                _configure_agent(key, search_iterations, equity_samples)
+                for key in [agent_key, *mix]
+            ]
+            agents = [item[0] for item in configured]
+            tuners = [item[1] for item in configured]
+            for tuner in tuners:
                 if tuner is not None:
                     tuner.window = adapt_window
-                tuners.append(tuner)
             net = [0.0] * 4
             seats = [[0] * 4 for _ in range(4)]
             buttons = [[0] * 4 for _ in range(4)]
             permutations = [[0] * 4 for _ in PERMUTATIONS]
             target_times: list[float] = []
             trace = hashlib.sha256()
+            scenarios = []
             unused_rng = random.Random(0)
             started = time.perf_counter()
             for hand, encoded in enumerate(plan["deals"][str(seed)]):
@@ -186,10 +200,34 @@ def run_plan(
                     for role in order
                 )
                 timings: list[list[float]] = [[] for _ in range(4)]
+                target_seat = order.index(0)
+
+                def capture(state: LimitPokerState, player: int, rng: random.Random) -> None:
+                    if player != target_seat or len(scenarios) >= capture_decisions:
+                        return
+                    scenarios.append({
+                        "mix_index": mix_index,
+                        "seed": seed,
+                        "hand": hand,
+                        "player": player,
+                        "deal": encoded,
+                        "history": [[action.kind.value, action.amount] for action in state.history],
+                        "rng": rng.getstate(),
+                        "agent_state": copy.deepcopy(agents[0].persistence_state()),
+                        "tuner_state": (
+                            copy.deepcopy(tuners[0].persistence_state())
+                            if tuners[0] is not None else None
+                        ),
+                    })
+
+                previous_count = len(scenarios)
                 _, record = play_hand(
                     HOLDEM, seated, unused_rng, deal=deal,
                     agent_rngs=rngs, decision_times=timings,
+                    decision_observer=capture if capture_decisions else None,
                 )
+                for scenario in scenarios[previous_count:]:
+                    scenario["original_action"] = record.actions[len(scenario["history"])]["action"]
                 trace.update(json.dumps(
                     [record.actions, record.returns], sort_keys=True
                 ).encode("utf-8"))
@@ -215,6 +253,7 @@ def run_plan(
                 "decisions": len(target_times),
                 "mean_decision_ms": statistics.fmean(target_times) * 1000,
                 "p95_decision_ms": _p95(target_times) * 1000,
+                "scenarios": scenarios,
             })
     return {
         "version": VERSION,
@@ -311,14 +350,20 @@ def compare_runs(baseline: dict, candidate: dict) -> dict:
         }
 
     mixes = [
-        {"opponents": mix, **summary(differences[index])}
+        {
+            "opponents": mix,
+            **summary(differences[index]),
+            "paired_differences": differences[index],
+        }
         for index, mix in enumerate(baseline["opponents"])
     ]
     overall_summary = summary(overall)
+    overall_summary["paired_differences"] = overall
     eligible = (
         baseline["split"] == "test"
         and len(baseline["seeds"]) >= 50
         and baseline["hands"] >= 1000
+        and baseline["agent"] == candidate["agent"]
     )
     passed = (
         overall_summary["mean_difference"] >= 0.05
@@ -339,13 +384,151 @@ def compare_runs(baseline: dict, candidate: dict) -> dict:
         "baseline_cost": costs(baseline),
         "candidate_cost": costs(candidate),
         "acceptance": "pass" if eligible and passed else "fail" if eligible else "insufficient",
+        "acceptance_requirements": {
+            "test_split": baseline["split"] == "test",
+            "at_least_50_seeds": len(baseline["seeds"]) >= 50,
+            "at_least_1000_hands": baseline["hands"] >= 1000,
+            "same_agent_key": baseline["agent"] == candidate["agent"],
+        },
         "limitations": [
             "Confidence intervals are unadjusted for multiple opponent mixes.",
             "Equal seeds do not imply identical actions or learning trajectories.",
             "Attribution to the target agent assumes other source changes are controlled.",
             "Normal intervals are approximate, especially with few seeds.",
             "The fixed balanced schedule does not eliminate time-order effects.",
+            "Different agent types are exploratory comparisons, not version acceptance.",
             "Decision timings are wall-clock observations and may vary between runs.",
+        ],
+    }
+
+
+def replay_decisions(
+    result: dict, agent_key: str, label: str, state_mode: str = "captured"
+) -> dict:
+    """Evaluate captured decisions with restored or fresh agent state."""
+    if result["version"] != VERSION:
+        raise ValueError("unsupported experiment result")
+    if agent_key not in agent_catalog("holdem"):
+        raise ValueError(f"unsupported Hold'em agent: {agent_key}")
+    if not label.strip():
+        raise ValueError("label must not be empty")
+    if state_mode not in ("captured", "fresh"):
+        raise ValueError("state_mode must be captured or fresh")
+    if state_mode == "captured" and agent_key != result["agent"]:
+        raise ValueError("captured agent state requires the same agent key")
+    scenarios = [scenario for row in result["runs"] for scenario in row.get("scenarios", [])]
+    if not scenarios:
+        raise ValueError("no captured decisions; rerun with --capture-decisions")
+    budgets = result["budgets"]
+    decisions = []
+    for scenario in scenarios:
+        game_state = HOLDEM.state_from_deal(
+            _decode_deal(scenario["deal"]),
+            tuple(Action(ActionKind(kind), amount) for kind, amount in scenario["history"]),
+        )
+        player = scenario["player"]
+        if game_state.is_terminal or game_state.current_player() != player:
+            raise ValueError("captured decision is not a valid turn")
+        agent, tuner = _configure_agent(
+            agent_key, budgets["search_iterations"], budgets["equity_samples"]
+        )
+        agent.set_opponent("table")
+        if tuner is not None:
+            tuner.window = budgets["adapt_window"]
+        if state_mode == "captured":
+            agent.restore_persistence_state(scenario["agent_state"])
+            if (tuner is None) != (scenario["tuner_state"] is None):
+                raise ValueError("captured tuner does not match replay agent")
+            if tuner is not None:
+                tuner.restore_persistence_state(scenario["tuner_state"])
+        saved = scenario["rng"]
+        rng = random.Random()
+        rng.setstate((saved[0], tuple(saved[1]), saved[2]))
+        action = agent.act(game_state, player, rng)
+        if action not in game_state.legal_actions():
+            raise ValueError(f"{agent_key} returned an illegal action in replay")
+        decisions.append({
+            "scenario_sha256": _digest(scenario),
+            "action": action.code,
+            "original_action": scenario["original_action"],
+            "state": game_state.describe(viewer=player),
+            "mix_index": scenario["mix_index"],
+            "seed": scenario["seed"],
+            "hand": scenario["hand"],
+            "player": player,
+        })
+    return {
+        "version": VERSION,
+        "scenario_sha256": _digest(scenarios),
+        "plan_sha256": result["plan_sha256"],
+        "split": result["split"],
+        "scenario_source": result["source"],
+        "source": _source(),
+        "python": platform.python_version(),
+        "budgets": budgets,
+        "agent": agent_key,
+        "state_mode": state_mode,
+        "label": label,
+        "decisions": decisions,
+    }
+
+
+def compare_decisions(baseline: dict, candidate: dict) -> dict:
+    """Report behavioral differences; a disagreement is not a correctness verdict."""
+    for key in (
+        "version", "scenario_sha256", "plan_sha256", "split", "budgets", "python",
+        "state_mode",
+    ):
+        if baseline[key] != candidate[key]:
+            raise ValueError(f"decision replay mismatch: {key}")
+    if baseline["version"] != VERSION:
+        raise ValueError("unsupported decision replay version")
+    before = baseline["decisions"]
+    after = candidate["decisions"]
+    if not before or len(before) != len(after):
+        raise ValueError("missing or unequal decision replay records")
+    differences = []
+    for left, right in zip(before, after, strict=True):
+        for key in (
+            "scenario_sha256", "state", "mix_index", "seed", "hand", "player",
+            "original_action",
+        ):
+            if left[key] != right[key]:
+                raise ValueError(f"decision scenario mismatch: {key}")
+        if left["action"] != right["action"]:
+            differences.append({
+                "mix_index": left["mix_index"],
+                "seed": left["seed"],
+                "hand": left["hand"],
+                "player": left["player"],
+                "state": left["state"],
+                "baseline_action": left["action"],
+                "candidate_action": right["action"],
+            })
+    return {
+        "baseline": baseline["label"],
+        "candidate": candidate["label"],
+        "baseline_agent": baseline["agent"],
+        "candidate_agent": candidate["agent"],
+        "scenario_sha256": baseline["scenario_sha256"],
+        "scenario_source": baseline["scenario_source"],
+        "baseline_source": baseline["source"],
+        "candidate_source": candidate["source"],
+        "decisions": len(before),
+        "state_mode": baseline["state_mode"],
+        "different_decisions": len(differences),
+        "difference_rate": len(differences) / len(before),
+        "differences": differences,
+        "limitations": [
+            (
+                "Captured state is restored independently at each decision; replay is not a full match."
+                if baseline["state_mode"] == "captured" else
+                "Each decision starts with a fresh agent and tuner; learned table state is not replayed."
+            ),
+            "Captured decisions are the first target decisions per run and are not representative.",
+            "Equal random generator states do not couple different algorithms' random draws.",
+            "A different decision is not necessarily an error or evidence of stronger play.",
+            "Both implementations can share a defect; game rules and independent oracles still apply.",
         ],
     }
 
@@ -375,11 +558,22 @@ def main() -> None:
     run_parser.add_argument("--search-iterations", type=int, default=120)
     run_parser.add_argument("--equity-samples", type=int, default=60)
     run_parser.add_argument("--adapt-window", type=int, default=8)
+    run_parser.add_argument("--capture-decisions", type=int, default=0)
     run_parser.add_argument("--output", type=Path, required=True)
     compare_parser = commands.add_parser("compare")
     compare_parser.add_argument("--baseline", type=Path, required=True)
     compare_parser.add_argument("--candidate", type=Path, required=True)
     compare_parser.add_argument("--output", type=Path, required=True)
+    replay_parser = commands.add_parser("replay-decisions")
+    replay_parser.add_argument("--result", type=Path, required=True)
+    replay_parser.add_argument("--agent", required=True)
+    replay_parser.add_argument("--label", required=True)
+    replay_parser.add_argument("--state-mode", choices=("captured", "fresh"), default="captured")
+    replay_parser.add_argument("--output", type=Path, required=True)
+    decisions_parser = commands.add_parser("compare-decisions")
+    decisions_parser.add_argument("--baseline", type=Path, required=True)
+    decisions_parser.add_argument("--candidate", type=Path, required=True)
+    decisions_parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "plan":
         result = create_plan(args.development_seeds, args.test_seeds, args.hands, args.opponents)
@@ -387,9 +581,14 @@ def main() -> None:
         result = run_plan(
             _read(args.plan), args.split, args.agent, args.label,
             args.search_iterations, args.equity_samples, args.adapt_window,
+            args.capture_decisions,
         )
-    else:
+    elif args.command == "compare":
         result = compare_runs(_read(args.baseline), _read(args.candidate))
+    elif args.command == "replay-decisions":
+        result = replay_decisions(_read(args.result), args.agent, args.label, args.state_mode)
+    else:
+        result = compare_decisions(_read(args.baseline), _read(args.candidate))
     _write(args.output, result)
 
 

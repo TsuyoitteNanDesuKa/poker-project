@@ -6,6 +6,7 @@ import random
 import pytest
 
 from poker.agents.random_agent import RandomAgent
+from poker.agents.heuristic import HeuristicAgent
 from poker.core.cards import Card, Suit
 from poker.core.engine import Deal
 from poker.core.games import KUHN
@@ -142,6 +143,87 @@ def test_acceptance_requires_test_split_all_mix_thresholds_and_sample_size(plan)
             row["net"][1] = 0.06 * 1056
             row["ev_per_hand"] = -0.06
     assert experiment.compare_runs(template, candidate)["acceptance"] == "fail"
+    candidate["agent"] = "heuristic"
+    assert experiment.compare_runs(template, candidate)["acceptance"] == "insufficient"
+
+
+def test_back_to_back_replays_identical_scenarios_and_reports_differences(plan):
+    baseline = experiment.run_plan(
+        plan, "development", "random", "capture", capture_decisions=8
+    )
+    assert all(len(row["scenarios"]) == 8 for row in baseline["runs"])
+    before = experiment.replay_decisions(baseline, "random", "before")
+    repeated = experiment.replay_decisions(baseline, "random", "repeat")
+    identical = experiment.compare_decisions(before, repeated)
+    assert identical["decisions"] == 16
+    assert identical["different_decisions"] == 0
+    assert all(row["action"] == row["original_action"] for row in before["decisions"])
+    with pytest.raises(ValueError, match="same agent"):
+        experiment.replay_decisions(baseline, "tight_passive", "after")
+    fresh_before = experiment.replay_decisions(baseline, "random", "fresh before", "fresh")
+    after = experiment.replay_decisions(baseline, "tight_passive", "after", "fresh")
+    report = experiment.compare_decisions(fresh_before, after)
+    assert report["different_decisions"] > 0
+    assert len(report["differences"]) == report["different_decisions"]
+    for example in report["differences"]:
+        assert example["baseline_action"] != example["candidate_action"]
+        legal = {action["code"] for action in example["state"]["legal_actions"]}
+        assert {example["baseline_action"], example["candidate_action"]} <= legal
+        assert all(
+            cards == [None, None]
+            for seat, cards in enumerate(example["state"]["private"])
+            if seat != example["player"]
+        )
+    altered = copy.deepcopy(after)
+    altered["decisions"][0]["scenario_sha256"] = "wrong"
+    with pytest.raises(ValueError, match="scenario"):
+        experiment.compare_decisions(fresh_before, altered)
+    with pytest.raises(ValueError, match="captured"):
+        experiment.replay_decisions(
+            experiment.run_plan(plan, "development", "random", "uncaptured"),
+            "random", "uncaptured",
+        )
+
+
+@pytest.mark.parametrize("key", ["heuristic", "opponent_model", "bandit", "mcts"])
+def test_captured_learned_state_reproduces_original_decision(plan, key):
+    baseline = experiment.run_plan(
+        plan, "development", key, "capture", search_iterations=6, capture_decisions=40
+    )
+    snapshots = [scenario for row in baseline["runs"] for scenario in row["scenarios"]]
+    if key != "bandit":
+        assert any(scenario["tuner_state"]["hands"] >= 8 for scenario in snapshots)
+    if key == "bandit":
+        assert any(
+            arm["count"] > 0
+            for scenario in snapshots
+            for arms in scenario["agent_state"]["arms"].values()
+            for arm in arms.values()
+        )
+    replay = experiment.replay_decisions(baseline, key, "replay")
+    assert all(row["action"] == row["original_action"] for row in replay["decisions"])
+
+
+def test_changed_version_is_compared_on_captured_adaptive_state(plan, monkeypatch):
+    baseline = experiment.run_plan(
+        plan, "development", "heuristic", "baseline", capture_decisions=40
+    )
+    before = experiment.replay_decisions(baseline, "heuristic", "before")
+    original_factory = experiment.create_agent
+
+    class ChangedHeuristic(HeuristicAgent):
+        def act(self, state, player, rng):
+            return state.legal_actions()[-1]
+
+    def create(key, variant):
+        return ChangedHeuristic() if key == "heuristic" else original_factory(key, variant)
+
+    monkeypatch.setattr(experiment, "create_agent", create)
+    after = experiment.replay_decisions(baseline, "heuristic", "after")
+    report = experiment.compare_decisions(before, after)
+    assert report["state_mode"] == "captured"
+    assert report["different_decisions"] > 0
+    assert report["decisions"] == 80
 
 
 @pytest.mark.parametrize(

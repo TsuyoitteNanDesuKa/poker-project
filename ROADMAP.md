@@ -228,6 +228,10 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    tasiyabilecegini belirt; tekil karar farkini otomatik hata sayma.
    **Kabul:** Faz 4 esikleri ve karma bazli belirsizlik raporlanir;
    davranis farklarina incelenebilir ornekler eklenir.
+   Altyapi: [deney kullanimi](README.md#back-to-back-karar-incelemesi).
+   [Farkli ajan tipleriyle kesif karsilastirmasi](docs/AB_BACK_TO_BACK_EXPLORATION.md)
+   ayni ajanin eski/yeni surumune iliskin kabul kaniti degildir; gercek surum
+   karsilastirmasi halen aciktir.
 6. [ ] **Veri kumesi ve ML adayi** (3.1-3.4, 5.1): Lisansi ve kaynagi
    belirli, tercihen sentetik poker verisi uret; bilgiler oyuncunun gorusuyle
    sinirli olsun, gizli kart sizintisi ve veri bolumleri arasi el/oturum

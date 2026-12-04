@@ -178,13 +178,40 @@ Sonuclar plan ozeti, kaynak commit/degisiklik ve Python kodu ozeti, Python/ortam
 butce, her tohumdaki getiri, sifir toplam, pozisyon sayimlari ve karar suresi
 bilgilerini icerir. Karsilastirma eslesmis tohum ortalamalarinin varyans ve
 normal yaklasimli %95 GA'sini, karma bazinda sonuclari ve karar maliyetlerini
-raporlar. Yalniz test grubu, en az 50 tohum ve en az 1000 el ile Faz 4
+raporlar. Yalniz ayni ajan anahtari, test grubu, en az 50 tohum ve en az 1000 el ile Faz 4
 esikleri degerlendirilir. 1056, 1000'i asan ilk tam 96 ellik blok sayisidir.
 GA'lar coklu karsilastirmaya gore duzeltilmez; ozellikle az tohumda normal
 yaklasim ve genellenebilirlik sinirlidir. Sabit dengeli siralama zaman/sira
 etkilerini ortadan kaldirmaz. Zamanlar ortamdan etkilenir.
 Farkin ajana atfedilmesi icin rakip ve motor degisiklikleri de kontrol edilmelidir;
 ayni seed farkli karar veya adaptasyon yollarini ayni yapmaz.
+
+#### Back-to-back karar incelemesi
+
+Istenirse baseline kosusunda her tohum/karmadan ilk N hedef ajan karari
+`--capture-decisions 8` ile kaydedilir. Bu kayitlar **tum gizli kartlari ve RNG
+durumunu** icerir; guvenilir yerel dosya olarak koruyun. Ardindan ayni kayitlar
+iki surumde de tekrar oynatilir:
+
+```powershell
+python -m poker.match.experiment replay-decisions --result baseline.json --agent mcts --label baseline --output decisions-before.json
+# Yeni ajan surumunde ayni baseline.json ile:
+python -m poker.match.experiment replay-decisions --result baseline.json --agent mcts --label candidate --output decisions-after.json
+python -m poker.match.experiment compare-decisions --baseline decisions-before.json --candidate decisions-after.json --output decision-comparison.json
+```
+
+Varsayilan `captured` modunda her kararda kaydedilmis ajan ve tuner durumu,
+masa gecmisi ve RNG geri yuklenir. Iki surumun ayni ajan anahtarina ve uyumlu
+durum semasina sahip olmasi gerekir; uyumsuzluk hata olarak bildirilir.
+Bu tek tek kararlarin karsilastirmasidir, yeni surumun tum ogrenme yolunu
+canlandirmaz. `--state-mode fresh` ile farkli ajan tipleri yeni ajan/tuner
+durumlariyla incelenebilir; ogrenilmis masa durumu bu modda aktarilmaz.
+Ilk N karar secimi taraflidir;
+ornekler tum sokaklarin veya karar dagiliminin temsili sayilmaz. Rapor gorunen
+durumu, yasal aksiyonlari ve farkli karar orneklerini sunar; tekil fark hata ya
+da guc kaniti degildir ve iki surum ortak hata tasiyabilir. Farkli ajan
+anahtarlariyla A/B veya back-to-back yapilabilir ama bu, ayni ajanin eski/yeni
+surum kabul testi degildir ve A/B kabul durumu `insufficient` kalir.
 
 ### Texas Hold'em akisi
 
