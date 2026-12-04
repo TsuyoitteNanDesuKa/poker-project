@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+import random
 
-from poker.core.actions import Action
+from poker.agents import create_agent
+from poker.agents.equity_agent import EquityAgent
+from poker.agents.ismcts import InformationSetMCTSAgent
+from poker.agents.mcts import MCTSAgent
+from poker.core.actions import Action, ActionKind
 from poker.core.engine import Deal, LimitPoker, LimitPokerState
 
 
@@ -59,3 +64,35 @@ def terminal_states(game: LimitPoker, deal: Deal) -> list[LimitPokerState]:
 
 def history_of(state: LimitPokerState) -> tuple[Action, ...]:
     return state.history
+
+
+HOLDEM_AGENTS = (
+    "random", "heuristic", "tight_passive", "loose_aggressive",
+    "opponent_model", "bandit", "equity", "mcts", "ismcts",
+)
+
+
+def fast_holdem_agent(key):
+    agent = create_agent(key, "holdem")
+    if isinstance(agent, (MCTSAgent, InformationSetMCTSAgent)):
+        agent.iterations = 6
+    elif isinstance(agent, EquityAgent):
+        agent.samples = 8
+    return agent
+
+
+def holdem_street_states():
+    from poker.core.games import HOLDEM
+
+    state = HOLDEM.initial_state(random.Random(37), button=0)
+    states = []
+    for street in range(4):
+        assert state.round_index == street
+        states.append(state)
+        while not state.is_terminal and state.round_index == street:
+            action = next(
+                action for action in state.legal_actions()
+                if action.kind in (ActionKind.CHECK, ActionKind.CALL)
+            )
+            state = state.apply(action)
+    return states

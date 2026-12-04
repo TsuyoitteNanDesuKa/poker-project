@@ -5,7 +5,6 @@ import random
 
 import pytest
 
-from poker.agents import create_agent
 from poker.agents.bandit import BanditAgent
 from poker.agents.equity_agent import EquityAgent
 from poker.agents.heuristic import HeuristicAgent
@@ -14,25 +13,13 @@ from poker.agents.mcts import MCTSAgent
 from poker.agents.opponent_model import OpponentModelAgent
 from poker.agents.random_agent import RandomAgent
 from poker.agents.tuning import bind_tuner
-from poker.core.actions import Action, ActionKind
+from poker.core.actions import Action
 from poker.core.engine import Deal
 from poker.core.games import HOLDEM
+from tests.helpers import HOLDEM_AGENTS, fast_holdem_agent, holdem_street_states
 
 
-AGENTS = (
-    "random", "heuristic", "tight_passive", "loose_aggressive",
-    "opponent_model", "bandit", "equity", "mcts", "ismcts",
-)
-TUNABLE_AGENTS = tuple(key for key in AGENTS if key != "bandit")
-
-
-def _fast_agent(key):
-    agent = create_agent(key, "holdem")
-    if isinstance(agent, (MCTSAgent, InformationSetMCTSAgent)):
-        agent.iterations = 6
-    elif isinstance(agent, EquityAgent):
-        agent.samples = 8
-    return agent
+TUNABLE_AGENTS = tuple(key for key in HOLDEM_AGENTS if key != "bandit")
 
 
 def _parameters(agent):
@@ -52,7 +39,7 @@ def _parameters(agent):
 
 @pytest.mark.parametrize("key", TUNABLE_AGENTS)
 def test_agent_tuner_windows_bounds_and_continued_learning(key):
-    agent = _fast_agent(key)
+    agent = fast_holdem_agent(key)
     tuner = bind_tuner(agent)
     assert tuner is not None
     initial = tuner.snapshot()
@@ -122,21 +109,6 @@ def test_bandit_returns_to_previous_opponent_and_continues_updating():
     assert sum(arm["hands"] for arm in agent.learning_summary()["second"].values()) == 1
 
 
-def _street_states():
-    state = HOLDEM.initial_state(random.Random(37), button=0)
-    states = []
-    for street in range(4):
-        assert state.round_index == street
-        states.append(state)
-        while not state.is_terminal and state.round_index == street:
-            action = next(
-                action for action in state.legal_actions()
-                if action.kind in (ActionKind.CHECK, ActionKind.CALL)
-            )
-            state = state.apply(action)
-    return states
-
-
 def _change_hidden_cards(state, player):
     visible = set(state.hole_cards(player) + state.revealed_public_cards)
     remaining = iter(card for card in reversed(state.rules.deck) if card not in visible)
@@ -152,9 +124,9 @@ def _change_hidden_cards(state, player):
     return state.game.state_from_deal(deal, state.history)
 
 
-@pytest.mark.parametrize("key", AGENTS)
+@pytest.mark.parametrize("key", HOLDEM_AGENTS)
 def test_adapted_agents_ignore_hidden_cards_on_every_street(key):
-    agent = _fast_agent(key)
+    agent = fast_holdem_agent(key)
     agent.set_adaptive(True)
     agent.set_opponent("table")
     tuner = bind_tuner(agent)
@@ -164,11 +136,11 @@ def test_adapted_agents_ignore_hidden_cards_on_every_street(key):
     for _ in range(4):
         agent.observe_opponent_action(Action.fold(), "table")
     if isinstance(agent, BanditAgent):
-        state = _street_states()[0]
+        state = holdem_street_states()[0]
         agent.act(state, state.current_player(), random.Random(1))
         agent.observe_result(1.0)
 
-    for state in _street_states():
+    for state in holdem_street_states():
         player = state.current_player()
         changed = _change_hidden_cards(state, player)
         assert state.deal != changed.deal

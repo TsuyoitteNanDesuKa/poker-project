@@ -67,7 +67,7 @@ Esikler test hedefidir; mevcut sistemin bunlari sagladigi anlamina gelmez.
 | R6 / orta | Rakip degisimi veya odul gurultusu adaptasyonu bozar; ajan gelistirici + deney sorumlusu | Kontrollu rakip gecisi, odul izi, cok tohumlu karsilastirma; R5 esikleri ve knob sinirlari | Degisim sonrasi test edilen kararlar yasal ve knoblar sinir icinde; guclenme iddiasi yalniz R5 saglanirsa yapilir | [Adaptif ajan testleri](../tests/test_adaptive_agents.py) iki online ajan icin sentetik rakip degisimi ve ogrenmenin devamini ornekler; drift ve karma bazli etki testi planli. Hold'em'de rakip gozlemleri `table` altinda birlesir |
 | R7 / yuksek | Gerekce karar mekanizmasini yanlis yansitir; ajan gelistirici + test sorumlusu | Kaynak inceleme ve karar/gerekce back-to-back; gercek secim kurali oracle | Incelenen her gerekce secilen aksiyonu ve gercek secim olcutunu dogru belirtir; orneklerde 0 celiski | [Aciklama testleri](../tests/test_explain.py) temel bicimi ornekler. [Koc](../src/poker/explain/coach.py) MCTS icin ortalama getiri diyor; [MCTS](../src/poker/agents/mcts.py) en cok ziyaret edilen eylemi seciyor: celiski incelenmeli |
 | R8 / orta | Ajan karari kullanici icin cok yavas; deney + uygulama gelistiricisi | Tek karar wall-clock suresi, ajan ve butce bazinda p95; sabitlenmis donanim/kosullar | Hedef: 400 iterasyonlu MCTS kararinda p95 < 300 ms; raporda donanim ve ornek sayisi belirtilir. Diger ajan esikleri olculmeden once belirlenecek | Yol haritasinda eski bir MCTS suresi var; p95, donanim ve Hold'em kapsaminda kanit yeterli degil. Yeni test planli |
-| R9 / orta | Test iliskisi gecersizdir veya rastgeleligi yanlis yorumlar; test sorumlusu | Metamorfik test; kurallardan turetilmis onkosul ve iliski | Gecerli global renk permutasyonu icin test edilen showdown sonucu korunur; iliskilerin onkosullari ve kapsam disi durumlari belgelenir | [Metamorfik testler](../tests/test_metamorphic.py) motor orneklerini kapsar; tum adaptif ajanlar icin iliski ve dagilim testleri planli |
+| R9 / orta | Test iliskisi gecersizdir veya rastgeleligi yanlis yorumlar; test sorumlusu | Metamorfik test; kurallardan turetilmis onkosul ve iliski | Gecerli global renk permutasyonu icin test edilen showdown sonucu korunur; iliskilerin onkosullari ve kapsam disi durumlari belgelenir | [Metamorfik testler](../tests/test_metamorphic.py) motoru ve dokuz adaptif ajani; [referans testleri](../tests/test_reference_oracles.py) Kuhn/Leduc analitik politikalari kapsar. Onkosullar, gecersiz ornekler ve istatistiksel sinirlar asagidadir |
 | R10 / yuksek | Egitim/test veri sizintisi veya yanlis etiket egitilmis adayi yaniltir; test + ajan gelistiricisi | Veri sozu, kaynagi, grup bazli bolme ve bagimsiz etiket kontrolu; poker motoru/gorunur bilgi oracle'i | Bolumler arasinda ayni el/oturum kimligi 0; her ornekte sema, kart tekilligi ve gorunurluk kurallari saglanir | Egitilmis aday ve veri henuz yok; Faz 4a 6-7 planli |
 | R11 / orta | Veri degisimi, overfitting veya model dagitimi regresyona yol acar; ajan + test + uygulama gelistiricisi | Bagimsiz test, veri/model karti, drift ve rollback; sakli test ve onceki surum referansi | Egitim/dogrulama/test gruplari ayrik; surumler izlenebilir; rollback testi onceki durumu geri getirir. Performans iddiasi icin R5 | Egitilmis model henuz yok; mevcut oturum restore testi model dagitim testi degildir |
 | R12 / orta | Kontrol ve hata geri bildirimi eksik; uygulama gelistiricisi | API ve arayuz sozlesme testi; kullanicinin yasal aksiyonlari ve hata yaniti | Test edilen her yasal insan aksiyonu kabul edilir; yasa disi aksiyon 409 doner ve kaydi degistirmez | [API testleri](../tests/test_api.py) yasadisi aksiyon/rollback ve akisi ornekler; tum durumlar ve arayuzde kontrol testleri planli |
@@ -79,6 +79,48 @@ coklu karsilastirma ve orneklem belirsizligi aciklanir. Yetersiz veriyle
 esigin saglandigi iddia edilmez. Onceki 50 tohumlu olcumde button sirasi
 urun akisi ile farkli ve rakiplere gore oturma sirasi sabitti; bu sonuc
 sadece sinirli tarihsel baseline'dir.
+
+### Metamorfik iliskiler ve referans oracle'lari
+
+Tablodaki iliskiler [test_metamorphic.py](../tests/test_metamorphic.py) icin
+gecerlidir; bir ornegin gecmesi tum oyun agacini veya tum ajanlari kanitlamaz.
+
+| Iliski | Onkosul ve beklenen sonuc | Gecersiz uygulama ornegi |
+| --- | --- | --- |
+| MR1 Leduc renk izomorfizmi | Leduc destesinde her rank icin iki kartin renkleri birlikte degisir; ayni ranklar ve gecmisle bilgi kumeleri ve test edilen minimax karari korunur | Yalniz bir karti degistirip ayni karti iki kez kullanmak; Leduc'un renk yapisini Hold'em'e aynen tasimak |
+| MR2 katki | Ayni elin yasal ardilinde her oyuncunun katkisi azalmaz | Yeni el acip onceki elin katkisi ile karsilastirmak |
+| MR3 yukselme siniri | Diger kurallar, dagitim ve iki oyunda da yasal gecmis ayni; yuksek sinirin yasal aksiyonlari dusuk sinirin ust kumesidir | Dusuk sinirda zaten yasal olmayan gecmisi karsilastirmak veya bahis miktarini da degistirmek |
+| MR4 ornek equity | Testteki Kuhn ranklari ve Leduc cift/yuksek kart senaryolarinda, ayni Monte Carlo butcesi ve tohumu ile ilgili siralama beklenir | Her oyunda sadece kisisel rank arttiginda equity artar varsayimi: Leduc'ta board eslesmesi kaybedilirse yuksek rank kaybedebilir; karsi ornek testtedir. Sonlu ornekleme kesin oracle degildir |
+| MR5 tekrar uretim | Ayni oyun, baslangic ajan durumlari, RNG tohumu ve akis ayni el ve aksiyonlari uretir | Tohum ayni olsa da ajan durumu veya RNG tuketimi farkli iki surumun ayni eli urettigini varsaymak |
+| MR6 deste sirasi | Leduc'ta ayni benzersiz kart kumesi ve kurallarla sadece deste sirasi degisir; numaralandirilan dagitim kumeleri esittir | Kart eklemek/cikarmak veya ayni seed ile ayni orneklenmis kartlarin secilmesini beklemek |
+| MR7 bilgi kumesi | Ayni izleyici, yasal gecmis ve gorunen kartlarla Leduc'un uyumlu dunyalari izleyicinin ayni bilgi kumesini verir | Baska oyuncunun ozel kartlarini izleyiciye gorunur saymak veya acilmis board'u degistirmek |
+| MR8 global renk permutasyonu | Tum kartlara birebir ayni renk permutasyonu uygulanir; ayni gecmiste yasal aksiyonlar, kazananlar ve getiriler korunur. Ajan icin ogrenilmis durum ayni tutulur | Tek bir karti yeniden renklendirmek flush yapisini bozabilir; testte gosterilir. Bir oyuncunun ozel kartini veya aksiyon gecmisini degistirmek bu iliski degildir |
+| MR9 en iyi el | Ayni kart listesine yeni kart eklenir ve iki listede de en az bes kart vardir; en iyi bes kart kategorisi azalmaz | Preflop iki kart ile bes kartlik kategori karsilastirmak veya kart cikarmak |
+
+MR8'de dokuz Hold'em ajani adaptasyondan sonra dort sokakta, uc global renk
+permutasyonu ve iki seed ile denenir; test butcesi arama icin 6 iterasyon,
+equity icin 8 ornektir. Berabere showdown ayrica 24 permutasyonla sinanir.
+Rastgele ornekleme kullanan equity ve
+arama ajanlarinda ayni seed tek basina donusturulmus kartlari secmez: tam
+karar esitligi icin test, deste sirasini da bijeksiyonla donusturerek cekilisleri
+eslestirir. Ayrica gercek sabit deste sirasinda flop durumunda her ajan icin
+iki bagimsiz 256 karar orneginin aksiyon frekanslari karsilastirilir; aile
+basina alfa 0.001 icin en fazla 27 karsilastirmaya Hoeffding/Bonferroni siniri
+yaklasik 0.29'dur. Bu genis sinir ve az sayida durum kucuk farklari kacirabilir;
+orneklere farkli deterministik sozde-rastgele tohumlar verilir ve teorik sinir
+bagimsizlik varsayar. Basari dagilimlarin ayni oldugunun kaniti degildir.
+
+Kuhn icin elle tanimlanan bir denge politikasi tam oyun agacinda oyuncu 0
+degeri -1/18 ve NashConv 0 verir. Kuhn ve Leduc'ta her iki oyuncunun check-down
+politikasi simetrik dagitimlar nedeniyle 0, ilk oyuncu bahis ve ikinci oyuncu
+fold politikasi ilk oyuncuya 1 ante verir. Her zaman check/fold politikasinda
+iki oyuncu da saparak birer ante kazanabildiginden NashConv 2'dir; bu ornek
+sifir olasilikli dallarin best-response hesaplamasinda gezilmemesini de sinar.
+Kuhn dengesi Leduc veya Hold'em icin karar oracle'i degildir. Hold'em'de
+[el sirasi](../tests/test_hand_eval.py), yasal aksiyonlar ve
+[showdown/bolusum kurallari](../tests/test_holdem.py) referanstir; tek bir
+mutlak optimal hamle varsayilmaz. Motoru oracle olarak kullanan testler motorla
+ortak hata tasiyabilir; elle hesaplanan ornekler bu riski yalnizca sinirlar.
 
 ## 4. Kalite ozellikleri ve kapsam disi alanlar
 

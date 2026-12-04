@@ -212,14 +212,16 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    [oturum testleri](tests/test_api.py). Gizli bilgi kontrolleri dort sokak ve
    iki RNG tohumu ile sinirlidir; rakip kimligi degisimi sentetiktir, urundeki
    dort kisilik masa gozlemleri halen `table` altinda birlestirilir.
-4. [ ] **Metamorfik ve referans oracle'lari** (4.1.3, 6.1.5-6.1.6):
+4. [x] **Metamorfik ve referans oracle'lari** (4.1.3, 6.1.5-6.1.6):
    Mevcut iliskilerin onkosullarini dogrula ve ajan kararlarini da kapsa:
    ornegin tum gorunen kartlarda gecerli global renk permutasyonu ve yasal
    aksiyon korunumunu test et. Rastgele ajanlarda uygun durumlarda tek karar
    esitligi yerine karar dagilimlarini karsilastir. Kuhn/Leduc referanslari ve
    Hold'em icin oyun kurallari ayri oracle'lardir; tek bir mutlak optimum
    varsayma. **Kabul:** her iliskinin onkosulu, beklenen donusumu, testi ve
-   gecersiz ornekleri belgelenir.
+   gecersiz ornekleri belgelenir. Kanit: [metamorfik testler](tests/test_metamorphic.py),
+   [analitik referanslar](tests/test_reference_oracles.py) ve
+   [iliski onkosullari ve sinirlari](docs/AI_TEST_STRATEGY.md#metamorfik-iliskiler-ve-referans-oraclelari).
 5. [ ] **A/B ve back-to-back** (6.1.9-6.1.10): Ayni senaryolarda eski/yeni
    ajanlarin karar ve getiri farklarini incele; A/B performans testi ile
    back-to-back davranis farki tespitini ayir. Referansin ortak hata

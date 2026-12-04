@@ -130,6 +130,7 @@ def _best_response_value(
             return sum(
                 distribution.get(action, 0.0) * value(state.apply(action))
                 for action in legal
+                if distribution.get(action, 0.0) > 0.0
             )
 
         action_values = {
