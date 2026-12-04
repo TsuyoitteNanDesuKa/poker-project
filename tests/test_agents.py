@@ -328,6 +328,36 @@ def test_holdem_agents_always_return_legal_actions():
                 state = state.apply(state.legal_actions()[0])
 
 
+def test_mcts_heuristic_rollout_uses_current_players_and_is_reproducible(monkeypatch):
+    from poker.core.games import HOLDEM
+
+    calls = []
+    original_act = HeuristicAgent.act
+
+    def observe(self, state, player, rng):
+        assert player == state.current_player()
+        action = original_act(self, state, player, rng)
+        assert action in state.legal_actions()
+        calls.append(player)
+        return action
+
+    monkeypatch.setattr(HeuristicAgent, "act", observe)
+    state = HOLDEM.initial_state(random.Random(17), button=0)
+    agent = MCTSAgent(iterations=6, rollout_policy="heuristic")
+    first = agent._rollout(state, 2, random.Random(12))
+    first_calls = calls[:]
+    calls.clear()
+    assert agent._rollout(state, 2, random.Random(12)) == first
+    assert calls == first_calls
+    assert len(set(calls)) >= 2
+    assert "heuristic rollouts" in agent.rationale(state, 2, state.legal_actions()[0])
+    calls.clear()
+    MCTSAgent(iterations=6)._rollout(state, 2, random.Random(12))
+    assert calls == []
+    with pytest.raises(ValueError, match="rollout policy"):
+        MCTSAgent(rollout_policy="invalid")
+
+
 def test_equity_agent_raises_with_monster_hand_without_bet():
     """Flop'ta ilk konusan (BB) uclu as ile bahis acmali."""
     from poker.core.actions import ActionKind

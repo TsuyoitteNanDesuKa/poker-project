@@ -161,3 +161,18 @@ def test_adapted_agents_ignore_hidden_cards_on_every_street(key):
             other_action = right.act(changed, player, random.Random(seed))
             assert action in state.legal_actions()
             assert other_action == action
+
+
+def test_heuristic_rollout_mcts_ignores_hidden_cards_after_adaptation():
+    agent = MCTSAgent(iterations=12, rollout_policy="heuristic")
+    tuner = bind_tuner(agent)
+    for _ in range(tuner.window):
+        tuner.observe(1.0)
+    for state in holdem_street_states():
+        player = state.current_player()
+        changed = _change_hidden_cards(state, player)
+        assert state.information_set(player) == changed.information_set(player)
+        for seed in (2, 19):
+            action = agent.act(state, player, random.Random(seed))
+            assert action in state.legal_actions()
+            assert agent.act(changed, player, random.Random(seed)) == action

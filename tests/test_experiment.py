@@ -226,6 +226,56 @@ def test_changed_version_is_compared_on_captured_adaptive_state(plan, monkeypatc
     assert report["decisions"] == 80
 
 
+def test_experiment_compares_only_target_mcts_rollout_on_same_scenarios(plan):
+    baseline = experiment.run_plan(
+        plan, "development", "mcts", "random", search_iterations=4, capture_decisions=8
+    )
+    candidate = experiment.run_plan(
+        plan, "development", "mcts", "heuristic",
+        search_iterations=4, capture_decisions=8, mcts_rollout="heuristic",
+    )
+    report = experiment.compare_runs(baseline, candidate)
+    assert report["baseline_mcts_rollout"] == "random"
+    assert report["candidate_mcts_rollout"] == "heuristic"
+    assert report["acceptance"] == "insufficient"
+    before = experiment.replay_decisions(baseline, "mcts", "random")
+    after = experiment.replay_decisions(
+        baseline, "mcts", "heuristic", mcts_rollout="heuristic"
+    )
+    assert all(row["action"] == row["original_action"] for row in before["decisions"])
+    comparison = experiment.compare_decisions(before, after)
+    assert comparison["baseline_mcts_rollout"] == "random"
+    assert comparison["candidate_mcts_rollout"] == "heuristic"
+    candidate_replay = experiment.replay_decisions(candidate, "mcts", "candidate")
+    assert all(row["action"] == row["original_action"] for row in candidate_replay["decisions"])
+    fresh_other = experiment.replay_decisions(candidate, "random", "other", "fresh")
+    assert fresh_other["mcts_rollout"] == "random"
+    with pytest.raises(ValueError, match="requires the mcts agent"):
+        experiment.run_plan(plan, "development", "random", "bad", mcts_rollout="heuristic")
+    with pytest.raises(ValueError, match="unknown MCTS"):
+        experiment.run_plan(plan, "development", "mcts", "bad", mcts_rollout="invalid")
+
+
+def test_experiment_rollout_setting_does_not_change_mcts_opponent(monkeypatch):
+    plan = experiment.create_plan([1, 2], [11, 12], 96, [["mcts", "random", "random"]])
+    configured = []
+    original_configure = experiment._configure_agent
+
+    def record(*args, **kwargs):
+        agent, tuner = original_configure(*args, **kwargs)
+        configured.append(agent)
+        return agent, tuner
+
+    monkeypatch.setattr(experiment, "_configure_agent", record)
+    experiment.run_plan(
+        plan, "development", "mcts", "candidate",
+        search_iterations=4, mcts_rollout="heuristic",
+    )
+    for offset in range(0, len(configured), 4):
+        assert configured[offset].rollout_policy == "heuristic"
+        assert configured[offset + 1].rollout_policy == "random"
+
+
 @pytest.mark.parametrize(
     "development,test,hands,opponents",
     [

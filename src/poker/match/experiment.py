@@ -14,6 +14,7 @@ import statistics
 import subprocess
 import time
 from pathlib import Path
+from typing import Literal
 
 from poker.agents import agent_catalog, create_agent
 from poker.agents.equity_agent import EquityAgent
@@ -114,11 +115,20 @@ def _p95(values: list[float]) -> float:
     return sorted(values)[math.ceil(len(values) * 0.95) - 1]
 
 
-def _configure_agent(key: str, search_iterations: int, equity_samples: int):
+def _configure_agent(
+    key: str, search_iterations: int, equity_samples: int,
+    mcts_rollout: Literal["random", "heuristic"] = "random",
+):
+    if mcts_rollout not in ("random", "heuristic"):
+        raise ValueError(f"unknown MCTS rollout policy: {mcts_rollout}")
+    if key != "mcts" and mcts_rollout != "random":
+        raise ValueError("MCTS rollout policy requires the mcts agent")
     agent = create_agent(key, "holdem")
     agent.set_adaptive(True)
     if isinstance(agent, (MCTSAgent, InformationSetMCTSAgent)):
         agent.iterations = search_iterations
+        if isinstance(agent, MCTSAgent):
+            agent.rollout_policy = mcts_rollout
     elif isinstance(agent, EquityAgent):
         agent.samples = equity_samples
     tuner = bind_tuner(agent)
@@ -154,6 +164,7 @@ def run_plan(
     equity_samples: int = 60,
     adapt_window: int = 8,
     capture_decisions: int = 0,
+    mcts_rollout: Literal["random", "heuristic"] = "random",
 ) -> dict:
     """Run one variant; identical plans supply identical deals and role RNGs."""
     _validate_plan(plan)
@@ -167,13 +178,20 @@ def run_plan(
         raise ValueError("invalid agent budget or adaptation window")
     if capture_decisions < 0:
         raise ValueError("capture_decisions cannot be negative")
+    if mcts_rollout not in ("random", "heuristic"):
+        raise ValueError(f"unknown MCTS rollout policy: {mcts_rollout}")
+    if agent_key != "mcts" and mcts_rollout != "random":
+        raise ValueError("MCTS rollout policy requires the mcts agent")
     seeds = plan[f"{split}_seeds"]
     runs = []
     for mix_index, mix in enumerate(plan["opponents"]):
         for seed in seeds:
             configured = [
-                _configure_agent(key, search_iterations, equity_samples)
-                for key in [agent_key, *mix]
+                _configure_agent(
+                    key, search_iterations, equity_samples,
+                    mcts_rollout if role == 0 else "random",
+                )
+                for role, key in enumerate([agent_key, *mix])
             ]
             agents = [item[0] for item in configured]
             tuners = [item[1] for item in configured]
@@ -263,6 +281,7 @@ def run_plan(
         "hands": plan["hands"],
         "opponents": plan["opponents"],
         "agent": agent_key,
+        "mcts_rollout": mcts_rollout,
         "label": label,
         "budgets": {
             "search_iterations": search_iterations,
@@ -373,6 +392,8 @@ def compare_runs(baseline: dict, candidate: dict) -> dict:
     return {
         "baseline": baseline["label"],
         "candidate": candidate["label"],
+        "baseline_mcts_rollout": baseline.get("mcts_rollout", "random"),
+        "candidate_mcts_rollout": candidate.get("mcts_rollout", "random"),
         "split": baseline["split"],
         "seeds": baseline["seeds"],
         "hands": baseline["hands"],
@@ -403,7 +424,8 @@ def compare_runs(baseline: dict, candidate: dict) -> dict:
 
 
 def replay_decisions(
-    result: dict, agent_key: str, label: str, state_mode: str = "captured"
+    result: dict, agent_key: str, label: str, state_mode: str = "captured",
+    mcts_rollout: Literal["random", "heuristic"] | None = None,
 ) -> dict:
     """Evaluate captured decisions with restored or fresh agent state."""
     if result["version"] != VERSION:
@@ -420,6 +442,10 @@ def replay_decisions(
     if not scenarios:
         raise ValueError("no captured decisions; rerun with --capture-decisions")
     budgets = result["budgets"]
+    # Version 1 results predating rollout configuration used random rollout.
+    rollout = mcts_rollout
+    if rollout is None:
+        rollout = result.get("mcts_rollout", "random") if agent_key == "mcts" else "random"
     decisions = []
     for scenario in scenarios:
         game_state = HOLDEM.state_from_deal(
@@ -430,7 +456,7 @@ def replay_decisions(
         if game_state.is_terminal or game_state.current_player() != player:
             raise ValueError("captured decision is not a valid turn")
         agent, tuner = _configure_agent(
-            agent_key, budgets["search_iterations"], budgets["equity_samples"]
+            agent_key, budgets["search_iterations"], budgets["equity_samples"], rollout
         )
         agent.set_opponent("table")
         if tuner is not None:
@@ -467,6 +493,7 @@ def replay_decisions(
         "python": platform.python_version(),
         "budgets": budgets,
         "agent": agent_key,
+        "mcts_rollout": rollout,
         "state_mode": state_mode,
         "label": label,
         "decisions": decisions,
@@ -510,6 +537,8 @@ def compare_decisions(baseline: dict, candidate: dict) -> dict:
         "candidate": candidate["label"],
         "baseline_agent": baseline["agent"],
         "candidate_agent": candidate["agent"],
+        "baseline_mcts_rollout": baseline.get("mcts_rollout", "random"),
+        "candidate_mcts_rollout": candidate.get("mcts_rollout", "random"),
         "scenario_sha256": baseline["scenario_sha256"],
         "scenario_source": baseline["scenario_source"],
         "baseline_source": baseline["source"],
@@ -559,6 +588,7 @@ def main() -> None:
     run_parser.add_argument("--equity-samples", type=int, default=60)
     run_parser.add_argument("--adapt-window", type=int, default=8)
     run_parser.add_argument("--capture-decisions", type=int, default=0)
+    run_parser.add_argument("--mcts-rollout", choices=("random", "heuristic"), default="random")
     run_parser.add_argument("--output", type=Path, required=True)
     compare_parser = commands.add_parser("compare")
     compare_parser.add_argument("--baseline", type=Path, required=True)
@@ -569,6 +599,7 @@ def main() -> None:
     replay_parser.add_argument("--agent", required=True)
     replay_parser.add_argument("--label", required=True)
     replay_parser.add_argument("--state-mode", choices=("captured", "fresh"), default="captured")
+    replay_parser.add_argument("--mcts-rollout", choices=("random", "heuristic"))
     replay_parser.add_argument("--output", type=Path, required=True)
     decisions_parser = commands.add_parser("compare-decisions")
     decisions_parser.add_argument("--baseline", type=Path, required=True)
@@ -582,11 +613,14 @@ def main() -> None:
             _read(args.plan), args.split, args.agent, args.label,
             args.search_iterations, args.equity_samples, args.adapt_window,
             args.capture_decisions,
+            args.mcts_rollout,
         )
     elif args.command == "compare":
         result = compare_runs(_read(args.baseline), _read(args.candidate))
     elif args.command == "replay-decisions":
-        result = replay_decisions(_read(args.result), args.agent, args.label, args.state_mode)
+        result = replay_decisions(
+            _read(args.result), args.agent, args.label, args.state_mode, args.mcts_rollout
+        )
     else:
         result = compare_decisions(_read(args.baseline), _read(args.candidate))
     _write(args.output, result)

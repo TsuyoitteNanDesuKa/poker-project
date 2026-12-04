@@ -138,6 +138,29 @@ gercekten farklilastigi ve baseline'lara karsi davranisin olculebildigi dogrulan
    **Kabul:** gozlenen el getirileri UCB secimini etkiler, istatistikler rakip bazinda
    ayrilir ve simulasyon raporunda gorunur.
 
+### Faz 3d - Ajan guclendirme ve yeni yaklasimlar (PLANLI)
+
+Bu sirada her aday yasal aksiyon, gizli bilgi, adaptasyon ve kalicilik
+regresyonlariyla dogrulanir. Farkli bir mekanizma veya daha yuksek karmasiklik
+tek basina guclenme kaniti degildir; Faz 4 eslesmis kabul olcumu gereklidir.
+
+1. [ ] **MCTS rollout iyilestirmesi:** Rastgele rollout'a alternatif olarak
+   kural veya equity destekli rollout adayi kur; mevcut MCTS ile ayni senaryo,
+   arama butcesi ve farkli kararlar icin back-to-back, gelistirme tohumlarinda
+   eslesmis A/B uygula. Karar suresini ve gercek hesaplama maliyetini raporla;
+   aday urun varsayilani olmadan once bagimsiz Faz 4 kabul kosusunu uygula.
+   Kural destekli rollout adayi yalniz deney bayragiyla acilir; mevcut urun
+   varsayilani rastgele rollout olarak korunur. [Gelistirme olcumu](docs/MCTS_ROLLOUT_EXPLORATION.md)
+   tamamlandi; bagimsiz kabul olcumu henuz yapilmadi.
+2. [ ] **Koltuk bazli rakip modeli:** Diger oyunculari ayri gozleyip stratejiyi
+   uyarlayan aday; rakip kimligi, ayrik ogrenme, degisim ve kayit/yukleme
+   testleri ile mevcut masa modeliyle karsilastir.
+3. [ ] **Baglamsal bandit:** Pozisyon ve sokak baglamiyla profil secen aday;
+   kontrollu odul/baglam testleri ve mevcut banditle eslesmis karsilastirma.
+4. [ ] **Veriyle egitilmis politika:** Faz 4a 6-7 uyarinca sentetik veri,
+   sizintisiz bolumler ve izlenebilir bir ML adayiyla genelleme, veri ve
+   model testlerini uygula.
+
 ### Faz 4 - Test derinlestirme (DEVAM EDIYOR)
 - [ ] **Hold'em ajan gucu olcumu ve iyilestirmesi (yuksek oncelik):** Once mevcut
   ajanlari 4 kisilik masalarda en az 50 bagimsiz tohum ve tohum basina 1000 elle,

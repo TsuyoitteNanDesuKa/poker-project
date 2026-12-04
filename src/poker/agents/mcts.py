@@ -14,8 +14,10 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass, field
+from typing import Literal
 
 from poker.agents.base import BaseAgent
+from poker.agents.heuristic import HeuristicAgent
 from poker.core.actions import Action
 from poker.core.engine import LimitPokerState
 
@@ -41,6 +43,11 @@ class MCTSAgent(BaseAgent):
     )
     iterations: int = 400
     exploration: float = EXPLORATION
+    rollout_policy: Literal["random", "heuristic"] = "random"
+
+    def __post_init__(self) -> None:
+        if self.rollout_policy not in ("random", "heuristic"):
+            raise ValueError(f"Unknown MCTS rollout policy: {self.rollout_policy}")
 
     def act(self, state: LimitPokerState, player: int, rng: random.Random) -> Action:
         legal = state.legal_actions()
@@ -132,13 +139,18 @@ class MCTSAgent(BaseAgent):
         return best_action
 
     def _rollout(self, state: LimitPokerState, player: int, rng: random.Random) -> float:
+        heuristic = HeuristicAgent() if self.rollout_policy == "heuristic" else None
         while not state.is_terminal:
-            legal = state.legal_actions()
-            state = state.apply(legal[rng.randrange(len(legal))])
+            if heuristic is None:
+                legal = state.legal_actions()
+                action = legal[rng.randrange(len(legal))]
+            else:
+                action = heuristic.act(state, state.current_player(), rng)
+            state = state.apply(action)
         return state.returns()[player]
 
     def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
         return (
             f"Ran {self.iterations} simulations, sampling hidden cards from deals "
-            "consistent with the observation and measuring the average result of random rollouts."
+            f"consistent with the observation and evaluating {self.rollout_policy} rollouts."
         )

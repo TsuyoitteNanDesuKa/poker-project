@@ -186,6 +186,15 @@ etkilerini ortadan kaldirmaz. Zamanlar ortamdan etkilenir.
 Farkin ajana atfedilmesi icin rakip ve motor degisiklikleri de kontrol edilmelidir;
 ayni seed farkli karar veya adaptasyon yollarini ayni yapmaz.
 
+MCTS icin deneysel kural destekli rollout adayi `run --agent mcts
+--mcts-rollout heuristic` ile secilir; yalniz olculen hedef ajan etkilenir.
+Varsayilan `random` davranisi ve urun akislari degismez. Ayni plan ve
+`--search-iterations` ile baseline ve adayi ayri kosun; iterasyon sayisi esit
+olsa da rollout maliyeti farkli olabileceginden karar surelerini de raporlayin.
+Eslesmis karar tekrarinda adayi `replay-decisions --agent mcts --mcts-rollout
+heuristic` ile secin. Aday, gelistirme deneyi ve bagimsiz kabul olcumu
+tamamlanana kadar guclenmis urun surumu sayilmaz.
+
 #### Back-to-back karar incelemesi
 
 Istenirse baseline kosusunda her tohum/karmadan ilk N hedef ajan karari
