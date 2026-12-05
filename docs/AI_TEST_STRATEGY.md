@@ -22,6 +22,7 @@ dogru cevabi oldugu varsayilmaz.
 | Heuristic, tight-passive, loose-aggressive | El gucu ve olasilikli kurallar | Profil parametreleri tuner ile degisir | Sinirlar, gecerli olasiliklar ve rakip karmasina duyarlilik |
 | Opponent model | Kural profili ve koltuk bazli gozlenen aksiyonlar | Mevcut turdaki son agresif rakibin profili; eski gozlemler icin `table` yedegi | Koltuk/ajan kimligi ayni degil; son agresor secimi her senaryoda dogru stratejik hedef olmayabilir |
 | Bandit | UCB ile kural profili secimi | El getirileri profil secimini etkiler | Gurultulu odul, az gozlem ve masa bazli model |
+| Contextual bandit | UCB ile konum ve bahis turu baglaminda profil secimi | Her gorulen baglam el basi getiriyi kendi secili koluna kaydeder | Az veri, baglamlar arasinda korelasyon ve kucuk kesif pilotunun performans kaniti olmamasi |
 | Equity | Ornekleme ve pot odds | Bahis esigi ve yukseltme marji ayarlanir | Ornekleme belirsizligi ve karar suresi |
 | MCTS, IS-MCTS | Eksik bilgide ornekleme tabanli arama | Kesif sabiti ayarlanir | Gizli bilgi sizintisi, arama kalitesi ve karar suresi |
 | Minimax, CFR, epsilon-Nash | Kucuk oyun arastirma referanslari | Hold'em katalogunda yok | Hold'em icin kesin oracle gibi yorumlanmalari |

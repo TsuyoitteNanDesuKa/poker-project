@@ -185,13 +185,15 @@ def test_back_to_back_replays_identical_scenarios_and_reports_differences(plan):
         )
 
 
-@pytest.mark.parametrize("key", ["heuristic", "opponent_model", "bandit", "mcts"])
+@pytest.mark.parametrize(
+    "key", ["heuristic", "opponent_model", "bandit", "contextual_bandit", "mcts"]
+)
 def test_captured_learned_state_reproduces_original_decision(plan, key):
     baseline = experiment.run_plan(
         plan, "development", key, "capture", search_iterations=6, capture_decisions=40
     )
     snapshots = [scenario for row in baseline["runs"] for scenario in row["scenarios"]]
-    if key != "bandit":
+    if key not in {"bandit", "contextual_bandit"}:
         assert any(scenario["tuner_state"]["hands"] >= 8 for scenario in snapshots)
     if key == "bandit":
         assert any(
@@ -199,6 +201,11 @@ def test_captured_learned_state_reproduces_original_decision(plan, key):
             for scenario in snapshots
             for arms in scenario["agent_state"]["arms"].values()
             for arm in arms.values()
+        )
+    if key == "contextual_bandit":
+        assert any(
+            scenario["agent_state"]["selected_contexts"]
+            for scenario in snapshots
         )
     replay = experiment.replay_decisions(baseline, key, "replay")
     assert all(row["action"] == row["original_action"] for row in replay["decisions"])

@@ -156,8 +156,10 @@ tek basina guclenme kaniti degildir; Faz 4 eslesmis kabul olcumu gereklidir.
    uyarlayan aday; rakip kimligi, ayrik ogrenme, degisim ve kayit/yukleme
    testleri ile mevcut masa modeliyle karsilastir. [Kontrollu karsilastirma ve
    sinirlar](docs/SEAT_BASED_OPPONENT_MODEL.md); performans kabul deneyi Faz 4'te.
-3. [ ] **Baglamsal bandit:** Pozisyon ve sokak baglamiyla profil secen aday;
+3. [x] **Baglamsal bandit:** Pozisyon ve sokak baglamiyla profil secen aday;
    kontrollu odul/baglam testleri ve mevcut banditle eslesmis karsilastirma.
+   [Pilot ve sinirlar](docs/CONTEXTUAL_BANDIT_EXPLORATION.md); performans
+   kabul kaniti degildir.
 4. [ ] **Veriyle egitilmis politika:** Faz 4a 6-7 uyarinca sentetik veri,
    sizintisiz bolumler ve izlenebilir bir ML adayiyla genelleme, veri ve
    model testlerini uygula.

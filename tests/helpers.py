@@ -68,7 +68,7 @@ def history_of(state: LimitPokerState) -> tuple[Action, ...]:
 
 HOLDEM_AGENTS = (
     "random", "heuristic", "tight_passive", "loose_aggressive",
-    "opponent_model", "bandit", "equity", "mcts", "ismcts",
+    "opponent_model", "bandit", "contextual_bandit", "equity", "mcts", "ismcts",
 )
 
 

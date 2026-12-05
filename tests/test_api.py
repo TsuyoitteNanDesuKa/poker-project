@@ -34,6 +34,7 @@ def test_config_lists_variants_and_agents(client: TestClient):
         "loose_aggressive",
         "opponent_model",
         "bandit",
+        "contextual_bandit",
         "mcts",
         "ismcts",
         "equity",
@@ -45,7 +46,10 @@ def test_config_lists_variants_and_agents(client: TestClient):
     assert variants["holdem"]["rules"]["num_players"] == 4
     assert "cfr" not in variants["holdem"]["agents"]
     assert "epsilon_nash" not in variants["holdem"]["agents"]
-    assert {"tight_passive", "loose_aggressive", "opponent_model", "bandit", "ismcts"} <= set(
+    assert {
+        "tight_passive", "loose_aggressive", "opponent_model", "bandit",
+        "contextual_bandit", "ismcts",
+    } <= set(
         variants["holdem"]["agents"]
     )
 
@@ -229,7 +233,7 @@ def test_tuners_learn_and_resume_across_store_instances(client: TestClient, tmp_
     "agent_key",
     [
         "random", "heuristic", "tight_passive", "loose_aggressive", "opponent_model",
-        "bandit", "equity", "mcts", "ismcts",
+        "bandit", "contextual_bandit", "equity", "mcts", "ismcts",
     ],
 )
 def test_each_adaptive_agent_resumes_learning_across_sessions(

@@ -14,7 +14,7 @@ gecis testi, istatistiksel oracle) gercek kod uzerinde uygulanmistir.
 | Ozellik | Aciklama |
 | --- | --- |
 | Oynanabilir masa | **4 kisilik Texas Hold'em**: 1 insan + 3 AI, tarayicida |
-| 9 AI ajan secenegi | Rastgele, 3 kural profili, rakip modelleme, bandit, **equity/pot odds**, MCTS ve IS-MCTS |
+| 10 AI ajan secenegi | Rastgele, 3 kural profili, rakip modelleme, bandit, baglamsal bandit, **equity/pot odds**, MCTS ve IS-MCTS |
 | Koc paneli | Ayni duruma yaklasimlarin onerisi + kazanma sansi + pot odds + tavsiye |
 | Gerekce akisi | Rakibin her hamlesinin arkasindaki hesaplama, Ingilizce |
 | Oturum kaliciligi | Masa, skorlar ve ajanlarin ogrenme durumu SQLite ile saklanir |

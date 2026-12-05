@@ -5,7 +5,7 @@ import random
 
 import pytest
 
-from poker.agents.bandit import BanditAgent
+from poker.agents.bandit import BanditAgent, ContextualBanditAgent, _Arm
 from poker.agents.equity_agent import EquityAgent
 from poker.agents.heuristic import HeuristicAgent
 from poker.agents.ismcts import InformationSetMCTSAgent
@@ -19,7 +19,9 @@ from poker.core.games import HOLDEM
 from tests.helpers import HOLDEM_AGENTS, fast_holdem_agent, holdem_street_states
 
 
-TUNABLE_AGENTS = tuple(key for key in HOLDEM_AGENTS if key != "bandit")
+TUNABLE_AGENTS = tuple(
+    key for key in HOLDEM_AGENTS if key not in {"bandit", "contextual_bandit"}
+)
 
 
 def _parameters(agent):
@@ -155,6 +157,53 @@ def test_bandit_returns_to_previous_opponent_and_continues_updating():
     agent.observe_result(5.0)
     assert sum(arm["hands"] for arm in agent.learning_summary()["first"].values()) == 4
     assert sum(arm["hands"] for arm in agent.learning_summary()["second"].values()) == 1
+
+
+def test_contextual_bandit_learns_and_persists_per_position_and_street():
+    baseline = BanditAgent(exploration=0.0)
+    baseline.set_opponent("table")
+    baseline._arms["table"] = {
+        name: _Arm(count=10, reward=10.0 if name == "tight_passive" else 0.0)
+        for name in baseline.profiles
+    }
+
+    contextual = ContextualBanditAgent(exploration=0.0)
+    contextual.set_opponent("table")
+    streets = holdem_street_states()
+    states = [(state, state.current_player()) for state in (streets[0], streets[1])]
+    contexts = [
+        contextual._context_key(state, player) for state, player in states
+    ]
+    assert contexts[0] != contexts[1]
+    preferred = ("tight_passive", "loose_aggressive")
+    for context, selected in zip(contexts, preferred, strict=True):
+        contextual._arms[context] = {
+            name: _Arm(count=10, reward=10.0 if name == selected else 0.0)
+            for name in contextual.profiles
+        }
+
+    for (state, player), expected in zip(states, preferred, strict=True):
+        baseline_action = baseline.act(state, player, random.Random(7))
+        contextual_action = contextual.act(state, player, random.Random(7))
+        assert baseline_action in state.legal_actions()
+        assert contextual_action in state.legal_actions()
+        assert baseline._selected == "tight_passive"
+        assert contextual._selected_contexts[contextual._context_key(state, player)] == expected
+
+    saved = contextual.persistence_state()
+    restored = ContextualBanditAgent(exploration=0.0)
+    restored.restore_persistence_state(saved)
+    assert restored.persistence_state() == saved
+    restored.observe_result(3.0)
+    for context, selected in zip(contexts, preferred, strict=True):
+        assert restored.learning_summary()[context][selected]["hands"] == 11
+        assert restored.learning_summary()[context][selected]["mean_return"] == pytest.approx(
+            round((10.0 + 3.0) / 11, 4)
+        )
+    assert restored.persistence_state()["selected_contexts"] == {}
+    assert "relative position" in restored.rationale(
+        states[1][0], states[1][1], states[1][0].legal_actions()[0]
+    )
 
 
 def _change_hidden_cards(state, player):

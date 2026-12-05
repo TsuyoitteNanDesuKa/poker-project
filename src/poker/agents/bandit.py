@@ -61,9 +61,10 @@ class BanditAgent(BaseAgent):
     def set_adaptive(self, enabled: bool) -> None:
         self._adaptive = enabled
 
-    def _select(self, rng: random.Random) -> str:
+    def _select(self, rng: random.Random, key: str | None = None) -> str:
+        arm_key = key or self._opponent_key
         arms = self._arms.setdefault(
-            self._opponent_key, {name: _Arm() for name in self.profiles}
+            arm_key, {name: _Arm() for name in self.profiles}
         )
         untried = [name for name, arm in arms.items() if arm.count == 0]
         if untried:
@@ -149,5 +150,69 @@ class BanditAgent(BaseAgent):
         observations = tried.count if tried else 0
         return (
             f"The UCB strategy selector chose the '{selected_label}' profile "
+            f"({observations} previous hands); {action.kind.value} was chosen using this profile."
+        )
+
+
+@dataclass
+class ContextualBanditAgent(BanditAgent):
+    key = "contextual_bandit"
+    label_tr = "Contextual Bandit"
+    description_tr = (
+        "Learns a separate UCB profile for each relative table position and "
+        "betting street."
+    )
+    _selected_contexts: dict[str, str] = field(default_factory=dict, init=False, repr=False)
+
+    def _context_key(self, state: LimitPokerState, player: int) -> str:
+        position = (player - state.deal.button) % state.rules.num_players
+        return f"{self._opponent_key}|position:{position}|street:{state.round_index}"
+
+    def act(self, state: LimitPokerState, player: int, rng: random.Random) -> Action:
+        context = self._context_key(state, player)
+        if context not in self._selected_contexts:
+            self._selected_contexts[context] = (
+                self._select(rng, context) if self._adaptive else "balanced"
+            )
+        self._selected = self._selected_contexts[context]
+        heuristic = HeuristicAgent(profile=self.profiles[self._selected])
+        return heuristic.act(state, player, rng)
+
+    def observe_result(self, value: float) -> None:
+        if self._adaptive:
+            for context, selected in self._selected_contexts.items():
+                arms = self._arms.setdefault(
+                    context, {name: _Arm() for name in self.profiles}
+                )
+                arm = arms[selected]
+                arm.count += 1
+                arm.reward += float(value)
+        self._selected_contexts.clear()
+        self._selected = None
+
+    def reset(self) -> None:
+        self._selected_contexts.clear()
+        self._selected = None
+
+    def persistence_state(self) -> dict:
+        return {
+            **super().persistence_state(),
+            "selected_contexts": dict(self._selected_contexts),
+        }
+
+    def restore_persistence_state(self, data: dict) -> None:
+        super().restore_persistence_state(data)
+        self._selected_contexts = dict(data.get("selected_contexts", {}))
+
+    def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
+        context = self._context_key(state, player)
+        selected = self._selected_contexts.get(context, "undetermined")
+        arms = self._arms.get(context, {})
+        tried = arms.get(selected)
+        observations = tried.count if tried else 0
+        position = (player - state.deal.button) % state.rules.num_players
+        return (
+            f"The UCB strategy selector chose the '{selected}' profile for "
+            f"relative position {position}, street {state.round_index} "
             f"({observations} previous hands); {action.kind.value} was chosen using this profile."
         )

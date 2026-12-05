@@ -299,7 +299,7 @@ def test_holdem_simulation_works_with_all_supported_agents():
 
 
 @pytest.mark.parametrize("keys", [
-    ["tight_passive", "loose_aggressive", "opponent_model", "bandit"],
+    ["tight_passive", "opponent_model", "bandit", "contextual_bandit"],
     ["random", "heuristic", "equity", "mcts"],
     ["ismcts", "random", "random", "random"],
 ])

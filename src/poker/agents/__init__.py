@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from poker.agents.base import BaseAgent
-from poker.agents.bandit import BanditAgent
+from poker.agents.bandit import BanditAgent, ContextualBanditAgent
 from poker.agents.cfr import CFRAgent, EpsilonNashAgent, get_cfr_agent
 from poker.agents.equity_agent import EquityAgent
 from poker.agents.heuristic import (
@@ -46,6 +46,7 @@ def agent_catalog(game_name: str = "leduc") -> dict[str, AgentFactory]:
         LooseAggressiveAgent.key: LooseAggressiveAgent,
         OpponentModelAgent.key: OpponentModelAgent,
         BanditAgent.key: BanditAgent,
+        ContextualBanditAgent.key: ContextualBanditAgent,
         EquityAgent.key: EquityAgent,
         MCTSAgent.key: MCTSAgent,
         InformationSetMCTSAgent.key: InformationSetMCTSAgent,
@@ -100,6 +101,11 @@ _META: dict[str, dict[str, str]] = {
         "label": BanditAgent.label_tr,
         "description": BanditAgent.description_tr,
     },
+    ContextualBanditAgent.key: {
+        "key": ContextualBanditAgent.key,
+        "label": ContextualBanditAgent.label_tr,
+        "description": ContextualBanditAgent.description_tr,
+    },
     EquityAgent.key: {
         "key": EquityAgent.key,
         "label": EquityAgent.label_tr,
@@ -150,6 +156,7 @@ __all__ = [
     "LooseAggressiveAgent",
     "OpponentModelAgent",
     "BanditAgent",
+    "ContextualBanditAgent",
     "EquityAgent",
     "MinimaxAgent",
     "MCTSAgent",
