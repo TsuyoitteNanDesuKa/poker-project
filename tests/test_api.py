@@ -38,6 +38,7 @@ def test_config_lists_variants_and_agents(client: TestClient):
         "mcts",
         "ismcts",
         "equity",
+        "supervised_tree",
     }
     assert set(body["variants"][0]["agents"]) == {a["key"] for a in body["agents"]}
 

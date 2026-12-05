@@ -58,6 +58,10 @@ def agent_catalog(game_name: str = "leduc") -> dict[str, AgentFactory]:
         catalog[EpsilonNashAgent.key] = lambda: EpsilonNashAgent(
             cfr=get_cfr_agent(game, iterations=iterations)
         )
+    if game.rules.name == "holdem":
+        from poker.agents.supervised_tree import SupervisedTreeAgent
+
+        catalog[SupervisedTreeAgent.key] = SupervisedTreeAgent
     return catalog
 
 
@@ -135,6 +139,13 @@ _META: dict[str, dict[str, str]] = {
         "key": EpsilonNashAgent.key,
         "label": EpsilonNashAgent.label_tr,
         "description": EpsilonNashAgent.description_tr,
+    },
+    "supervised_tree": {
+        "key": "supervised_tree",
+        "label": "Supervised Decision Tree",
+        "description": (
+            "Uses a compact decision tree trained to imitate the seeded heuristic policy."
+        ),
     },
 }
 

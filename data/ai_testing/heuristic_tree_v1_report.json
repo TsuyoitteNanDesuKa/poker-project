@@ -1,0 +1,879 @@
+{
+  "dataset_id": "synthetic-holdem-heuristic-v1",
+  "dataset_sha256": "5303b3fdcfc712cb173fc482d3d7d018d3eb174b474997d7ddb66d2db64a25e3",
+  "final_test": {
+    "accuracy": 0.6322674418604651,
+    "confusion_matrix": {
+      "bet": {
+        "bet": 64,
+        "call": 0,
+        "check": 9,
+        "fold": 0,
+        "raise": 0
+      },
+      "call": {
+        "bet": 0,
+        "call": 34,
+        "check": 0,
+        "fold": 61,
+        "raise": 27
+      },
+      "check": {
+        "bet": 7,
+        "call": 0,
+        "check": 13,
+        "fold": 0,
+        "raise": 2
+      },
+      "fold": {
+        "bet": 0,
+        "call": 43,
+        "check": 0,
+        "fold": 124,
+        "raise": 20
+      },
+      "raise": {
+        "bet": 0,
+        "call": 20,
+        "check": 2,
+        "fold": 62,
+        "raise": 200
+      }
+    },
+    "macro_f1": 0.6173012355757601,
+    "macro_precision": 0.6197655448384032,
+    "macro_recall": 0.6227273801314258,
+    "per_class": {
+      "bet": {
+        "f1": 0.8888888888888888,
+        "precision": 0.9014084507042254,
+        "recall": 0.8767123287671232,
+        "support": 73
+      },
+      "call": {
+        "f1": 0.3105022831050228,
+        "precision": 0.35051546391752575,
+        "recall": 0.2786885245901639,
+        "support": 122
+      },
+      "check": {
+        "f1": 0.5652173913043478,
+        "precision": 0.5416666666666666,
+        "recall": 0.5909090909090909,
+        "support": 22
+      },
+      "fold": {
+        "f1": 0.5714285714285714,
+        "precision": 0.5020242914979757,
+        "recall": 0.6631016042780749,
+        "support": 187
+      },
+      "raise": {
+        "f1": 0.7504690431519699,
+        "precision": 0.8032128514056225,
+        "recall": 0.704225352112676,
+        "support": 284
+      }
+    },
+    "samples": 688,
+    "weighted_f1": 0.6325513098091564
+  },
+  "model_id": "supervised-holdem-tree-v1",
+  "model_node_count": 1299,
+  "random_state": 17,
+  "selected_max_depth": null,
+  "selection_metric": "validation macro_f1; ties prefer shallower trees",
+  "split_rows": {
+    "test": 688,
+    "train": 2756,
+    "validation": 729
+  },
+  "test_used_for_selection": false,
+  "validation_search": [
+    {
+      "max_depth": 2,
+      "train": {
+        "accuracy": 0.6190130624092888,
+        "confusion_matrix": {
+          "bet": {
+            "bet": 194,
+            "call": 0,
+            "check": 78,
+            "fold": 0,
+            "raise": 0
+          },
+          "call": {
+            "bet": 0,
+            "call": 0,
+            "check": 0,
+            "fold": 236,
+            "raise": 261
+          },
+          "check": {
+            "bet": 0,
+            "call": 0,
+            "check": 87,
+            "fold": 0,
+            "raise": 15
+          },
+          "fold": {
+            "bet": 0,
+            "call": 0,
+            "check": 0,
+            "fold": 286,
+            "raise": 460
+          },
+          "raise": {
+            "bet": 0,
+            "call": 0,
+            "check": 0,
+            "fold": 0,
+            "raise": 1139
+          }
+        },
+        "macro_f1": 0.5382427515027869,
+        "macro_precision": 0.5365264228491815,
+        "macro_recall": 0.5899108973348052,
+        "per_class": {
+          "bet": {
+            "f1": 0.8326180257510729,
+            "precision": 1.0,
+            "recall": 0.7132352941176471,
+            "support": 272
+          },
+          "call": {
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 497
+          },
+          "check": {
+            "f1": 0.6516853932584269,
+            "precision": 0.5272727272727272,
+            "recall": 0.8529411764705882,
+            "support": 102
+          },
+          "fold": {
+            "f1": 0.4511041009463722,
+            "precision": 0.5478927203065134,
+            "recall": 0.38337801608579086,
+            "support": 746
+          },
+          "raise": {
+            "f1": 0.7558062375580623,
+            "precision": 0.6074666666666667,
+            "recall": 1.0,
+            "support": 1139
+          }
+        },
+        "samples": 2756,
+        "weighted_f1": 0.5407586999278947
+      },
+      "validation": {
+        "accuracy": 0.6406035665294925,
+        "confusion_matrix": {
+          "bet": {
+            "bet": 65,
+            "call": 0,
+            "check": 11,
+            "fold": 0,
+            "raise": 0
+          },
+          "call": {
+            "bet": 0,
+            "call": 0,
+            "check": 0,
+            "fold": 68,
+            "raise": 66
+          },
+          "check": {
+            "bet": 0,
+            "call": 0,
+            "check": 16,
+            "fold": 0,
+            "raise": 4
+          },
+          "fold": {
+            "bet": 0,
+            "call": 0,
+            "check": 0,
+            "fold": 70,
+            "raise": 113
+          },
+          "raise": {
+            "bet": 0,
+            "call": 0,
+            "check": 0,
+            "fold": 0,
+            "raise": 316
+          }
+        },
+        "macro_f1": 0.5628868147566202,
+        "macro_precision": 0.5466211004940638,
+        "macro_recall": 0.6075553638193846,
+        "per_class": {
+          "bet": {
+            "f1": 0.9219858156028369,
+            "precision": 1.0,
+            "recall": 0.8552631578947368,
+            "support": 76
+          },
+          "call": {
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 134
+          },
+          "check": {
+            "f1": 0.6808510638297872,
+            "precision": 0.5925925925925926,
+            "recall": 0.8,
+            "support": 20
+          },
+          "fold": {
+            "f1": 0.43613707165109034,
+            "precision": 0.5072463768115942,
+            "recall": 0.3825136612021858,
+            "support": 183
+          },
+          "raise": {
+            "f1": 0.7754601226993865,
+            "precision": 0.6332665330661322,
+            "recall": 1.0,
+            "support": 316
+          }
+        },
+        "samples": 729,
+        "weighted_f1": 0.5604203376509835
+      }
+    },
+    {
+      "max_depth": 4,
+      "train": {
+        "accuracy": 0.670899854862119,
+        "confusion_matrix": {
+          "bet": {
+            "bet": 220,
+            "call": 0,
+            "check": 52,
+            "fold": 0,
+            "raise": 0
+          },
+          "call": {
+            "bet": 0,
+            "call": 50,
+            "check": 0,
+            "fold": 186,
+            "raise": 261
+          },
+          "check": {
+            "bet": 14,
+            "call": 0,
+            "check": 73,
+            "fold": 0,
+            "raise": 15
+          },
+          "fold": {
+            "bet": 0,
+            "call": 4,
+            "check": 0,
+            "fold": 374,
+            "raise": 368
+          },
+          "raise": {
+            "bet": 0,
+            "call": 0,
+            "check": 0,
+            "fold": 7,
+            "raise": 1132
+          }
+        },
+        "macro_f1": 0.6081170698099233,
+        "macro_precision": 0.749419249285916,
+        "macro_recall": 0.6240616332693673,
+        "per_class": {
+          "bet": {
+            "f1": 0.8695652173913043,
+            "precision": 0.9401709401709402,
+            "recall": 0.8088235294117647,
+            "support": 272
+          },
+          "call": {
+            "f1": 0.18148820326678766,
+            "precision": 0.9259259259259259,
+            "recall": 0.1006036217303823,
+            "support": 497
+          },
+          "check": {
+            "f1": 0.6431718061674009,
+            "precision": 0.584,
+            "recall": 0.7156862745098039,
+            "support": 102
+          },
+          "fold": {
+            "f1": 0.5696877380045696,
+            "precision": 0.6596119929453262,
+            "recall": 0.5013404825737265,
+            "support": 746
+          },
+          "raise": {
+            "f1": 0.776672384219554,
+            "precision": 0.6373873873873874,
+            "recall": 0.9938542581211589,
+            "support": 1139
+          }
+        },
+        "samples": 2756,
+        "weighted_f1": 0.6175405655154514
+      },
+      "validation": {
+        "accuracy": 0.6886145404663924,
+        "confusion_matrix": {
+          "bet": {
+            "bet": 67,
+            "call": 0,
+            "check": 9,
+            "fold": 0,
+            "raise": 0
+          },
+          "call": {
+            "bet": 0,
+            "call": 18,
+            "check": 0,
+            "fold": 50,
+            "raise": 66
+          },
+          "check": {
+            "bet": 5,
+            "call": 0,
+            "check": 11,
+            "fold": 0,
+            "raise": 4
+          },
+          "fold": {
+            "bet": 0,
+            "call": 1,
+            "check": 0,
+            "fold": 90,
+            "raise": 92
+          },
+          "raise": {
+            "bet": 0,
+            "call": 0,
+            "check": 0,
+            "fold": 0,
+            "raise": 316
+          }
+        },
+        "macro_f1": 0.6087889676295756,
+        "macro_precision": 0.7463737971148233,
+        "macro_recall": 0.6115421168531802,
+        "per_class": {
+          "bet": {
+            "f1": 0.9054054054054054,
+            "precision": 0.9305555555555556,
+            "recall": 0.881578947368421,
+            "support": 76
+          },
+          "call": {
+            "f1": 0.2352941176470588,
+            "precision": 0.9473684210526315,
+            "recall": 0.13432835820895522,
+            "support": 134
+          },
+          "check": {
+            "f1": 0.55,
+            "precision": 0.55,
+            "recall": 0.55,
+            "support": 20
+          },
+          "fold": {
+            "f1": 0.5572755417956656,
+            "precision": 0.6428571428571429,
+            "recall": 0.4918032786885246,
+            "support": 183
+          },
+          "raise": {
+            "f1": 0.795969773299748,
+            "precision": 0.6610878661087866,
+            "recall": 1.0,
+            "support": 316
+          }
+        },
+        "samples": 729,
+        "weighted_f1": 0.6376517079380574
+      }
+    },
+    {
+      "max_depth": 6,
+      "train": {
+        "accuracy": 0.6759796806966618,
+        "confusion_matrix": {
+          "bet": {
+            "bet": 250,
+            "call": 0,
+            "check": 22,
+            "fold": 0,
+            "raise": 0
+          },
+          "call": {
+            "bet": 0,
+            "call": 52,
+            "check": 0,
+            "fold": 184,
+            "raise": 261
+          },
+          "check": {
+            "bet": 37,
+            "call": 0,
+            "check": 65,
+            "fold": 0,
+            "raise": 0
+          },
+          "fold": {
+            "bet": 0,
+            "call": 3,
+            "check": 0,
+            "fold": 375,
+            "raise": 368
+          },
+          "raise": {
+            "bet": 0,
+            "call": 0,
+            "check": 11,
+            "fold": 7,
+            "raise": 1121
+          }
+        },
+        "macro_f1": 0.6161107193007671,
+        "macro_precision": 0.7565831178265106,
+        "macro_recall": 0.6295755889013563,
+        "per_class": {
+          "bet": {
+            "f1": 0.8944543828264758,
+            "precision": 0.8710801393728222,
+            "recall": 0.9191176470588235,
+            "support": 272
+          },
+          "call": {
+            "f1": 0.1884057971014493,
+            "precision": 0.9454545454545454,
+            "recall": 0.10462776659959759,
+            "support": 497
+          },
+          "check": {
+            "f1": 0.6499999999999999,
+            "precision": 0.6632653061224489,
+            "recall": 0.6372549019607843,
+            "support": 102
+          },
+          "fold": {
+            "f1": 0.5716463414634146,
+            "precision": 0.6625441696113075,
+            "recall": 0.5026809651474531,
+            "support": 746
+          },
+          "raise": {
+            "f1": 0.7760470751124956,
+            "precision": 0.6405714285714286,
+            "recall": 0.9841966637401229,
+            "support": 1139
+          }
+        },
+        "samples": 2756,
+        "weighted_f1": 0.6217688906288322
+      },
+      "validation": {
+        "accuracy": 0.6954732510288066,
+        "confusion_matrix": {
+          "bet": {
+            "bet": 72,
+            "call": 0,
+            "check": 4,
+            "fold": 0,
+            "raise": 0
+          },
+          "call": {
+            "bet": 0,
+            "call": 18,
+            "check": 0,
+            "fold": 50,
+            "raise": 66
+          },
+          "check": {
+            "bet": 8,
+            "call": 0,
+            "check": 12,
+            "fold": 0,
+            "raise": 0
+          },
+          "fold": {
+            "bet": 0,
+            "call": 1,
+            "check": 0,
+            "fold": 90,
+            "raise": 92
+          },
+          "raise": {
+            "bet": 0,
+            "call": 0,
+            "check": 1,
+            "fold": 0,
+            "raise": 315
+          }
+        },
+        "macro_f1": 0.6325548637241536,
+        "macro_precision": 0.7724139723765326,
+        "macro_recall": 0.6340671001976171,
+        "per_class": {
+          "bet": {
+            "f1": 0.9230769230769231,
+            "precision": 0.9,
+            "recall": 0.9473684210526315,
+            "support": 76
+          },
+          "call": {
+            "f1": 0.2352941176470588,
+            "precision": 0.9473684210526315,
+            "recall": 0.13432835820895522,
+            "support": 134
+          },
+          "check": {
+            "f1": 0.6486486486486486,
+            "precision": 0.7058823529411765,
+            "recall": 0.6,
+            "support": 20
+          },
+          "fold": {
+            "f1": 0.5572755417956656,
+            "precision": 0.6428571428571429,
+            "recall": 0.4918032786885246,
+            "support": 183
+          },
+          "raise": {
+            "f1": 0.7984790874524714,
+            "precision": 0.6659619450317125,
+            "recall": 0.9968354430379747,
+            "support": 316
+          }
+        },
+        "samples": 729,
+        "weighted_f1": 0.6432881298698392
+      }
+    },
+    {
+      "max_depth": 8,
+      "train": {
+        "accuracy": 0.6879535558780842,
+        "confusion_matrix": {
+          "bet": {
+            "bet": 255,
+            "call": 0,
+            "check": 17,
+            "fold": 0,
+            "raise": 0
+          },
+          "call": {
+            "bet": 0,
+            "call": 70,
+            "check": 0,
+            "fold": 223,
+            "raise": 204
+          },
+          "check": {
+            "bet": 28,
+            "call": 0,
+            "check": 73,
+            "fold": 0,
+            "raise": 1
+          },
+          "fold": {
+            "bet": 0,
+            "call": 10,
+            "check": 0,
+            "fold": 460,
+            "raise": 276
+          },
+          "raise": {
+            "bet": 0,
+            "call": 2,
+            "check": 5,
+            "fold": 94,
+            "raise": 1038
+          }
+        },
+        "macro_f1": 0.6573882315847136,
+        "macro_precision": 0.7597009114746072,
+        "macro_recall": 0.6643958106332254,
+        "per_class": {
+          "bet": {
+            "f1": 0.918918918918919,
+            "precision": 0.901060070671378,
+            "recall": 0.9375,
+            "support": 272
+          },
+          "call": {
+            "f1": 0.24179620034542315,
+            "precision": 0.8536585365853658,
+            "recall": 0.14084507042253522,
+            "support": 497
+          },
+          "check": {
+            "f1": 0.7411167512690356,
+            "precision": 0.7684210526315789,
+            "recall": 0.7156862745098039,
+            "support": 102
+          },
+          "fold": {
+            "f1": 0.6040709126723572,
+            "precision": 0.592020592020592,
+            "recall": 0.6166219839142091,
+            "support": 746
+          },
+          "raise": {
+            "f1": 0.781038374717833,
+            "precision": 0.6833443054641212,
+            "recall": 0.9113257243195786,
+            "support": 1139
+          }
+        },
+        "samples": 2756,
+        "weighted_f1": 0.6480232858505999
+      },
+      "validation": {
+        "accuracy": 0.6817558299039781,
+        "confusion_matrix": {
+          "bet": {
+            "bet": 74,
+            "call": 0,
+            "check": 2,
+            "fold": 0,
+            "raise": 0
+          },
+          "call": {
+            "bet": 0,
+            "call": 21,
+            "check": 0,
+            "fold": 61,
+            "raise": 52
+          },
+          "check": {
+            "bet": 10,
+            "call": 0,
+            "check": 10,
+            "fold": 0,
+            "raise": 0
+          },
+          "fold": {
+            "bet": 0,
+            "call": 5,
+            "check": 0,
+            "fold": 103,
+            "raise": 75
+          },
+          "raise": {
+            "bet": 0,
+            "call": 0,
+            "check": 1,
+            "fold": 26,
+            "raise": 289
+          }
+        },
+        "macro_f1": 0.6270913825549478,
+        "macro_precision": 0.7389384518989782,
+        "macro_recall": 0.6215598241033449,
+        "per_class": {
+          "bet": {
+            "f1": 0.925,
+            "precision": 0.8809523809523809,
+            "recall": 0.9736842105263158,
+            "support": 76
+          },
+          "call": {
+            "f1": 0.2625,
+            "precision": 0.8076923076923077,
+            "recall": 0.15671641791044777,
+            "support": 134
+          },
+          "check": {
+            "f1": 0.6060606060606061,
+            "precision": 0.7692307692307693,
+            "recall": 0.5,
+            "support": 20
+          },
+          "fold": {
+            "f1": 0.552278820375335,
+            "precision": 0.5421052631578948,
+            "recall": 0.5628415300546448,
+            "support": 183
+          },
+          "raise": {
+            "f1": 0.7896174863387979,
+            "precision": 0.6947115384615384,
+            "recall": 0.9145569620253164,
+            "support": 316
+          }
+        },
+        "samples": 729,
+        "weighted_f1": 0.6422254621851284
+      }
+    },
+    {
+      "max_depth": null,
+      "train": {
+        "accuracy": 0.8621190130624092,
+        "confusion_matrix": {
+          "bet": {
+            "bet": 252,
+            "call": 0,
+            "check": 20,
+            "fold": 0,
+            "raise": 0
+          },
+          "call": {
+            "bet": 0,
+            "call": 359,
+            "check": 0,
+            "fold": 112,
+            "raise": 26
+          },
+          "check": {
+            "bet": 2,
+            "call": 0,
+            "check": 99,
+            "fold": 0,
+            "raise": 1
+          },
+          "fold": {
+            "bet": 0,
+            "call": 32,
+            "check": 0,
+            "fold": 683,
+            "raise": 31
+          },
+          "raise": {
+            "bet": 0,
+            "call": 63,
+            "check": 3,
+            "fold": 90,
+            "raise": 983
+          }
+        },
+        "macro_f1": 0.8672912146325468,
+        "macro_precision": 0.8620772094349386,
+        "macro_recall": 0.8795960355646366,
+        "per_class": {
+          "bet": {
+            "f1": 0.9581749049429659,
+            "precision": 0.9921259842519685,
+            "recall": 0.9264705882352942,
+            "support": 272
+          },
+          "call": {
+            "f1": 0.7549947423764459,
+            "precision": 0.7907488986784141,
+            "recall": 0.7223340040241448,
+            "support": 497
+          },
+          "check": {
+            "f1": 0.8839285714285714,
+            "precision": 0.8114754098360656,
+            "recall": 0.9705882352941176,
+            "support": 102
+          },
+          "fold": {
+            "f1": 0.8375229920294298,
+            "precision": 0.7717514124293785,
+            "recall": 0.9155495978552279,
+            "support": 746
+          },
+          "raise": {
+            "f1": 0.9018348623853211,
+            "precision": 0.9442843419788665,
+            "recall": 0.8630377524143986,
+            "support": 1139
+          }
+        },
+        "samples": 2756,
+        "weighted_f1": 0.8628442437235595
+      },
+      "validation": {
+        "accuracy": 0.644718792866941,
+        "confusion_matrix": {
+          "bet": {
+            "bet": 74,
+            "call": 0,
+            "check": 2,
+            "fold": 0,
+            "raise": 0
+          },
+          "call": {
+            "bet": 0,
+            "call": 35,
+            "check": 0,
+            "fold": 70,
+            "raise": 29
+          },
+          "check": {
+            "bet": 9,
+            "call": 0,
+            "check": 11,
+            "fold": 0,
+            "raise": 0
+          },
+          "fold": {
+            "bet": 0,
+            "call": 38,
+            "check": 0,
+            "fold": 112,
+            "raise": 33
+          },
+          "raise": {
+            "bet": 0,
+            "call": 26,
+            "check": 1,
+            "fold": 51,
+            "raise": 238
+          }
+        },
+        "macro_f1": 0.6378988858660943,
+        "macro_precision": 0.6609671865844368,
+        "macro_recall": 0.6300129310525169,
+        "per_class": {
+          "bet": {
+            "f1": 0.930817610062893,
+            "precision": 0.891566265060241,
+            "recall": 0.9736842105263158,
+            "support": 76
+          },
+          "call": {
+            "f1": 0.3004291845493562,
+            "precision": 0.35353535353535354,
+            "recall": 0.26119402985074625,
+            "support": 134
+          },
+          "check": {
+            "f1": 0.6470588235294117,
+            "precision": 0.7857142857142857,
+            "recall": 0.55,
+            "support": 20
+          },
+          "fold": {
+            "f1": 0.5384615384615385,
+            "precision": 0.48068669527896996,
+            "recall": 0.6120218579234973,
+            "support": 183
+          },
+          "raise": {
+            "f1": 0.7727272727272726,
+            "precision": 0.7933333333333333,
+            "recall": 0.7531645569620253,
+            "support": 316
+          }
+        },
+        "samples": 729,
+        "weighted_f1": 0.6401386903775877
+      }
+    }
+  ]
+}

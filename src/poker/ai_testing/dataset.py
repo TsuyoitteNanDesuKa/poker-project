@@ -20,7 +20,7 @@ SCHEMA_VERSION = 1
 DATASET_ID = "synthetic-holdem-heuristic-v1"
 SPLITS = ("train", "validation", "test")
 ACTION_LABELS = tuple(kind.value for kind in ActionKind)
-OPPONENT_STYLES = ("unobserved", "passive", "mixed", "aggressive")
+
 FEATURE_KEYS = (
     "street",
     "position",
@@ -36,6 +36,7 @@ FEATURE_KEYS = (
     "opponent_style",
     "legal_mask",
 )
+OPPONENT_STYLES = ("unobserved", "passive", "mixed", "aggressive")
 METADATA_KEYS = {
     "source",
     "license",

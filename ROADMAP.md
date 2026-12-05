@@ -160,9 +160,9 @@ tek basina guclenme kaniti degildir; Faz 4 eslesmis kabul olcumu gereklidir.
    kontrollu odul/baglam testleri ve mevcut banditle eslesmis karsilastirma.
    [Pilot ve sinirlar](docs/CONTEXTUAL_BANDIT_EXPLORATION.md); performans
    kabul kaniti degildir.
-4. [ ] **Veriyle egitilmis politika:** Faz 4a 6-7 uyarinca sentetik veri,
+4. [x] **Veriyle egitilmis politika:** Faz 4a 6-7 uyarinca sentetik veri,
    sizintisiz bolumler ve izlenebilir bir ML adayiyla genelleme, veri ve
-   model testlerini uygula.
+   model testlerini uygula. Kanit: [model karti](docs/SUPERVISED_POLICY_MODEL.md).
 
 ### Faz 4 - Test derinlestirme (DEVAM EDIYOR)
 - [ ] **Hold'em ajan gucu olcumu ve iyilestirmesi (yuksek oncelik):** Once mevcut
@@ -268,7 +268,7 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    **Kabul:** yeniden uretilebilir veri karti ve otomatik veri kalite raporu;
    bolumler birbirinden bagimsiz ve sizintisiz. [Veri karti](docs/SYNTHETIC_HOLDEM_DATA.md),
    [ureticisi ve kalite kontrolleri](src/poker/ai_testing/dataset.py).
-7. [ ] **Egitim ve model testleri** (3.3-3.4, 6.1): Veriyle egitilen en az
+7. [x] **Egitim ve model testleri** (3.3-3.4, 6.1): Veriyle egitilen en az
    bir kucuk politika veya ajan bileseni olustur; egitim, ayar ve nihai testi
    ayri veriyle tekrarla, mevcut ajanlarla karsilastir. Siniflandirma
    kullaniliyorsa confusion matrix, accuracy, precision, recall ve F1'i uygun
@@ -277,7 +277,9 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    ve kisitlarini incele. Overfitting/underfitting icin egitim-dogrulama
    egrilerini ve sakli test sonucunu karsilastir.
    **Kabul:** veri/model surumu, metrikler ve tekrar uretim komutlari kayitli;
-   yalnizca yuksek siniflandirma skoru poker gucu olarak sunulmaz.
+   yalnizca yuksek siniflandirma skoru poker gucu olarak sunulmaz. Kanit:
+   [model karti ve held-out metrikler](docs/SUPERVISED_POLICY_MODEL.md),
+   [egitim ve test kodu](src/poker/ai_testing/policy.py).
 8. [ ] **Robustluk, drift ve odul riskleri** (5.1, 6.1.4, 6.1.7): Gecerli
    ama zor oyun durumlari ve rakip stratejileriyle adversarial/kesif testleri
    yap; girdi dagilimi degisimi ile strateji/hedef iliskisindeki degisimi ayir.

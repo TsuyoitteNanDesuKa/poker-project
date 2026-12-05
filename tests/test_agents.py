@@ -86,6 +86,7 @@ def test_holdem_catalog_excludes_cfr_and_minimax():
         "equity",
         "mcts",
         "ismcts",
+        "supervised_tree",
     }
 
 
