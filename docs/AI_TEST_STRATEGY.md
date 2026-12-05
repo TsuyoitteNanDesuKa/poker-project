@@ -141,8 +141,9 @@ ortak hata tasiyabilir; elle hesaplanan ornekler bu riski yalnizca sinirlar.
   emniyet testleri mevcut kapsam icin uygulanmaz. Koltuk dengesi deneysel
   yanliligi ele alir, demografik adalet testi degildir.
 - **GenAI/red teaming:** [Koc](../src/poker/explain/coach.py) mevcut durumda
-  kural ve ajan hesaplamalari kullanir; LLM testleri mevcut katmana uygulanmaz.
-  Istege bagli ayri GenAI alistirmasi Faz 4a madde 10'dadir.
+  kural ve ajan hesaplamalari kullanir; LLM SDK/servisi yoktur. Bu nedenle
+  mevcut urun icin N/A'dir. Izole ve sentetik bir alistirma tasarimi:
+  [GenAI kapsam karari ve test alistirmasi](GENAI_TEST_EXERCISE.md).
 
 ## 5. Yurutme ve cikis kriterleri
 

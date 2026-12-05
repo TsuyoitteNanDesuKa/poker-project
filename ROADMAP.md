@@ -300,14 +300,15 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    [model karti, session surumu ve rollback sinirlari](docs/SUPERVISED_POLICY_MODEL.md),
    [paketlenmis model](src/poker/agents/models/heuristic_tree_v1.json),
    [model/API/session testleri](tests/test_supervised_policy.py).
-10. [ ] **GenAI kapsam degerlendirmesi ve uygulama** (4.2): Mevcut koc ve
+10. [x] **GenAI kapsam degerlendirmesi ve uygulama** (4.2): Mevcut koc ve
     gerekce katmaninin GenAI/LLM kullanip kullanmadigini dogrula. Kullaniliyorsa
     guvenli test ortaminda kesifsel test, red teaming ve ciktinin poker
     kurallarina uygunlugunu degerlendir; kullanilmiyorsa bunu N/A gerekcesiyle
     kaydet ve mufredati gostermek icin poker disi, izole ve istege bagli bir
-    LLM test alistirmasi tasarla. **Kabul:** kapsam karari ve varsa test
+    LLM test alistirmasi tasarla.     **Kabul:** kapsam karari ve varsa test
     senaryolari, oracle, sinirlar ve sonuclar belgelenir; dis servise veri
-    gonderimi veya LLM entegrasyonu varsayilmaz.
+    gonderimi veya LLM entegrasyonu varsayilmaz. Kanit:
+    [N/A karari ve izole alistirma tasarimi](docs/GENAI_TEST_EXERCISE.md).
 
 **Bagimlilik sirasi:** 1 -> 2 -> 3-5; 6 -> 7 -> 8-9. Zor senaryolar (8)
 mevcut ajanlarla da erken baslatilabilir. 10 bagimsizdir. Faz 4 performans
