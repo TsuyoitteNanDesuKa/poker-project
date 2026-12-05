@@ -278,7 +278,9 @@ def test_each_adaptive_agent_resumes_learning_across_sessions(
         assert len(before.tuners[1].persistence_state()["buffer"]) == 1
         assert before.tuners[1].persistence_state()["applied"]
     if agent_key == "opponent_model":
-        assert before.agents[1].learning_summary()["table"]
+        learning = before.agents[1].learning_summary()
+        assert learning
+        assert all(key.startswith("seat:") for key in learning)
     if agent_key == "bandit":
         assert sum(
             arm["hands"] for arm in before.agents[1].learning_summary()["table"].values()
@@ -390,7 +392,11 @@ def test_online_agents_learn_during_human_session(client: TestClient, agent_key:
 
     agent = api_module.store.get(session_id).agent
     learning = agent.learning_summary()
-    assert "table" in learning
+    if agent_key == "opponent_model":
+        assert learning
+        assert all(key.startswith("seat:") for key in learning)
+    else:
+        assert "table" in learning
 
 
 def test_unknown_session_returns_404(client: TestClient):

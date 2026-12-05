@@ -17,6 +17,7 @@ from pathlib import Path
 
 from poker.agents import create_agent
 from poker.agents.base import BaseAgent
+from poker.agents.opponent_model import OpponentModelAgent
 from poker.agents.tuning import Tuner, bind_tuner
 from poker.core.actions import Action, ActionKind
 from poker.core.cards import Card, Suit
@@ -103,7 +104,11 @@ class Session:
             explanation = self.coach.explain_action(self.state, seat, agent, action)
         for opponent_seat, opponent_agent in self.agents.items():
             if opponent_seat != seat:
-                opponent_key = "table"
+                opponent_key = (
+                    f"seat:{seat}"
+                    if isinstance(opponent_agent, OpponentModelAgent)
+                    else "table"
+                )
                 opponent_agent.observe_opponent_action(action, opponent_key)
         self.state = self.state.apply(action)
         self.add_event(

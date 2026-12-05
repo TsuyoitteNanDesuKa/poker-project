@@ -86,6 +86,54 @@ def test_opponent_model_returns_to_prior_profile_and_keeps_learning():
     assert agent.learning_summary()["aggressive"]["bet"] == 8
 
 
+def test_opponent_model_selects_seat_of_latest_aggressor_and_persists_profiles():
+    agent = OpponentModelAgent()
+    agent.set_opponent("table")
+    for _ in range(10):
+        agent.observe_opponent_action(Action.fold(), "seat:2")
+        agent.observe_opponent_action(Action.bet(2), "seat:3")
+        agent.observe_opponent_action(Action.fold(), "table")
+        agent.observe_opponent_action(Action.bet(2), "table")
+
+    state = HOLDEM.initial_state(random.Random(1), button=0)
+    state = state.apply(next(a for a in state.legal_actions() if a.kind.value == "raise"))
+    assert state.current_player() == 3
+    state = state.apply(next(a for a in state.legal_actions() if a.kind.value == "call"))
+    assert state.current_player() == 0
+    assert agent._opponent_for_state(state, 0) == "seat:2"
+
+    fold_profile = agent._modeled_profile("seat:2")[0]
+    aggressive_profile = agent._modeled_profile("seat:3")[0]
+    pooled_profile = agent._modeled_profile("table")[0]
+    assert fold_profile.aggression[1] > pooled_profile.aggression[1]
+    assert aggressive_profile.call[1] > pooled_profile.call[1]
+    assert agent._modeled_profile("seat:2")[1] == 10
+    assert agent._modeled_profile("seat:3")[1] == 10
+
+    raised_state = HOLDEM.initial_state(random.Random(1), button=0)
+    for _ in range(2):
+        raised_state = raised_state.apply(
+            next(a for a in raised_state.legal_actions() if a.kind.value == "raise")
+        )
+    assert raised_state.current_player() == 0
+    assert agent._opponent_for_state(raised_state, 0) == "seat:3"
+    assert "seat:3" in agent.rationale(
+        raised_state, 0, raised_state.legal_actions()[0]
+    )
+
+    restored = OpponentModelAgent()
+    restored.restore_persistence_state(agent.persistence_state())
+    assert restored.learning_summary() == agent.learning_summary()
+    assert restored._modeled_profile("seat:2") == agent._modeled_profile("seat:2")
+
+    legacy = OpponentModelAgent()
+    legacy.set_opponent("table")
+    legacy.observe_opponent_action(Action.fold(), "table")
+    assert "legacy table aggregate" in legacy.rationale(
+        state, 0, state.legal_actions()[0]
+    )
+
+
 def test_bandit_returns_to_previous_opponent_and_continues_updating():
     agent = BanditAgent(exploration=0.0)
     state = HOLDEM.initial_state(random.Random(4), button=0)

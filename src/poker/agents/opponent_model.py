@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 
 from poker.agents.heuristic import HeuristicAgent, HeuristicProfile
 from poker.core.actions import Action, ActionKind
-from poker.core.engine import LimitPokerState
+from poker.core.engine import LimitPokerState, replay_history
 
 
 @dataclass
@@ -17,8 +17,8 @@ class OpponentModelAgent(HeuristicAgent):
     label_tr = "Opponent Model"
     learns_online = True
     description_tr = (
-        "Tracks how often opponents fold and play aggressively, then adjusts "
-        "betting and calling thresholds based on those tendencies."
+        "Tracks how each seat folds and plays aggressively, then adjusts "
+        "betting and calling thresholds against the latest relevant opponent."
     )
     observations: dict[str, Counter[ActionKind]] = field(default_factory=dict, init=False)
     opponent_key: str = field(default="opponent", init=False)
@@ -36,8 +36,35 @@ class OpponentModelAgent(HeuristicAgent):
         counts = self.observations.setdefault(opponent_key, Counter())
         counts[action.kind] += 1
 
-    def _modeled_profile(self) -> tuple[HeuristicProfile, int, float, float]:
-        counts = self.observations.get(self.opponent_key, Counter())
+    def _opponent_for_state(self, state: LimitPokerState, player: int) -> str:
+        round_actions = []
+        actors = state.action_actors()
+        for index, (actor, action) in enumerate(zip(actors, state.history, strict=True)):
+            if (
+                actor != player
+                and replay_history(
+                    state.rules, state.history[:index], state.deal.button
+                ).round_index == state.round_index
+            ):
+                round_actions.append((actor, action))
+
+        aggressors = [
+            actor
+            for actor, action in round_actions
+            if action.kind in (ActionKind.BET, ActionKind.RAISE)
+        ]
+        if aggressors:
+            return f"seat:{aggressors[-1]}"
+        if round_actions:
+            return f"seat:{round_actions[-1][0]}"
+        return self.opponent_key
+
+    def _modeled_profile(
+        self, opponent_key: str | None = None
+    ) -> tuple[HeuristicProfile, int, float, float]:
+        key = opponent_key or self.opponent_key
+        counts = self._observations_for(key)[1]
+        counts = counts or Counter()
         total = sum(counts.values())
         denominator = total + len(ActionKind)
         fold_rate = (counts[ActionKind.FOLD] + 1) / denominator
@@ -60,16 +87,32 @@ class OpponentModelAgent(HeuristicAgent):
         )
         return profile, total, fold_rate, aggression_rate
 
+    def _observations_for(
+        self, opponent_key: str
+    ) -> tuple[str, Counter[ActionKind] | None]:
+        counts = self.observations.get(opponent_key)
+        if counts is None and opponent_key.startswith("seat:"):
+            return self.opponent_key, self.observations.get(self.opponent_key)
+        return opponent_key, counts
+
     def act(self, state: LimitPokerState, player: int, rng: random.Random) -> Action:
-        profile, _total, _fold_rate, _aggression_rate = self._modeled_profile()
+        opponent_key = self._opponent_for_state(state, player)
+        profile, _total, _fold_rate, _aggression_rate = self._modeled_profile(opponent_key)
         return self.act_with_profile(state, player, rng, profile)
 
     def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
-        _profile, total, fold_rate, aggression_rate = self._modeled_profile()
+        opponent_key = self._opponent_for_state(state, player)
+        source_key, _counts = self._observations_for(opponent_key)
+        _profile, total, fold_rate, aggression_rate = self._modeled_profile(opponent_key)
         if total == 0:
             return "No opponent actions have been observed yet; the default rule profile was used."
+        source = (
+            f"the legacy {source_key} aggregate"
+            if source_key != opponent_key else f"{opponent_key}"
+        )
         return (
-            f"Across {total} opponent actions, the fold rate is {fold_rate:.0%} and "
+            f"Using {source}, across {total} observed actions, the fold rate is "
+            f"{fold_rate:.0%} and "
             f"the bet/raise rate is {aggression_rate:.0%}; "
             f"{action.kind.value} was selected based on these observations."
         )

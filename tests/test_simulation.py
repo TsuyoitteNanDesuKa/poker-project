@@ -316,7 +316,7 @@ def test_online_agents_learn_in_simulation():
 
     adaptive_rows = {row["key"]: row for row in adaptive.as_dict()["leaderboard"]}
     assert all(row["tunable"] for row in adaptive_rows.values())
-    assert adaptive_rows["opponent_model"]["learning"]["bandit"]
+    assert adaptive_rows["opponent_model"]["learning"]["seat:1"]
     learned_hands = sum(
         arm["hands"] for arm in adaptive_rows["bandit"]["learning"]["opponent_model"].values()
     )

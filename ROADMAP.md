@@ -152,9 +152,10 @@ tek basina guclenme kaniti degildir; Faz 4 eslesmis kabul olcumu gereklidir.
    Kural destekli rollout adayi yalniz deney bayragiyla acilir; mevcut urun
    varsayilani rastgele rollout olarak korunur. [Gelistirme olcumu](docs/MCTS_ROLLOUT_EXPLORATION.md)
    tamamlandi; bagimsiz kabul olcumu henuz yapilmadi.
-2. [ ] **Koltuk bazli rakip modeli:** Diger oyunculari ayri gozleyip stratejiyi
+2. [x] **Koltuk bazli rakip modeli:** Diger oyunculari ayri gozleyip stratejiyi
    uyarlayan aday; rakip kimligi, ayrik ogrenme, degisim ve kayit/yukleme
-   testleri ile mevcut masa modeliyle karsilastir.
+   testleri ile mevcut masa modeliyle karsilastir. [Kontrollu karsilastirma ve
+   sinirlar](docs/SEAT_BASED_OPPONENT_MODEL.md); performans kabul deneyi Faz 4'te.
 3. [ ] **Baglamsal bandit:** Pozisyon ve sokak baglamiyla profil secen aday;
    kontrollu odul/baglam testleri ve mevcut banditle eslesmis karsilastirma.
 4. [ ] **Veriyle egitilmis politika:** Faz 4a 6-7 uyarinca sentetik veri,

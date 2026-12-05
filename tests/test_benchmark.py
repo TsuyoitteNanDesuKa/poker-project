@@ -53,8 +53,9 @@ def test_multiseed_starts_each_run_with_fresh_learning_agents(monkeypatch):
     benchmark.benchmark_agents("kuhn", ["bandit"], ["random"], [1, 2], 4)
     assert len({id(agent) for agent in created}) == 4
     for agent in (created[0], created[2]):
+        opponent_key = "seat:1" if agent.key == "opponent_model" else "random"
         learned_hands = sum(
-            arm["hands"] for arm in agent.learning_summary()["random"].values()
+            arm["hands"] for arm in agent.learning_summary()[opponent_key].values()
         )
         assert 0 < learned_hands <= 4
 

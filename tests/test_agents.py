@@ -208,7 +208,7 @@ def test_opponent_model_uses_observations_in_play_match():
     model = OpponentModelAgent()
     report = play_match(KUHN, model, RandomAgent(), hands=20, seed=13)
     assert report.hands == 20
-    assert model.observations["random"]
+    assert model.observations["seat:1"]
 
 
 def test_bandit_learns_from_hand_results_in_play_match():

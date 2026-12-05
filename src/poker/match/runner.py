@@ -12,6 +12,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
 from poker.agents.base import BaseAgent
+from poker.agents.opponent_model import OpponentModelAgent
 from poker.core.actions import Action
 from poker.core.engine import Deal, LimitPoker, LimitPokerState
 from poker.match.metrics import confidence_interval_95
@@ -98,7 +99,10 @@ def play_hand(
             )
         for seat, agent in enumerate(agents):
             if seat != player:
-                opponent_key = agents[player].key if game.num_players == 2 else "table"
+                if isinstance(agent, OpponentModelAgent):
+                    opponent_key = f"seat:{player}"
+                else:
+                    opponent_key = agents[player].key if game.num_players == 2 else "table"
                 agent.observe_opponent_action(action, opponent_key)
         log.append(
             {
