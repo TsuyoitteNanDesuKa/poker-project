@@ -305,7 +305,7 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
     guvenli test ortaminda kesifsel test, red teaming ve ciktinin poker
     kurallarina uygunlugunu degerlendir; kullanilmiyorsa bunu N/A gerekcesiyle
     kaydet ve mufredati gostermek icin poker disi, izole ve istege bagli bir
-    LLM test alistirmasi tasarla.     **Kabul:** kapsam karari ve varsa test
+    LLM test alistirmasi tasarla. **Kabul:** kapsam karari ve varsa test
     senaryolari, oracle, sinirlar ve sonuclar belgelenir; dis servise veri
     gonderimi veya LLM entegrasyonu varsayilmaz. Kanit:
     [N/A karari ve izole alistirma tasarimi](docs/GENAI_TEST_EXERCISE.md).
@@ -313,6 +313,24 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
 **Bagimlilik sirasi:** 1 -> 2 -> 3-5; 6 -> 7 -> 8-9. Zor senaryolar (8)
 mevcut ajanlarla da erken baslatilabilir. 10 bagimsizdir. Faz 4 performans
 iddialari, 2'deki duzenek ve 5'teki karsilastirma tamamlanmadan kapatilmaz.
+
+### Faz 4b - Sabit strateji rakibine karsi davranis testi (PLANLI)
+
+Ajanlarin kontrollu ve degismeyen bir stratejiye nasil tepki verdigini olc.
+Ilk senaryo, el gucunden bagimsiz olarak yasal oldugunda bet/raise yapan,
+aksi halde call/check tercih eden "surekli blof" ajanidir. Bu ajan test
+duzenegine ozeldir; urun ajan kataloguna eklenmesi gerekmez.
+
+- Ayni onceden uretilmis dagitimlari, hedef ajanlari ve rakip karmalarini
+  bluffer bulunan ve bulunmayan masalarda eslestir.
+- Button, hedef ajanin koltugu ve diger rakiplerin oturma siralarini dengele;
+  adaptif ajanlarda ogrenme oncesi/sonrasi pencereleri ayri raporla.
+- Hedef ajan basina yasal fold/call/check/bet/raise dagilimlarini, bluffer'a
+  karsi karar orneklerini ve tohum bazli net fis getirilerini raporla.
+- **Kabul:** bluffer deterministik ve yasal davranir; senaryolar tekrarlanabilir
+  ve koltuk/button dengelidir; davranis farki ile performans/getiri farki ayri
+  raporlanir, tohum bazli belirsizlik verilir. Farkli davranis tek basina
+  iyilesme veya hata sayilmaz.
 
 ### Faz 5 - Ileri AI (ARASTIRMA)
 - [ ] Kart soyutlama + CFR (Hold'em icin; yuksek hesaplama ve dogrulama maliyeti)
