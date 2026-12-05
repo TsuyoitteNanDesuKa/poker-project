@@ -280,13 +280,16 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    yalnizca yuksek siniflandirma skoru poker gucu olarak sunulmaz. Kanit:
    [model karti ve held-out metrikler](docs/SUPERVISED_POLICY_MODEL.md),
    [egitim ve test kodu](src/poker/ai_testing/policy.py).
-8. [ ] **Robustluk, drift ve odul riskleri** (5.1, 6.1.4, 6.1.7): Gecerli
+8. [x] **Robustluk, drift ve odul riskleri** (5.1, 6.1.4, 6.1.7): Gecerli
    ama zor oyun durumlari ve rakip stratejileriyle adversarial/kesif testleri
    yap; girdi dagilimi degisimi ile strateji/hedef iliskisindeki degisimi ayir.
    Rakip dagilimi degisiminde uyumu, performans dususunu ve odulun hedefi
    yaniltici bicimde optimize edilmesi riskini izle.
    **Kabul:** bilinen zor senaryolar, olcum esikleri ve yeniden uretilebilir
-   hata ornekleri raporlanir; drift tespiti iyilesme garantisi sayilmaz.
+   hata ornekleri raporlanir; drift tespiti iyilesme garantisi sayilmaz. Kanit:
+   [robustluk, drift ve odul riski raporu](docs/AI_ROBUSTNESS_DRIFT.md),
+   [testler](tests/test_ai_robustness.py) ve
+   [drift denetleyicisi](src/poker/ai_testing/drift.py).
 9. [ ] **Model belgeleme ve dagitim testleri** (6.1.2, 7.1): Her egitilmis
    model/ajan icin amac, kisitlar, veri kaynagi, surum, metrik, donanim,
    adaptasyon ve bilinen riskleri belgeleyen model karti olustur. Paketleme,

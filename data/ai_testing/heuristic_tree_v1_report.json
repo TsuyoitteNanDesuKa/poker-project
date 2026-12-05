@@ -89,6 +89,39 @@
     "validation": 729
   },
   "test_used_for_selection": false,
+  "train_test_distribution_drift": {
+    "current_samples": 688,
+    "feature_tvd": {
+      "board_cards": 0.011600482667836781,
+      "board_category": 0.06408639079218284,
+      "hand_strength_bucket": 0.01113637897863435,
+      "hole_high": 0.11627485064299456,
+      "hole_low": 0.14107275458196916,
+      "legal_mask.bet": 0.0009007830694973962,
+      "legal_mask.call": 0.002383805312721518,
+      "legal_mask.check": 0.002383805312721518,
+      "legal_mask.fold": 0.002383805312721518,
+      "legal_mask.raise": 0.007166182873730054,
+      "made_pair": 0.03318974246464371,
+      "opponent_style": 0.023266361764606613,
+      "position": 0.04579859587538394,
+      "pot": 0.026576264893509297,
+      "street": 0.011600482667836781,
+      "suited": 0.01890378708610392,
+      "to_call": 0.01576686805954029
+    },
+    "input_drift_detected": true,
+    "label_distribution_drift_detected": false,
+    "label_tvd": 0.00853106963242985,
+    "limitations": [
+      "Marginal total-variation scores do not detect conditional or interaction drift.",
+      "The threshold is a screening trigger, not a statistical acceptance boundary.",
+      "Detected drift does not prove a performance loss; no detected drift does not prove robustness."
+    ],
+    "max_feature_tvd": 0.14107275458196916,
+    "reference_samples": 2756,
+    "threshold": 0.1
+  },
   "validation_search": [
     {
       "max_depth": 2,

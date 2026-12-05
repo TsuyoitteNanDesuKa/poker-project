@@ -17,6 +17,7 @@ from poker.ai_testing.dataset import (
     OPPONENT_STYLES,
     validate_dataset,
 )
+from poker.ai_testing.drift import compare_distributions
 
 MODEL_ID = "supervised-holdem-tree-v1"
 MODEL_SCHEMA_VERSION = 1
@@ -339,6 +340,7 @@ def train_policy(
         },
         "validation_search": validation_results,
         "final_test": test_metrics,
+        "train_test_distribution_drift": compare_distributions(train_rows, test_rows),
     }
     return model, report
 

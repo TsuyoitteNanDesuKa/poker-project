@@ -9,29 +9,29 @@
     },
     "baseline": "heuristic-development",
     "baseline_cost": {
-      "decisions": 911,
-      "mean_decision_ms": 0.10647957696774657,
-      "median_seed_p95_decision_ms": 0.31275011133402586,
-      "total_elapsed_seconds": 0.8783969997894019
+      "decisions": 2752,
+      "mean_decision_ms": 0.09754353138918685,
+      "median_seed_p95_decision_ms": 0.29324996285140514,
+      "total_elapsed_seconds": 2.8719529998488724
     },
     "baseline_mcts_rollout": "random",
     "baseline_source": {
-      "commit": "a69811e80e65e553245b2d568881637568b3227e",
-      "diff_sha256": "bce022c46f8bd9b751c82a861e0091e968eab02a6272089b615a307c75e85838",
-      "python_source_sha256": "7b897007153c5c8367ee7c2fea8cbea655a5b695e1fbb1e6541686b417cda323"
+      "commit": "02300eb84ded8cde77bc40854247ba5a91daf83f",
+      "diff_sha256": "c92f104f5ff42667a51846f7a6e7d2bd44518bcd07ed7839eff9e06968873992",
+      "python_source_sha256": "9f2d3b844be8ac0a8e1a183cbca0c93c732892f7bfe8f5930486a2b04a660f8e"
     },
     "candidate": "tree-development",
     "candidate_cost": {
-      "decisions": 499,
-      "mean_decision_ms": 0.42693286374554723,
-      "median_seed_p95_decision_ms": 0.9797500679269433,
-      "total_elapsed_seconds": 0.9430543000344187
+      "decisions": 1618,
+      "mean_decision_ms": 0.21454264661377787,
+      "median_seed_p95_decision_ms": 0.5264499923214316,
+      "total_elapsed_seconds": 1.7079280000180006
     },
     "candidate_mcts_rollout": "random",
     "candidate_source": {
-      "commit": "a69811e80e65e553245b2d568881637568b3227e",
-      "diff_sha256": "bce022c46f8bd9b751c82a861e0091e968eab02a6272089b615a307c75e85838",
-      "python_source_sha256": "7b897007153c5c8367ee7c2fea8cbea655a5b695e1fbb1e6541686b417cda323"
+      "commit": "02300eb84ded8cde77bc40854247ba5a91daf83f",
+      "diff_sha256": "c92f104f5ff42667a51846f7a6e7d2bd44518bcd07ed7839eff9e06968873992",
+      "python_source_sha256": "9f2d3b844be8ac0a8e1a183cbca0c93c732892f7bfe8f5930486a2b04a660f8e"
     },
     "confidence_method": "normal approximation on paired seed means",
     "hands": 96,
@@ -61,19 +61,53 @@
           -6.802083333333333
         ],
         "variance": 19.336425781249996
+      },
+      {
+        "ci95": [
+          -15.880777621918728,
+          -9.817139044747936
+        ],
+        "mean_difference": -12.848958333333332,
+        "opponents": [
+          "loose_aggressive",
+          "random",
+          "heuristic"
+        ],
+        "paired_differences": [
+          -11.302083333333332,
+          -14.395833333333332
+        ],
+        "variance": 4.78564453125
+      },
+      {
+        "ci95": [
+          -12.071096090182888,
+          4.680471090182888
+        ],
+        "mean_difference": -3.6953125,
+        "opponents": [
+          "opponent_model",
+          "tight_passive",
+          "random"
+        ],
+        "paired_differences": [
+          0.578125,
+          -7.96875
+        ],
+        "variance": 36.5245361328125
       }
     ],
     "overall": {
       "ci95": [
-        -9.786971347762563,
-        2.401554681095897
+        -12.579615019954725,
+        -0.9117044244897183
       ],
-      "mean_difference": -3.692708333333333,
+      "mean_difference": -6.745659722222221,
       "paired_differences": [
-        -0.5833333333333334,
-        -6.802083333333333
+        -3.769097222222222,
+        -9.722222222222221
       ],
-      "variance": 19.336425781249996
+      "variance": 17.719848632812496
     },
     "seeds": [
       73001,
@@ -91,29 +125,29 @@
     },
     "baseline": "heuristic-test",
     "baseline_cost": {
-      "decisions": 915,
-      "mean_decision_ms": 0.11958010759347124,
-      "median_seed_p95_decision_ms": 0.32750004902482033,
-      "total_elapsed_seconds": 1.0117230997420847
+      "decisions": 2093,
+      "mean_decision_ms": 0.050048971022721746,
+      "median_seed_p95_decision_ms": 0.13565004337579012,
+      "total_elapsed_seconds": 1.6610086997970939
     },
     "baseline_mcts_rollout": "random",
     "baseline_source": {
-      "commit": "a69811e80e65e553245b2d568881637568b3227e",
-      "diff_sha256": "bce022c46f8bd9b751c82a861e0091e968eab02a6272089b615a307c75e85838",
-      "python_source_sha256": "7b897007153c5c8367ee7c2fea8cbea655a5b695e1fbb1e6541686b417cda323"
+      "commit": "02300eb84ded8cde77bc40854247ba5a91daf83f",
+      "diff_sha256": "c92f104f5ff42667a51846f7a6e7d2bd44518bcd07ed7839eff9e06968873992",
+      "python_source_sha256": "9f2d3b844be8ac0a8e1a183cbca0c93c732892f7bfe8f5930486a2b04a660f8e"
     },
     "candidate": "tree-test",
     "candidate_cost": {
-      "decisions": 566,
-      "mean_decision_ms": 0.3941581253778492,
-      "median_seed_p95_decision_ms": 0.9271499002352357,
-      "total_elapsed_seconds": 0.8626506996806711
+      "decisions": 1707,
+      "mean_decision_ms": 0.21229865161487074,
+      "median_seed_p95_decision_ms": 0.4929499700665474,
+      "total_elapsed_seconds": 1.4926934000104666
     },
     "candidate_mcts_rollout": "random",
     "candidate_source": {
-      "commit": "a69811e80e65e553245b2d568881637568b3227e",
-      "diff_sha256": "bce022c46f8bd9b751c82a861e0091e968eab02a6272089b615a307c75e85838",
-      "python_source_sha256": "7b897007153c5c8367ee7c2fea8cbea655a5b695e1fbb1e6541686b417cda323"
+      "commit": "02300eb84ded8cde77bc40854247ba5a91daf83f",
+      "diff_sha256": "c92f104f5ff42667a51846f7a6e7d2bd44518bcd07ed7839eff9e06968873992",
+      "python_source_sha256": "9f2d3b844be8ac0a8e1a183cbca0c93c732892f7bfe8f5930486a2b04a660f8e"
     },
     "confidence_method": "normal approximation on paired seed means",
     "hands": 96,
@@ -143,19 +177,53 @@
           -0.05208333333333337
         ],
         "variance": 33.26220703125001
+      },
+      {
+        "ci95": [
+          -1.312837320106473,
+          7.323253986773139
+        ],
+        "mean_difference": 3.005208333333333,
+        "opponents": [
+          "loose_aggressive",
+          "random",
+          "heuristic"
+        ],
+        "paired_differences": [
+          0.8020833333333335,
+          5.208333333333333
+        ],
+        "variance": 9.707519531249998
+      },
+      {
+        "ci95": [
+          -10.78569677471437,
+          4.077363441381038
+        ],
+        "mean_difference": -3.354166666666667,
+        "opponents": [
+          "opponent_model",
+          "tight_passive",
+          "random"
+        ],
+        "paired_differences": [
+          -7.145833333333334,
+          0.4375
+        ],
+        "variance": 28.753472222222225
       }
     ],
     "overall": {
       "ci95": [
-        -12.123186457785742,
-        3.8627697911190744
+        -8.073906850868863,
+        5.087795739757752
       ],
-      "mean_difference": -4.130208333333334,
+      "mean_difference": -1.4930555555555558,
       "paired_differences": [
-        -8.208333333333334,
-        -0.05208333333333337
+        -4.850694444444445,
+        1.8645833333333333
       ],
-      "variance": 33.26220703125001
+      "variance": 22.547477816358025
     },
     "seeds": [
       74001,

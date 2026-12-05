@@ -56,17 +56,11 @@ per-class values are in the report.
 
 ## Separate gameplay pilot
 
-The model and `HeuristicAgent` were compared using the paired experiment
-harness with 96 hands per seed and one opponent mix
-(`heuristic`, `random`, `tight_passive`). Development and test each used two
-seeds; test seeds were held apart from development. The candidate-minus-
-heuristic differences were -3.69 chips/hand on development (95% CI
-[-9.79, 2.40]) and -4.13 chips/hand on test (95% CI [-12.12, 3.86]).
-Mean decision time in the test pilot was 0.39 ms for the tree and 0.12 ms for
-the heuristic. This pilot is far below the roadmap acceptance sample (50
-seeds, 1,000 hands per seed, and same-agent version comparison), so it is
-insufficient evidence for a strength conclusion and does not establish an
-improvement.
-
-The paired pilot data is
-[`supervised_tree_match_pilot.json`](../data/ai_testing/supervised_tree_match_pilot.json).
+The model was compared to `HeuristicAgent` across three opponent mixes, with
+two development and two held-out test seeds and 96 hands per seed. On test, the
+overall difference was -1.49 chips/hand (95% CI [-8.07, 5.09]); per-mix
+results, development results, drift screening, and reward-risk limitations
+are recorded in the
+[robustness and drift report](AI_ROBUSTNESS_DRIFT.md). This sample is far
+below the roadmap acceptance design, so it is insufficient for a strength
+conclusion and does not establish an improvement.
