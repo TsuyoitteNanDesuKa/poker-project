@@ -79,6 +79,29 @@ def test_session_can_be_created_and_viewed(client: TestClient):
     assert fetched.json()["session_id"] == session["session_id"]
 
 
+def test_legacy_supervised_tree_session_without_model_metadata_restores(tmp_path):
+    store = SessionStore(tmp_path / "legacy.sqlite3")
+    session = store.create(
+        "holdem",
+        agent_keys=["supervised_tree", "random", "random"],
+        seed=821,
+    )
+    with sqlite3.connect(store.path) as connection:
+        payload = connection.execute(
+            "SELECT payload FROM sessions WHERE id = ?", (session.id,)
+        ).fetchone()[0]
+        data = json.loads(payload)
+        data["agents"]["1"]["state"] = {}
+        connection.execute(
+            "UPDATE sessions SET payload = ? WHERE id = ?",
+            (json.dumps(data), session.id),
+        )
+
+    restored = store.get(session.id)
+    assert restored.view() == session.view()
+    assert restored.agents[1].persistence_state()["model_id"] == "supervised-holdem-tree-v1"
+
+
 def test_nonterminal_api_views_hide_opponent_and_future_cards(client, monkeypatch):
     import poker.api.sessions as sessions
     from poker.agents.random_agent import RandomAgent
@@ -235,9 +258,10 @@ def test_tuners_learn_and_resume_across_store_instances(client: TestClient, tmp_
     [
         "random", "heuristic", "tight_passive", "loose_aggressive", "opponent_model",
         "bandit", "contextual_bandit", "equity", "mcts", "ismcts",
+        "supervised_tree",
     ],
 )
-def test_each_adaptive_agent_resumes_learning_across_sessions(
+def test_each_holdem_agent_resumes_behavior_across_sessions(
     tmp_path, monkeypatch, agent_key
 ):
     import poker.api.sessions as sessions

@@ -27,8 +27,14 @@ the highest validation macro-F1 and preferring a shallower tree on ties.
 unlimited depth; the full train/validation curves and confusion matrix are
 preserved in
 [`heuristic_tree_v1_report.json`](../data/ai_testing/heuristic_tree_v1_report.json).
-The exported model is
-[`heuristic_tree_v1.json`](../models/ai_testing/heuristic_tree_v1.json).
+The exported model is packaged at
+[`heuristic_tree_v1.json`](../src/poker/agents/models/heuristic_tree_v1.json).
+The wheel build was smoke-tested to confirm the resource is included and the
+Hold'em agent loads it from an installed package.
+
+Training environment: Python 3.13.15, scikit-learn 1.9.1, Windows 11,
+CPU-only (Intel Core i5-10300H, 15.8 GB installed RAM). No GPU or accelerator
+was used; the recorded timing pilot is environment-specific.
 
 Reproduce the model and report from the repository root:
 
@@ -36,7 +42,7 @@ Reproduce the model and report from the repository root:
 .\.venv\Scripts\python.exe -m pip install -e ".[ml]"
 .\.venv\Scripts\python.exe -m poker.ai_testing.policy `
   --dataset data\ai_testing\heuristic_v1.json `
-  --model-output models\ai_testing\heuristic_tree_v1.json `
+  --model-output src\poker\agents\models\heuristic_tree_v1.json `
   --report-output data\ai_testing\heuristic_tree_v1_report.json
 ```
 
@@ -64,3 +70,12 @@ are recorded in the
 [robustness and drift report](AI_ROBUSTNESS_DRIFT.md). This sample is far
 below the roadmap acceptance design, so it is insufficient for a strength
 conclusion and does not establish an improvement.
+
+## Session persistence and rollback
+
+Session state records the model ID and SHA-256 of the exact packaged JSON.
+Restoring an older session with an empty model state remains supported; a
+non-empty state from a different model version fails explicitly instead of
+silently switching policy. A failed candidate load leaves an already-running
+agent usable. Deployment uses the fixed packaged artifact (there is no live
+model hot-swap); rollback is redeployment of the previous package/model pair.

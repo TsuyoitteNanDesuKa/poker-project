@@ -290,13 +290,16 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    [robustluk, drift ve odul riski raporu](docs/AI_ROBUSTNESS_DRIFT.md),
    [testler](tests/test_ai_robustness.py) ve
    [drift denetleyicisi](src/poker/ai_testing/drift.py).
-9. [ ] **Model belgeleme ve dagitim testleri** (6.1.2, 7.1): Her egitilmis
+9. [x] **Model belgeleme ve dagitim testleri** (6.1.2, 7.1): Her egitilmis
    model/ajan icin amac, kisitlar, veri kaynagi, surum, metrik, donanim,
    adaptasyon ve bilinen riskleri belgeleyen model karti olustur. Paketleme,
    API, kayit/yukleme, eski oturum uyumlulugu, smoke ve geri alma testleri
    planla; shadow/canary yalnizca ilgili dagitim akisi varsa uygula.
    **Kabul:** model surumu ve veri izi kayittan belirlenir; geri yukleme
-   ve basarisiz degisim sonrasi onceki duruma donus test edilir.
+   ve basarisiz degisim sonrasi onceki duruma donus test edilir. Kanit:
+   [model karti, session surumu ve rollback sinirlari](docs/SUPERVISED_POLICY_MODEL.md),
+   [paketlenmis model](src/poker/agents/models/heuristic_tree_v1.json),
+   [model/API/session testleri](tests/test_supervised_policy.py).
 10. [ ] **GenAI kapsam degerlendirmesi ve uygulama** (4.2): Mevcut koc ve
     gerekce katmaninin GenAI/LLM kullanip kullanmadigini dogrula. Kullaniliyorsa
     guvenli test ortaminda kesifsel test, red teaming ve ciktinin poker

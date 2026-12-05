@@ -186,10 +186,14 @@ def validate_model(model: dict[str, Any]) -> None:
         raise ValueError("invalid training metadata")
 
 
-def load_model(path: Path) -> dict[str, Any]:
-    model = json.loads(path.read_text(encoding="utf-8"))
+def load_model_bytes(contents: bytes) -> dict[str, Any]:
+    model = json.loads(contents)
     validate_model(model)
     return model
+
+
+def load_model(path: Path) -> dict[str, Any]:
+    return load_model_bytes(path.read_bytes())
 
 
 def _classification_metrics(

@@ -1,10 +1,14 @@
 import copy
+import json
 import random
 
 import pytest
 
 from poker.agents import create_agent
-from poker.agents.supervised_tree import DEFAULT_MODEL_PATH
+from poker.agents.supervised_tree import (
+    DEFAULT_MODEL_PATH,
+    SupervisedTreeAgent,
+)
 from poker.ai_testing.dataset import extract_features, generate_dataset
 from poker.ai_testing.policy import (
     encode_features,
@@ -45,6 +49,34 @@ def test_model_rejects_an_incompatible_action_schema():
     model["classes"][0] = "not-an-action"
     with pytest.raises(ValueError, match="class schema"):
         validate_model(model)
+
+
+def test_model_identity_persists_and_legacy_empty_state_still_loads():
+    agent = SupervisedTreeAgent()
+    saved = agent.persistence_state()
+    restored = SupervisedTreeAgent()
+    restored.restore_persistence_state(saved)
+    restored.restore_persistence_state({})
+    assert restored.persistence_state() == saved
+
+    changed = {**saved, "model_sha256": "0" * 64}
+    with pytest.raises(ValueError, match="version differs"):
+        restored.restore_persistence_state(changed)
+
+
+def test_invalid_candidate_model_does_not_disturb_loaded_agent(tmp_path):
+    active = SupervisedTreeAgent()
+    invalid_model = json.loads(DEFAULT_MODEL_PATH.read_text(encoding="utf-8"))
+    invalid_model["schema_version"] = 999
+    candidate_path = tmp_path / "candidate.json"
+    candidate_path.write_text(json.dumps(invalid_model), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="unsupported model"):
+        SupervisedTreeAgent(candidate_path)
+
+    state = HOLDEM.initial_state(random.Random(82))
+    action = active.act(state, state.current_player(), random.Random(83))
+    assert action in state.legal_actions()
 
 
 def test_training_is_repeatable_and_test_labels_do_not_select_the_model():
