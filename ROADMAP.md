@@ -258,7 +258,7 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    [Farkli ajan tipleriyle kesif karsilastirmasi](docs/AB_BACK_TO_BACK_EXPLORATION.md)
    ayni ajanin eski/yeni surumune iliskin kabul kaniti degildir; gercek surum
    karsilastirmasi halen aciktir.
-6. [ ] **Veri kumesi ve ML adayi** (3.1-3.4, 5.1): Lisansi ve kaynagi
+6. [x] **Veri kumesi ve ML adayi** (3.1-3.4, 5.1): Lisansi ve kaynagi
    belirli, tercihen sentetik poker verisi uret; bilgiler oyuncunun gorusuyle
    sinirli olsun, gizli kart sizintisi ve veri bolumleri arasi el/oturum
    sizintisi engellensin. Egitim, dogrulama ve bagimsiz test bolumlerini
@@ -266,7 +266,8 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    araliklari, eksikleri, tekrarlari, aykiri degerleri, etiket kaynagini ve
    dogrulugunu test et; surum ve uretim tohumlarini kaydet.
    **Kabul:** yeniden uretilebilir veri karti ve otomatik veri kalite raporu;
-   bolumler birbirinden bagimsiz ve sizintisiz.
+   bolumler birbirinden bagimsiz ve sizintisiz. [Veri karti](docs/SYNTHETIC_HOLDEM_DATA.md),
+   [ureticisi ve kalite kontrolleri](src/poker/ai_testing/dataset.py).
 7. [ ] **Egitim ve model testleri** (3.3-3.4, 6.1): Veriyle egitilen en az
    bir kucuk politika veya ajan bileseni olustur; egitim, ayar ve nihai testi
    ayri veriyle tekrarla, mevcut ajanlarla karsilastir. Siniflandirma
