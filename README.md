@@ -192,8 +192,9 @@ Varsayilan `random` davranisi ve urun akislari degismez. Ayni plan ve
 `--search-iterations` ile baseline ve adayi ayri kosun; iterasyon sayisi esit
 olsa da rollout maliyeti farkli olabileceginden karar surelerini de raporlayin.
 Eslesmis karar tekrarinda adayi `replay-decisions --agent mcts --mcts-rollout
-heuristic` ile secin. Aday, gelistirme deneyi ve bagimsiz kabul olcumu
-tamamlanana kadar guclenmis urun surumu sayilmaz.
+heuristic` ile secin. [Bagimsiz kabul olcumu](docs/MCTS_ROLLOUT_ACCEPTANCE.md)
+12 iterasyonlu deneyde olumlu bulundu; urun varsayilani 400 iterasyonda ve
+esit maliyette olculmediginden `random` olarak korunur.
 
 #### Back-to-back karar incelemesi
 

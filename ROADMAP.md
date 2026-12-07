@@ -144,14 +144,16 @@ Bu sirada her aday yasal aksiyon, gizli bilgi, adaptasyon ve kalicilik
 regresyonlariyla dogrulanir. Farkli bir mekanizma veya daha yuksek karmasiklik
 tek basina guclenme kaniti degildir; Faz 4 eslesmis kabul olcumu gereklidir.
 
-1. [ ] **MCTS rollout iyilestirmesi:** Rastgele rollout'a alternatif olarak
+1. [x] **MCTS rollout iyilestirmesi:** Rastgele rollout'a alternatif olarak
    kural veya equity destekli rollout adayi kur; mevcut MCTS ile ayni senaryo,
    arama butcesi ve farkli kararlar icin back-to-back, gelistirme tohumlarinda
    eslesmis A/B uygula. Karar suresini ve gercek hesaplama maliyetini raporla;
    aday urun varsayilani olmadan once bagimsiz Faz 4 kabul kosusunu uygula.
    Kural destekli rollout adayi yalniz deney bayragiyla acilir; mevcut urun
    varsayilani rastgele rollout olarak korunur. [Gelistirme olcumu](docs/MCTS_ROLLOUT_EXPLORATION.md)
-   tamamlandi; bagimsiz kabul olcumu henuz yapilmadi.
+   tamamlandi. [Bagimsiz kabul olcumu](docs/MCTS_ROLLOUT_ACCEPTANCE.md)
+   12 iterasyon ve iki karma icin esikleri sagladi; urun varsayilani 400
+   iterasyonda ayrica olculmediginden rastgele rollout olarak kalir.
 2. [x] **Koltuk bazli rakip modeli:** Diger oyunculari ayri gozleyip stratejiyi
    uyarlayan aday; rakip kimligi, ayrik ogrenme, degisim ve kayit/yukleme
    testleri ile mevcut masa modeliyle karsilastir. [Kontrollu karsilastirma ve
@@ -248,7 +250,7 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    gecersiz ornekleri belgelenir. Kanit: [metamorfik testler](tests/test_metamorphic.py),
    [analitik referanslar](tests/test_reference_oracles.py) ve
    [iliski onkosullari ve sinirlari](docs/AI_TEST_STRATEGY.md#metamorfik-iliskiler-ve-referans-oraclelari).
-5. [ ] **A/B ve back-to-back** (6.1.9-6.1.10): Ayni senaryolarda eski/yeni
+5. [x] **A/B ve back-to-back** (6.1.9-6.1.10): Ayni senaryolarda eski/yeni
    ajanlarin karar ve getiri farklarini incele; A/B performans testi ile
    back-to-back davranis farki tespitini ayir. Referansin ortak hata
    tasiyabilecegini belirt; tekil karar farkini otomatik hata sayma.
@@ -256,8 +258,10 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    davranis farklarina incelenebilir ornekler eklenir.
    Altyapi: [deney kullanimi](README.md#back-to-back-karar-incelemesi).
    [Farkli ajan tipleriyle kesif karsilastirmasi](docs/AB_BACK_TO_BACK_EXPLORATION.md)
-   ayni ajanin eski/yeni surumune iliskin kabul kaniti degildir; gercek surum
-   karsilastirmasi halen aciktir.
+   ayni ajanin eski/yeni surumune iliskin kabul kaniti degildir. Ayni MCTS
+   ajaninin iki rollout secenegi icin
+   [bagimsiz kabul ve karar karsilastirmasi](docs/MCTS_ROLLOUT_ACCEPTANCE.md)
+   tamamlandi; sonuc 12 iterasyonlu deney kosullariyla sinirlidir.
 6. [x] **Veri kumesi ve ML adayi** (3.1-3.4, 5.1): Lisansi ve kaynagi
    belirli, tercihen sentetik poker verisi uret; bilgiler oyuncunun gorusuyle
    sinirli olsun, gizli kart sizintisi ve veri bolumleri arasi el/oturum

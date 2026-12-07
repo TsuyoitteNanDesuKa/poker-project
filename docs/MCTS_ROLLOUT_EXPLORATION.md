@@ -80,6 +80,7 @@ Aday ve butce gelistirme sonrasinda sabitlenmeli; maliyet/fayda incelendikten
 sonra ayri nihai test tohumlariyla Faz 4 kabul deneyi uygulanmalidir: en az
 50 bagimsiz tohum ve tohum/karma basina en az 1000 el, genel fark >= +0.05
 fis/el, genel %95 GA alt siniri > 0 ve her karmada alt sinir >= -0.05.
-Gelistirme planindaki 42000-42049 test tohumlari calistirilmamistir.
+Gelistirme planinda ayrilan 42000-42049 test tohumlari daha sonra bagimsiz
+[kabul deneyi](MCTS_ROLLOUT_ACCEPTANCE.md) icin kullanildi.
 Komutlar ve karar tekrari icin [README](../README.md#eslesmis-holdem-deney-duzenegi)
 belgesine bakin.
