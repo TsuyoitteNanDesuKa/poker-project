@@ -107,3 +107,32 @@ farklari bu kucuk pilotta gozlenen birer davranis/getiri sonucudur; ajan gucu
 veya genellenebilir performans kaniti degildir. Yalnizca iki tohum
 kullanildigi icin normal yaklasimli araliklar ozellikle ihtiyatla
 yorumlanmalidir. Test split'i bu pilotta kullanilmadi.
+
+## Onceden sabitlenmis genisletilmis test tasarimi
+
+Bu tasarim, asagida raporlanacak olcumden once sabitlendi. Amac agent gucunu
+olcmek degil, sabit rakip karsisindaki davranis ve getiriyi betimlemektir.
+
+- Hedef `heuristic`: adaptasyon kapali ve acik iki ayri kosul; tuner penceresi
+  8 el. Hedef ve rakip ornekleri her tohum/karmada sifirlanir.
+- Test tohumlari 43000-43011 (12 tohum), gelistirme tohumlari 41001-41002;
+  tohum ve karma basina 192 el. Onceki pilotta kullanilmayan test tohumlari
+  secildi. Sayilar Faz 4'teki guc kabul esiginden kucuktur; 192 el, 96 ellik
+  koltuk/button/permutasyon blogunun iki katidir.
+- Iki rakip karmasi: `random / heuristic / tight_passive` ve
+  `random / tight_passive / loose_aggressive`. Rakipler adaptif degildir.
+  Yedi politikanin her biri ilk `random` rolunun yerine tek tek konur.
+- Her hedef durumu ve karmada ayni planla baseline ve yedi treatment oynanir.
+  Toplam 73728 masa eli; ayni dagitim, role bazli RNG ve 24 koltuk
+  permutasyonu kullanilir. Tekrarlanabilirlik icin bir baseline yeniden kosulur.
+- Net fis/el farki treatment eksi baseline; %95 aralik bagimsiz tohum
+  ortalamalariyla normal yaklasimdir, eller bagimsiz sayilmaz. Karmalarin
+  genel ortalamasina esit agirlik verilir. Coklu karsilastirma duzeltmesi
+  yoktur; sonuclar betimseldir.
+- Hedef kararlarinin genel, sokak ve el-gucu kovasindaki sayimlari,
+  karar ornekleri, sabit rakip aksiyonlari ve adaptif kosudaki ilk guncelleme
+  oncesi/sonrasi pencereler raporlanir. Ilk sekiz el dengeli konum ornegi
+  degildir; sonrasindaki pencere surekli adaptasyon icerir.
+- Kaynak, plan ozeti, denge ve tekrar uretim kontrolleri kaydedilir. Gizli
+  dagitim plani repo disinda tutulur; ciktilar gizli rakip kartlari icermez.
+  Faz 4 iyilesme esikleri bu farkli rakip karsilastirmasina uygulanmaz.
