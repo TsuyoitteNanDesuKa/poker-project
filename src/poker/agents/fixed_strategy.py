@@ -120,7 +120,7 @@ class FixedStrategyAgent(BaseAgent):
             aggression = (0.45, 0.70, 0.95)[bucket]
             calling = (0.40, 0.72, 0.90)[bucket]
         elif self.strategy == "fixed_loose_passive":
-            aggression = (0.02, 0.08, 0.20)[bucket]
+            aggression = (0.0, 0.0, 0.20)[bucket]
             calling = (0.85, 0.92, 0.98)[bucket]
         else:
             raise RuntimeError(f"unhandled fixed strategy: {self.strategy}")

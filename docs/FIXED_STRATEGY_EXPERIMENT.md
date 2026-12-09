@@ -14,12 +14,16 @@ iddia edilmez.
 | `fixed_nit` | Zayıf elde fold, orta elde baskı altında fold, güçlü elde devam ve agresyon |
 | `fixed_tag` | Dar aralık; zayıf elde fold, orta elde call/check, güçlü elde bet/raise |
 | `fixed_lag` | El gücü kovasına bağlı sabit agresyon ve call olasılıkları |
-| `fixed_loose_passive` | Geniş call eğilimi, düşük sabit agresyon olasılıkları |
+| `fixed_loose_passive` | Geniş call eğilimi; yalnız güçlü kovada %20 agresyon denemesi |
 | `fixed_random` | Her yasal aksiyondan eşit olasılıkla seçim |
 
 El gücüne bağlı profiller yalnızca kendi kapalı kartlarını ve açık board'u
 kullanır. Sabit politika adaptasyonu reddeder; olasılıklı kararlar deney
 planındaki role, tohuma ve ele bağlı RNG akışından tekrar üretilebilir.
+Kovalar ortak heuristic ölçümünde düşük `<0.25`, orta `0.25..<0.75`, yüksek
+`>=0.75` olarak tanımlanır. Loose-passive için bu üç kovadaki agresyon
+olasılıkları sırasıyla `(0, 0, 0.20)`, agresyon seçilmediğinde ve call
+yasal olduğunda call olasılıkları `(0.85, 0.92, 0.98)` değerleridir.
 
 ## Tekrarlanabilir eşleştirilmiş deney
 
@@ -177,12 +181,10 @@ yaklasimli araliklar ve cok sayida karsilastirma kesin guc/ustunluk iddiasi
 vermez. Test split'i burada aciklandigi icin ileride yapilacak ayarlama veya
 model secimi icin artik bakilmamis nihai holdout sayilmamalidir.
 
-**Sozlesme acigi:** `fixed_loose_passive` uygulamasi zayif ve orta kovalarda da
+**Tarihsel sozlesme acigi:** Bu olcumdeki `fixed_loose_passive` uygulamasi zayif ve orta kovalarda da
 sirasiyla %2 ve %8 agresyon denemesi yapar; yol haritasinin yalnizca nadir
-guclu-el agresyonu sozlesmesiyle uyusmaz. Buradaki olcum mevcut uygulamayi
-betimler; politika degistirilirse sonuclar yeni politika icin yeniden
-olculmelidir. Bu uyumsuzluk ve diger davranis sozlesmeleri icin odakli testler
-Faz 4b kapanisindan once ele alinmalidir.
+guclu-el agresyonu sozlesmesiyle uyusmuyordu. Buradaki tablo eski politikayi
+betimler; sonraki duzeltilmis politika icin kanit olarak kullanilmamalidir.
 
 Toplam aksiyon/sokak/el-gucu dagilimlari, karma ve tohum bazli net getiriler,
 adaptasyon pencereleri ve maskelenmis karar ornekleri:
@@ -206,3 +208,17 @@ Her profil ve hedef modu icin yukaridaki `run` ve `compare` komutlarini bu
 planla ve `--split test` secenegiyle calistirin. Adaptif kipte hem baseline hem
 treatment icin `--adaptive-target` kullanin. Sure olcumleri disindaki sonuclar
 ayni kod surumunde tekrarlanabilir; plan dosyasi gizli dagitimlar icerir.
+
+## Duzeltilmis loose-passive: onceden sabitlenen tekrar olcumu
+
+Eski test tohumlari goruldugu icin yeni test tohumlari `44000..44011`,
+gelistirme tohumlari `41001, 41002` olarak secildi. Eski genisletilmis deneyle
+ayni iki rakip karmasi, hedef `heuristic`, 192 el/tohum/karma, role bagli RNG
+ve 8 ellik adaptasyon penceresi kullanilacak. Her karma ve hedef kipinde ilk
+`random` rakibin yerine yalnizca duzeltilmis `fixed_loose_passive` konulacak;
+ayni planla baseline ve treatment oynanacak. Toplam 18432 el.
+
+Tohum bazinda eslesmis treatment eksi baseline fis/el farki ve normal
+yaklasimli %95 aralik, aksiyon dagilimlari ve ilk adaptasyon guncellemesi
+oncesi/sonrasi pencereler raporlanacak. Bu betimsel tekrar eski politikanin
+ayni planli A/B kiyaslamasi degildir ve ajan gucu kabul kaniti sayilmaz.

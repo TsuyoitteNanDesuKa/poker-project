@@ -13,6 +13,26 @@ from poker.match.runner import play_hand
 from tests.helpers import holdem_street_states
 
 
+class ScriptedRandom(random.Random):
+    def __init__(self, *values):
+        super().__init__(0)
+        self.values = iter(values)
+
+    def random(self):
+        return next(self.values)
+
+
+@pytest.fixture
+def policy_states():
+    facing = HOLDEM.initial_state(random.Random(31), button=0)
+    capped = facing
+    while any(action.kind is ActionKind.RAISE for action in capped.legal_actions()):
+        capped = capped.apply(next(
+            action for action in capped.legal_actions() if action.kind is ActionKind.RAISE
+        ))
+    return facing, holdem_street_states()[1], capped
+
+
 @pytest.mark.parametrize("policy", STRATEGY_KEYS)
 def test_fixed_strategy_agents_choose_legal_actions_on_every_street(policy):
     agent = FixedStrategyAgent(policy)
@@ -62,26 +82,137 @@ def test_fixed_strategy_ignores_opponent_hole_cards_and_unrevealed_board(policy)
     assert left == right
 
 
-def test_bluffer_attacks_when_legal_and_calling_station_never_raises():
-    state = HOLDEM.initial_state(random.Random(31), button=0)
+def test_bluffer_attacks_when_legal_and_calling_station_never_raises(policy_states):
     bluffer = FixedStrategyAgent("fixed_bluffer")
-    legal = state.legal_actions()
-    assert any(action.kind in (ActionKind.BET, ActionKind.RAISE) for action in legal)
-    action = bluffer.act(state, state.current_player(), random.Random(1))
-    assert action.kind in (ActionKind.BET, ActionKind.RAISE)
-
     station = FixedStrategyAgent("fixed_calling_station")
-    for seed in range(10):
-        action = station.act(state, state.current_player(), random.Random(seed))
-        if any(candidate.kind is ActionKind.CALL for candidate in legal):
-            assert action.kind is ActionKind.CALL
-        elif any(candidate.kind is ActionKind.CHECK for candidate in legal):
-            assert action.kind is ActionKind.CHECK
-        assert action.kind not in (ActionKind.BET, ActionKind.RAISE)
+    for state, bluffer_kind, station_kind in zip(
+        policy_states,
+        (ActionKind.RAISE, ActionKind.BET, ActionKind.CALL),
+        (ActionKind.CALL, ActionKind.CHECK, ActionKind.CALL),
+        strict=True,
+    ):
+        player = state.current_player()
+        assert bluffer.act(state, player, random.Random(1)).kind is bluffer_kind
+        assert station.act(state, player, random.Random(1)).kind is station_kind
 
 
-def test_fixed_policy_rejects_adaptation_and_ignores_rewards():
-    agent = FixedStrategyAgent("fixed_lag")
+@pytest.mark.parametrize(
+    ("policy", "bucket", "expected_facing", "expected_free", "expected_capped"),
+    [
+        ("fixed_nit", 0, ActionKind.FOLD, ActionKind.CHECK, ActionKind.FOLD),
+        ("fixed_nit", 1, ActionKind.FOLD, ActionKind.CHECK, ActionKind.FOLD),
+        ("fixed_nit", 2, ActionKind.RAISE, ActionKind.BET, ActionKind.CALL),
+        ("fixed_tag", 0, ActionKind.FOLD, ActionKind.CHECK, ActionKind.FOLD),
+        ("fixed_tag", 1, ActionKind.CALL, ActionKind.CHECK, ActionKind.CALL),
+        ("fixed_tag", 2, ActionKind.RAISE, ActionKind.BET, ActionKind.CALL),
+    ],
+)
+def test_nit_and_tag_strength_contract(
+    monkeypatch, policy_states, policy, bucket,
+    expected_facing, expected_free, expected_capped,
+):
+    agent = FixedStrategyAgent(policy)
+    monkeypatch.setattr(agent, "_strength_bucket", lambda state, player: bucket)
+    for state, expected in zip(
+        policy_states, (expected_facing, expected_free, expected_capped), strict=True
+    ):
+        assert agent.act(state, state.current_player(), random.Random(1)).kind is expected
+
+
+@pytest.mark.parametrize(
+    ("policy", "bucket", "aggression", "calling"),
+    [
+        ("fixed_lag", 0, 0.45, 0.40),
+        ("fixed_lag", 1, 0.70, 0.72),
+        ("fixed_lag", 2, 0.95, 0.90),
+        ("fixed_loose_passive", 0, 0.0, 0.85),
+        ("fixed_loose_passive", 1, 0.0, 0.92),
+        ("fixed_loose_passive", 2, 0.20, 0.98),
+    ],
+)
+def test_mixed_policy_aggression_and_call_boundaries(
+    monkeypatch, policy_states, policy, bucket, aggression, calling,
+):
+    agent = FixedStrategyAgent(policy)
+    monkeypatch.setattr(agent, "_strength_bucket", lambda state, player: bucket)
+    facing, free, capped = policy_states
+    if aggression > 0:
+        assert agent.act(
+            facing, facing.current_player(), ScriptedRandom(aggression - 0.001)
+        ).kind is ActionKind.RAISE
+        assert agent.act(
+            free, free.current_player(), ScriptedRandom(aggression - 0.001)
+        ).kind is ActionKind.BET
+    else:
+        assert agent.act(
+            facing, facing.current_player(), ScriptedRandom(0.0, 0.0)
+        ).kind is ActionKind.CALL
+        assert agent.act(
+            free, free.current_player(), ScriptedRandom(0.0)
+        ).kind is ActionKind.CHECK
+    assert agent.act(
+        facing, facing.current_player(), ScriptedRandom(aggression, calling - 0.001)
+    ).kind is ActionKind.CALL
+    assert agent.act(
+        facing, facing.current_player(), ScriptedRandom(aggression, calling)
+    ).kind is ActionKind.FOLD
+    assert agent.act(
+        free, free.current_player(), ScriptedRandom(aggression)
+    ).kind is ActionKind.CHECK
+    assert agent.act(
+        capped, capped.current_player(), ScriptedRandom(calling - 0.001)
+    ).kind is ActionKind.CALL
+    assert agent.act(
+        capped, capped.current_player(), ScriptedRandom(calling)
+    ).kind is ActionKind.FOLD
+
+
+@pytest.mark.parametrize(
+    ("ranks", "expected"),
+    [
+        ((2, 3), ActionKind.CALL),
+        ((9, 10), ActionKind.CALL),
+        ((14, 14), ActionKind.RAISE),
+    ],
+)
+def test_loose_passive_uses_actual_hand_strength_for_aggression(ranks, expected):
+    state = HOLDEM.initial_state(random.Random(31), button=0)
+    player = state.current_player()
+    deck = list(state.rules.deck)
+    selected = []
+    for rank in ranks:
+        card = next(card for card in deck if card.rank == rank and card not in selected)
+        selected.append(card)
+    remaining = iter(card for card in deck if card not in selected)
+    private = []
+    for seat in range(4):
+        private.extend(selected if seat == player else (next(remaining), next(remaining)))
+    public = tuple(next(remaining) for _ in range(5))
+    state = HOLDEM.state_from_deal(Deal(tuple(private), public, 2, 4, state.deal.button))
+    assert FixedStrategyAgent("fixed_loose_passive").act(
+        state, player, ScriptedRandom(0.0, 0.0)
+    ).kind is expected
+
+
+def test_random_policy_selects_each_legal_action_using_uniform_rng(policy_states):
+    class IndexRandom(random.Random):
+        def __init__(self, index):
+            super().__init__(0)
+            self.index = index
+
+        def randrange(self, stop):
+            assert stop == len(state.legal_actions())
+            return self.index
+
+    agent = FixedStrategyAgent("fixed_random")
+    for state in policy_states:
+        for index, expected in enumerate(state.legal_actions()):
+            assert agent.act(state, state.current_player(), IndexRandom(index)) == expected
+
+
+@pytest.mark.parametrize("policy", STRATEGY_KEYS)
+def test_fixed_policy_rejects_adaptation_and_ignores_rewards(policy):
+    agent = FixedStrategyAgent(policy)
     before = agent.persistence_state()
     with pytest.raises(ValueError, match="cannot be adaptive"):
         agent.set_adaptive(True)
