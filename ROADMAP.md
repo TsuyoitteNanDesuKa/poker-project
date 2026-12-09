@@ -320,21 +320,45 @@ iddialari, 2'deki duzenek ve 5'teki karsilastirma tamamlanmadan kapatilmaz.
 
 ### Faz 4b - Sabit strateji rakibine karsi davranis testi (PLANLI)
 
-Ajanlarin kontrollu ve degismeyen bir stratejiye nasil tepki verdigini olc.
-Ilk senaryo, el gucunden bagimsiz olarak yasal oldugunda bet/raise yapan,
-aksi halde call/check tercih eden "surekli blof" ajanidir. Bu ajan test
-duzenegine ozeldir; urun ajan kataloguna eklenmesi gerekmez.
+Ajanlarin kontrollu ve degismeyen strateji profillerine nasil tepki verdigini
+olc. Asagidaki rakipler test duzenegine ozeldir; urun ajan kataloguna
+eklenmeleri gerekmez. Rakipler yalnizca kendi elini, acik board'u ve herkese
+acik aksiyon/bahis bilgisini kullanir; rakiplerin gizli kartlarini girdi
+almaz. Her rakip el gucune bakip bakmadigi ve sabit karar kuralina gore
+tanimlanir; adaptasyon kapali, rastgele davranis varsa olasiligi ve RNG tohumu
+sabitlenir.
 
-- Ayni onceden uretilmis dagitimlari, hedef ajanlari ve rakip karmalarini
-  bluffer bulunan ve bulunmayan masalarda eslestir.
+| Sabit rakip profili | Davranis sozlesmesi | Olculen tepki / kapsadigi durum |
+| --- | --- | --- |
+| Surekli blöf / maniac | El gucunden bagimsiz, yasal oldugunda bet/raise; mumkun degilse call/check | Agresyon baskisi altinda fold/call/raise dagilimi ve rakibin asiri agresyonundan yararlanma |
+| Calling station | Bet/raise etmez; yasal oldugunda call, yoksa check; fold yalnizca baska yasal devam aksiyonu yoksa | Ince deger bahislerinin ve bluff denemelerinin karsisindaki karar/getiri |
+| Nit / fit-or-fold | Zayif/orta elde baski altinda fold, ucretsizse check; yalniz guclu elde devam ve deger icin agresyon | Baskiya asiri fold etme, sabirli deger oyunu ve guc esiklerinin kalibrasyonu |
+| Tight-aggressive deger oyuncusu (TAG) | Dar guclu aralikla devam eder; guclu elde bet/raise, orta elde call/check, zayif elde fold; bluff yapmaz | Temkinli ama agresif deger oyununa karsi uyum ve aksiyon ayrimi |
+| Loose-aggressive / secici bluff (LAG) | Daha genis aralikla oynar; guc kovalarinda sabit agresyon/call olasiliklari ve zayif elde belirli bluff frekansi kullanir | Sabit ama karisik agresyona karsi uyum; surekli bluffer'dan farkli olarak bluff frekansi ve el gucu iliskisi |
+| Loose-passive / limper | Genis aralikla call/check; bet/raise yalnizca onceden tanimli nadir guclu-el kuraliyla | Pasif genis araliga karsi deger alma ve gereksiz agresyon riski |
+| Yasal rastgele baseline | Her yasal aksiyondan esit veya onceden tanimli sabit olasilikla sec; elden ele ogrenmez | Stratejiye ozel tepkinin genel rastgele davranistan ayrilmasi |
+
+Ilk iterasyonda surekli blöf, calling station, nit/fit-or-fold ve yasal
+rastgele baseline uygulanir; diger profiller sonraki iterasyonlarda eklenir.
+Mevcut sabit profiller (or. heuristic, tight-passive ve loose-aggressive)
+degismeyen kontrol olarak yeniden kullanilabiliyorsa tekrar implement edilmez.
+Urun ajaninin adaptasyon durumu ayrica degisken olarak test edilir; sabit
+rakibin politikasi deney boyunca degismez.
+
+- Ayni onceden uretilmis dagitimlari ve hedef ajanlari her sabit profil ile
+  olc; profili olmayan eslesik baseline masasi da bulundur. Bir seferde bir
+  rakip politikasini degistirerek etkiyi ayristir, ardindan tanimli karmalari
+  kesifsel olarak dene.
 - Button, hedef ajanin koltugu ve diger rakiplerin oturma siralarini dengele;
   adaptif ajanlarda ogrenme oncesi/sonrasi pencereleri ayri raporla.
-- Hedef ajan basina yasal fold/call/check/bet/raise dagilimlarini, bluffer'a
-  karsi karar orneklerini ve tohum bazli net fis getirilerini raporla.
-- **Kabul:** bluffer deterministik ve yasal davranir; senaryolar tekrarlanabilir
-  ve koltuk/button dengelidir; davranis farki ile performans/getiri farki ayri
-  raporlanir, tohum bazli belirsizlik verilir. Farkli davranis tek basina
-  iyilesme veya hata sayilmaz.
+- Hedef ajan ve rakip profili basina yasal fold/call/check/bet/raise
+  dagilimlarini, el gucu/sokak dilimlerini, incelenebilir karar orneklerini ve
+  tohum bazli net fis getirilerini raporla. Davranis farkini performans/getiri
+  farkindan ayri tut.
+- **Kabul:** her sabit politikanin yasal davranis sozlesmesi test edilir;
+  senaryolar tekrarlanabilir ve koltuk/button dengelidir; sabit rakipli ve
+  eslesik baseline sonuclari ile tohum bazli belirsizlik raporlanir. Farkli
+  davranis tek basina iyilesme veya hata sayilmaz.
 
 ### Faz 5 - Ileri AI (ARASTIRMA)
 - [ ] Kart soyutlama + CFR (Hold'em icin; yuksek hesaplama ve dogrulama maliyeti)
