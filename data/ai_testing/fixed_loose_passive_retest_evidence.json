@@ -1,0 +1,6793 @@
+{
+  "design": {
+    "adapt_window": 8,
+    "fixed_strategy": "fixed_loose_passive",
+    "hands_per_seed_and_mix": 192,
+    "opponents": [
+      [
+        "random",
+        "heuristic",
+        "tight_passive"
+      ],
+      [
+        "random",
+        "tight_passive",
+        "loose_aggressive"
+      ]
+    ],
+    "plan_sha256": "acf19e6899231b4565bfa1013f3367fcc6acbcbb0bb5b74b7931280668c9c920",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.15",
+    "seeds": [
+      44000,
+      44001,
+      44002,
+      44003,
+      44004,
+      44005,
+      44006,
+      44007,
+      44008,
+      44009,
+      44010,
+      44011
+    ],
+    "source": {
+      "commit": "97335bcb41a0b519f77c2391819c71a85f83f2cc",
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "python_source_sha256": "e936c8db9f6c1697359bb13bc3420169c868b2ed75171526af76824716a0d9d0"
+    },
+    "split": "test",
+    "target_agent": "heuristic"
+  },
+  "modes": {
+    "adaptive": {
+      "baseline_examples": [
+        {
+          "action": "raise",
+          "hand": 0,
+          "mix_index": 0,
+          "player": 0,
+          "seed": 44000,
+          "state": {
+            "ante": 0,
+            "blinds": [
+              1,
+              2
+            ],
+            "button": 0,
+            "contributions": [
+              1,
+              2,
+              2,
+              0
+            ],
+            "current_player": 0,
+            "folded": 3,
+            "folded_players": [
+              3
+            ],
+            "hands": null,
+            "history": [
+              {
+                "action": "c",
+                "label": "Call (2)",
+                "player": 2
+              },
+              {
+                "action": "f",
+                "label": "Fold",
+                "player": 3
+              }
+            ],
+            "is_terminal": false,
+            "legal_actions": [
+              {
+                "amount": 0,
+                "code": "f",
+                "kind": "fold",
+                "label": "Fold"
+              },
+              {
+                "amount": 1,
+                "code": "c",
+                "kind": "call",
+                "label": "Call (1)"
+              },
+              {
+                "amount": 2,
+                "code": "r",
+                "kind": "raise",
+                "label": "Raise (2)"
+              }
+            ],
+            "num_players": 4,
+            "num_rounds": 4,
+            "pot": 5,
+            "private": [
+              [
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2660"
+                },
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2663"
+                }
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ]
+            ],
+            "public": [],
+            "public_total": 5,
+            "round_index": 0,
+            "round_names": [
+              "Preflop",
+              "Flop",
+              "Turn",
+              "River"
+            ],
+            "to_call": 1,
+            "variant": "holdem"
+          },
+          "street": 0,
+          "strength_bucket": "high"
+        },
+        {
+          "action": "raise",
+          "hand": 0,
+          "mix_index": 0,
+          "player": 0,
+          "seed": 44000,
+          "state": {
+            "ante": 0,
+            "blinds": [
+              1,
+              2
+            ],
+            "button": 0,
+            "contributions": [
+              4,
+              4,
+              6,
+              0
+            ],
+            "current_player": 0,
+            "folded": 3,
+            "folded_players": [
+              3
+            ],
+            "hands": null,
+            "history": [
+              {
+                "action": "c",
+                "label": "Call (2)",
+                "player": 2
+              },
+              {
+                "action": "f",
+                "label": "Fold",
+                "player": 3
+              },
+              {
+                "action": "r",
+                "label": "Raise (2)",
+                "player": 0
+              },
+              {
+                "action": "c",
+                "label": "Call (2)",
+                "player": 1
+              },
+              {
+                "action": "r",
+                "label": "Raise (2)",
+                "player": 2
+              }
+            ],
+            "is_terminal": false,
+            "legal_actions": [
+              {
+                "amount": 0,
+                "code": "f",
+                "kind": "fold",
+                "label": "Fold"
+              },
+              {
+                "amount": 2,
+                "code": "c",
+                "kind": "call",
+                "label": "Call (2)"
+              },
+              {
+                "amount": 2,
+                "code": "r",
+                "kind": "raise",
+                "label": "Raise (2)"
+              }
+            ],
+            "num_players": 4,
+            "num_rounds": 4,
+            "pot": 14,
+            "private": [
+              [
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2660"
+                },
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2663"
+                }
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ]
+            ],
+            "public": [],
+            "public_total": 5,
+            "round_index": 0,
+            "round_names": [
+              "Preflop",
+              "Flop",
+              "Turn",
+              "River"
+            ],
+            "to_call": 2,
+            "variant": "holdem"
+          },
+          "street": 0,
+          "strength_bucket": "high"
+        }
+      ],
+      "baseline_runs": [
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44000,
+          "target_action_counts": {
+            "bet": 99,
+            "call": 111,
+            "check": 21,
+            "fold": 81,
+            "raise": 315
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.6254788069980469,
+              "tightness": 0.575478806998047
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 93,
+                  "call": 108,
+                  "check": 21,
+                  "fold": 75,
+                  "raise": 306
+                },
+                "hands": 184,
+                "target_net": 1100.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 6,
+                  "call": 3,
+                  "fold": 6,
+                  "raise": 9
+                },
+                "hands": 8,
+                "target_net": 22.0
+              }
+            }
+          },
+          "target_net": 1122.5
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44001,
+          "target_action_counts": {
+            "bet": 60,
+            "call": 59,
+            "check": 21,
+            "fold": 124,
+            "raise": 179
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.10708329687500005,
+              "tightness": 0.08708329687500004
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 56,
+                  "call": 55,
+                  "check": 16,
+                  "fold": 120,
+                  "raise": 175
+                },
+                "hands": 184,
+                "target_net": 414.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 4,
+                  "call": 4,
+                  "check": 5,
+                  "fold": 4,
+                  "raise": 4
+                },
+                "hands": 8,
+                "target_net": 2.0
+              }
+            }
+          },
+          "target_net": 416.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44002,
+          "target_action_counts": {
+            "bet": 55,
+            "call": 62,
+            "check": 27,
+            "fold": 124,
+            "raise": 190
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.603341984375,
+              "tightness": 0.583341984375
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 53,
+                  "call": 61,
+                  "check": 26,
+                  "fold": 120,
+                  "raise": 181
+                },
+                "hands": 184,
+                "target_net": 610.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 2,
+                  "call": 1,
+                  "check": 1,
+                  "fold": 4,
+                  "raise": 9
+                },
+                "hands": 8,
+                "target_net": 49.0
+              }
+            }
+          },
+          "target_net": 659.5
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44003,
+          "target_action_counts": {
+            "bet": 84,
+            "call": 79,
+            "check": 21,
+            "fold": 96,
+            "raise": 240
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.5616502984375,
+              "tightness": 0.5616502984375
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 78,
+                  "call": 75,
+                  "check": 18,
+                  "fold": 92,
+                  "raise": 234
+                },
+                "hands": 184,
+                "target_net": 958.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 6,
+                  "call": 4,
+                  "check": 3,
+                  "fold": 4,
+                  "raise": 6
+                },
+                "hands": 8,
+                "target_net": 49.0
+              }
+            }
+          },
+          "target_net": 1007.5
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44004,
+          "target_action_counts": {
+            "bet": 133,
+            "call": 149,
+            "check": 22,
+            "fold": 43,
+            "raise": 399
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.7337768124999999,
+              "tightness": 0.7337768124999999
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 131,
+                  "call": 148,
+                  "check": 22,
+                  "fold": 36,
+                  "raise": 394
+                },
+                "hands": 184,
+                "target_net": 1457.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 2,
+                  "call": 1,
+                  "fold": 7,
+                  "raise": 5
+                },
+                "hands": 8,
+                "target_net": -37.0
+              }
+            }
+          },
+          "target_net": 1420.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44005,
+          "target_action_counts": {
+            "bet": 120,
+            "call": 111,
+            "check": 19,
+            "fold": 49,
+            "raise": 352
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.972364375,
+              "tightness": 0.972364375
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 115,
+                  "call": 107,
+                  "check": 17,
+                  "fold": 45,
+                  "raise": 344
+                },
+                "hands": 184,
+                "target_net": 1551.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 5,
+                  "call": 4,
+                  "check": 2,
+                  "fold": 4,
+                  "raise": 8
+                },
+                "hands": 8,
+                "target_net": 51.0
+              }
+            }
+          },
+          "target_net": 1602.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44006,
+          "target_action_counts": {
+            "bet": 124,
+            "call": 133,
+            "check": 11,
+            "fold": 48,
+            "raise": 396
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.9216990625,
+              "tightness": 0.9216990625
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 121,
+                  "call": 127,
+                  "check": 8,
+                  "fold": 43,
+                  "raise": 390
+                },
+                "hands": 184,
+                "target_net": 1298.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 3,
+                  "call": 6,
+                  "check": 3,
+                  "fold": 5,
+                  "raise": 6
+                },
+                "hands": 8,
+                "target_net": -12.0
+              }
+            }
+          },
+          "target_net": 1286.5
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44007,
+          "target_action_counts": {
+            "bet": 119,
+            "call": 115,
+            "check": 17,
+            "fold": 49,
+            "raise": 343
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.8232350578515624,
+              "tightness": 0.8232350578515624
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 118,
+                  "call": 110,
+                  "check": 17,
+                  "fold": 44,
+                  "raise": 338
+                },
+                "hands": 184,
+                "target_net": 1454.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 1,
+                  "call": 5,
+                  "fold": 5,
+                  "raise": 5
+                },
+                "hands": 8,
+                "target_net": 18.0
+              }
+            }
+          },
+          "target_net": 1472.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44008,
+          "target_action_counts": {
+            "bet": 143,
+            "call": 111,
+            "check": 15,
+            "fold": 63,
+            "raise": 375
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.5108060875,
+              "tightness": 0.5108060875
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 140,
+                  "call": 107,
+                  "check": 15,
+                  "fold": 57,
+                  "raise": 366
+                },
+                "hands": 184,
+                "target_net": 1300.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 3,
+                  "call": 4,
+                  "fold": 6,
+                  "raise": 9
+                },
+                "hands": 8,
+                "target_net": 36.0
+              }
+            }
+          },
+          "target_net": 1336.5
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44009,
+          "target_action_counts": {
+            "bet": 117,
+            "call": 122,
+            "check": 21,
+            "fold": 50,
+            "raise": 323
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.523206016328125,
+              "tightness": 0.523206016328125
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 109,
+                  "call": 118,
+                  "check": 20,
+                  "fold": 46,
+                  "raise": 314
+                },
+                "hands": 184,
+                "target_net": 1452.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 8,
+                  "call": 4,
+                  "check": 1,
+                  "fold": 4,
+                  "raise": 9
+                },
+                "hands": 8,
+                "target_net": 22.0
+              }
+            }
+          },
+          "target_net": 1474.5
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44010,
+          "target_action_counts": {
+            "bet": 108,
+            "call": 114,
+            "check": 15,
+            "fold": 79,
+            "raise": 288
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.8940634375,
+              "tightness": 0.8940634375
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 107,
+                  "call": 112,
+                  "check": 15,
+                  "fold": 75,
+                  "raise": 280
+                },
+                "hands": 184,
+                "target_net": 765.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 1,
+                  "call": 2,
+                  "fold": 4,
+                  "raise": 8
+                },
+                "hands": 8,
+                "target_net": 29.0
+              }
+            }
+          },
+          "target_net": 794.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44011,
+          "target_action_counts": {
+            "bet": 116,
+            "call": 100,
+            "check": 16,
+            "fold": 78,
+            "raise": 308
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.7903492398437499,
+              "tightness": 0.7714745523437498
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 112,
+                  "call": 99,
+                  "check": 16,
+                  "fold": 73,
+                  "raise": 294
+                },
+                "hands": 184,
+                "target_net": 965.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 4,
+                  "call": 1,
+                  "fold": 5,
+                  "raise": 14
+                },
+                "hands": 8,
+                "target_net": -15.0
+              }
+            }
+          },
+          "target_net": 950.5
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44000,
+          "target_action_counts": {
+            "bet": 21,
+            "call": 28,
+            "check": 20,
+            "fold": 172,
+            "raise": 85
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.08251253221484375,
+              "tightness": 0.06251253221484376
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 18,
+                  "call": 23,
+                  "check": 20,
+                  "fold": 167,
+                  "raise": 72
+                },
+                "hands": 184,
+                "target_net": -252.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 3,
+                  "call": 5,
+                  "fold": 5,
+                  "raise": 13
+                },
+                "hands": 8,
+                "target_net": 65.0
+              }
+            }
+          },
+          "target_net": -187.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44001,
+          "target_action_counts": {
+            "bet": 33,
+            "call": 49,
+            "check": 13,
+            "fold": 159,
+            "raise": 149
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.42370103727734376,
+              "tightness": 0.40370103727734374
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 33,
+                  "call": 48,
+                  "check": 13,
+                  "fold": 153,
+                  "raise": 141
+                },
+                "hands": 184,
+                "target_net": -358.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "call": 1,
+                  "fold": 6,
+                  "raise": 8
+                },
+                "hands": 8,
+                "target_net": 44.0
+              }
+            }
+          },
+          "target_net": -314.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44002,
+          "target_action_counts": {
+            "bet": 161,
+            "call": 206,
+            "check": 20,
+            "fold": 72,
+            "raise": 528
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.8862062500000002,
+              "tightness": 0.8862062500000002
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 161,
+                  "call": 205,
+                  "check": 20,
+                  "fold": 65,
+                  "raise": 523
+                },
+                "hands": 184,
+                "target_net": 481.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "call": 1,
+                  "fold": 7,
+                  "raise": 5
+                },
+                "hands": 8,
+                "target_net": -27.0
+              }
+            }
+          },
+          "target_net": 454.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44003,
+          "target_action_counts": {
+            "bet": 157,
+            "call": 197,
+            "check": 7,
+            "fold": 44,
+            "raise": 605
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.9591264212441406,
+              "tightness": 0.9591264212441406
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 154,
+                  "call": 193,
+                  "check": 5,
+                  "fold": 37,
+                  "raise": 597
+                },
+                "hands": 184,
+                "target_net": 978.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 3,
+                  "call": 4,
+                  "check": 2,
+                  "fold": 7,
+                  "raise": 8
+                },
+                "hands": 8,
+                "target_net": 28.0
+              }
+            }
+          },
+          "target_net": 1006.5
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44004,
+          "target_action_counts": {
+            "bet": 157,
+            "call": 221,
+            "check": 17,
+            "fold": 50,
+            "raise": 570
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.8214386406250002,
+              "tightness": 0.8214386406250002
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 156,
+                  "call": 217,
+                  "check": 16,
+                  "fold": 45,
+                  "raise": 559
+                },
+                "hands": 184,
+                "target_net": 1109.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 1,
+                  "call": 4,
+                  "check": 1,
+                  "fold": 5,
+                  "raise": 11
+                },
+                "hands": 8,
+                "target_net": -30.0
+              }
+            }
+          },
+          "target_net": 1079.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44005,
+          "target_action_counts": {
+            "bet": 181,
+            "call": 216,
+            "check": 8,
+            "fold": 60,
+            "raise": 563
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.8802456249999999,
+              "tightness": 0.8802456249999999
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 180,
+                  "call": 215,
+                  "check": 8,
+                  "fold": 52,
+                  "raise": 559
+                },
+                "hands": 184,
+                "target_net": 1025.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 1,
+                  "call": 1,
+                  "fold": 8,
+                  "raise": 4
+                },
+                "hands": 8,
+                "target_net": -26.0
+              }
+            }
+          },
+          "target_net": 999.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44006,
+          "target_action_counts": {
+            "bet": 91,
+            "call": 130,
+            "check": 21,
+            "fold": 122,
+            "raise": 362
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.5293841601621092,
+              "tightness": 0.4793841601621093
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 90,
+                  "call": 125,
+                  "check": 21,
+                  "fold": 117,
+                  "raise": 350
+                },
+                "hands": 184,
+                "target_net": -153.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 1,
+                  "call": 5,
+                  "fold": 5,
+                  "raise": 12
+                },
+                "hands": 8,
+                "target_net": 100.0
+              }
+            }
+          },
+          "target_net": -53.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44007,
+          "target_action_counts": {
+            "bet": 52,
+            "call": 92,
+            "check": 25,
+            "fold": 149,
+            "raise": 208
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.1733911100282225,
+              "tightness": 0.12339111002822253
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 48,
+                  "call": 82,
+                  "check": 22,
+                  "fold": 142,
+                  "raise": 200
+                },
+                "hands": 184,
+                "target_net": -227.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 4,
+                  "call": 10,
+                  "check": 3,
+                  "fold": 7,
+                  "raise": 8
+                },
+                "hands": 8,
+                "target_net": 4.0
+              }
+            }
+          },
+          "target_net": -223.5
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44008,
+          "target_action_counts": {
+            "bet": 89,
+            "call": 135,
+            "check": 23,
+            "fold": 110,
+            "raise": 358
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.5191742039062498,
+              "tightness": 0.46917420390624986
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 88,
+                  "call": 132,
+                  "check": 23,
+                  "fold": 104,
+                  "raise": 346
+                },
+                "hands": 184,
+                "target_net": -203.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 1,
+                  "call": 3,
+                  "fold": 6,
+                  "raise": 12
+                },
+                "hands": 8,
+                "target_net": 59.0
+              }
+            }
+          },
+          "target_net": -144.5
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44009,
+          "target_action_counts": {
+            "bet": 147,
+            "call": 164,
+            "check": 16,
+            "fold": 86,
+            "raise": 446
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.8157625,
+              "tightness": 0.7236437499999999
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 146,
+                  "call": 161,
+                  "check": 15,
+                  "fold": 79,
+                  "raise": 441
+                },
+                "hands": 184,
+                "target_net": 760.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 1,
+                  "call": 3,
+                  "check": 1,
+                  "fold": 7,
+                  "raise": 5
+                },
+                "hands": 8,
+                "target_net": -12.0
+              }
+            }
+          },
+          "target_net": 748.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44010,
+          "target_action_counts": {
+            "bet": 46,
+            "call": 53,
+            "check": 18,
+            "fold": 169,
+            "raise": 161
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.08518694103710939,
+              "tightness": 0.15730569103710942
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 46,
+                  "call": 48,
+                  "check": 15,
+                  "fold": 163,
+                  "raise": 138
+                },
+                "hands": 184,
+                "target_net": -508.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "call": 5,
+                  "check": 3,
+                  "fold": 6,
+                  "raise": 23
+                },
+                "hands": 8,
+                "target_net": 48.0
+              }
+            }
+          },
+          "target_net": -460.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44011,
+          "target_action_counts": {
+            "bet": 79,
+            "call": 133,
+            "check": 27,
+            "fold": 122,
+            "raise": 338
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.504760054421162,
+              "tightness": 0.4547600544211621
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 74,
+                  "call": 128,
+                  "check": 27,
+                  "fold": 117,
+                  "raise": 321
+                },
+                "hands": 184,
+                "target_net": 153.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 5,
+                  "call": 5,
+                  "fold": 5,
+                  "raise": 17
+                },
+                "hands": 8,
+                "target_net": 94.0
+              }
+            }
+          },
+          "target_net": 247.5
+        }
+      ],
+      "comparison": {
+        "acceptance": "insufficient",
+        "adaptive_target": true,
+        "baseline": "adaptive-baseline",
+        "fixed_opponent_action_by_street": {
+          "0": {
+            "call": 6671,
+            "check": 112,
+            "fold": 626,
+            "raise": 107
+          },
+          "1": {
+            "bet": 5,
+            "call": 4394,
+            "check": 1987,
+            "fold": 371,
+            "raise": 23
+          },
+          "2": {
+            "bet": 20,
+            "call": 3679,
+            "check": 1837,
+            "fold": 309,
+            "raise": 52
+          },
+          "3": {
+            "bet": 58,
+            "call": 3200,
+            "check": 1637,
+            "fold": 266,
+            "raise": 116
+          }
+        },
+        "fixed_opponent_action_counts": {
+          "bet": 83,
+          "call": 17944,
+          "check": 5573,
+          "fold": 1572,
+          "raise": 298
+        },
+        "fixed_strategy": "fixed_loose_passive",
+        "hands_per_seed": 192,
+        "interpretation": "Behavior and paired returns are descriptive; a different action distribution or positive return is not by itself a strength claim.",
+        "mixes": [
+          {
+            "ci95": [
+              -4.495978715553486,
+              -1.6398719788909581
+            ],
+            "mean_difference": -3.067925347222222,
+            "mix_index": 0,
+            "opponents": [
+              "random",
+              "heuristic",
+              "tight_passive"
+            ],
+            "paired_differences": [
+              0.1484375,
+              -2.5520833333333335,
+              1.5989583333333333,
+              -0.7239583333333334,
+              -6.645833333333333,
+              -5.067708333333333,
+              -3.6119791666666665,
+              -4.432291666666667,
+              -6.489583333333333,
+              -3.3854166666666665,
+              -2.0182291666666665,
+              -3.6354166666666665
+            ],
+            "variance": 6.370506158180108
+          },
+          {
+            "ci95": [
+              -2.38138996459454,
+              2.09305084422417
+            ],
+            "mean_difference": -0.14416956018518517,
+            "mix_index": 1,
+            "opponents": [
+              "random",
+              "tight_passive",
+              "loose_aggressive"
+            ],
+            "paired_differences": [
+              7.611979166666667,
+              3.25,
+              -3.0399305555555554,
+              -7.619791666666667,
+              -5.3125,
+              -1.5598958333333333,
+              0.4791666666666667,
+              1.03125,
+              0.3958333333333333,
+              1.8333333333333333,
+              0.9479166666666666,
+              0.2526041666666667
+            ],
+            "variance": 15.635169985764401
+          }
+        ],
+        "opponents": [
+          [
+            "random",
+            "heuristic",
+            "tight_passive"
+          ],
+          [
+            "random",
+            "tight_passive",
+            "loose_aggressive"
+          ]
+        ],
+        "overall": {
+          "ci95": [
+            -3.005105564653914,
+            -0.2069893427534928
+          ],
+          "mean_difference": -1.6060474537037035,
+          "paired_differences": [
+            3.8802083333333335,
+            0.34895833333333326,
+            -0.720486111111111,
+            -4.171875,
+            -5.979166666666666,
+            -3.313802083333333,
+            -1.56640625,
+            -1.7005208333333335,
+            -3.046875,
+            -0.7760416666666666,
+            -0.53515625,
+            -1.69140625
+          ],
+          "variance": 6.114438360566019
+        },
+        "seeds": [
+          44000,
+          44001,
+          44002,
+          44003,
+          44004,
+          44005,
+          44006,
+          44007,
+          44008,
+          44009,
+          44010,
+          44011
+        ],
+        "split": "test",
+        "target_action_by_street_with_policy": {
+          "0": {
+            "call": 1214,
+            "check": 148,
+            "fold": 1641,
+            "raise": 3401
+          },
+          "1": {
+            "bet": 1720,
+            "call": 530,
+            "check": 349,
+            "fold": 362,
+            "raise": 1800
+          },
+          "2": {
+            "bet": 1623,
+            "call": 358,
+            "check": 172,
+            "fold": 162,
+            "raise": 1290
+          },
+          "3": {
+            "bet": 1506,
+            "call": 284,
+            "check": 79,
+            "fold": 81,
+            "raise": 1014
+          }
+        },
+        "target_action_by_street_without_policy": {
+          "0": {
+            "call": 1577,
+            "check": 77,
+            "fold": 1618,
+            "raise": 3485
+          },
+          "1": {
+            "bet": 1198,
+            "call": 611,
+            "check": 232,
+            "fold": 357,
+            "raise": 2074
+          },
+          "2": {
+            "bet": 760,
+            "call": 395,
+            "check": 99,
+            "fold": 156,
+            "raise": 1450
+          },
+          "3": {
+            "bet": 534,
+            "call": 307,
+            "check": 33,
+            "fold": 68,
+            "raise": 1072
+          }
+        },
+        "target_action_by_strength_with_policy": {
+          "high": {
+            "bet": 469,
+            "call": 244,
+            "check": 4,
+            "fold": 36,
+            "raise": 863
+          },
+          "low": {
+            "bet": 5,
+            "call": 69,
+            "check": 33,
+            "fold": 320,
+            "raise": 101
+          },
+          "medium": {
+            "bet": 4375,
+            "call": 2073,
+            "check": 711,
+            "fold": 1890,
+            "raise": 6541
+          }
+        },
+        "target_action_by_strength_without_policy": {
+          "high": {
+            "bet": 195,
+            "call": 286,
+            "fold": 26,
+            "raise": 862
+          },
+          "low": {
+            "bet": 4,
+            "call": 78,
+            "check": 21,
+            "fold": 340,
+            "raise": 119
+          },
+          "medium": {
+            "bet": 2293,
+            "call": 2526,
+            "check": 420,
+            "fold": 1833,
+            "raise": 7100
+          }
+        },
+        "target_action_counts_with_policy": {
+          "bet": 4849,
+          "call": 2386,
+          "check": 748,
+          "fold": 2246,
+          "raise": 7505
+        },
+        "target_action_counts_without_policy": {
+          "bet": 2492,
+          "call": 2890,
+          "check": 441,
+          "fold": 2199,
+          "raise": 8081
+        },
+        "target_adaptation_with_policy": {
+          "parameter_snapshots": [
+            {
+              "final_parameters": {
+                "aggression": 0.6289214938281248,
+                "tightness": 0.6289214938281248
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44000
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.7674507656249999,
+                "tightness": 0.7174507656249999
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44001
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.9571440625,
+                "tightness": 0.9571440625
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44002
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.7645553125000001,
+                "tightness": 0.7645553125000001
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44003
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.043688368828124956,
+                "tightness": 0.016971728203125
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44004
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.7507375000000001,
+                "tightness": 0.7507375000000001
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44005
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.933444203125,
+                "tightness": 0.933444203125
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44006
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.909953921875,
+                "tightness": 0.909953921875
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44007
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.11650590546875,
+                "tightness": 0.09650590546874999
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44008
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.9116410000000001,
+                "tightness": 0.9116410000000001
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44009
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.843398125,
+                "tightness": 0.843398125
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44010
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.02,
+                "tightness": 0.0
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44011
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.8868551453125,
+                "tightness": 0.8868551453125
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44000
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.14929742835937485,
+                "tightness": 0.09929742835937483
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44001
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.5290808960214842,
+                "tightness": 0.4790808960214844
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44002
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.3936572554296876,
+                "tightness": 0.3736572554296876
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44003
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.22917564062499984,
+                "tightness": 0.22917564062499984
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44004
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.4901462499999999,
+                "tightness": 0.4901462499999999
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44005
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.1331742174383789,
+                "tightness": 0.09664692056337892
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44006
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.26438010464843753,
+                "tightness": 0.24438010464843749
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44007
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.07657242734375,
+                "tightness": 0.05657242734375
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44008
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.6529426093749998,
+                "tightness": 0.6529426093749998
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44009
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.19156860982226567,
+                "tightness": 0.021638953458984395
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44010
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.5960547607148435,
+                "tightness": 0.5460547607148437
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44011
+            }
+          ],
+          "phases": {
+            "after_first_update": {
+              "action_by_street": {
+                "0": {
+                  "call": 1159,
+                  "check": 142,
+                  "fold": 1548,
+                  "raise": 3294
+                },
+                "1": {
+                  "bet": 1669,
+                  "call": 514,
+                  "check": 332,
+                  "fold": 337,
+                  "raise": 1742
+                },
+                "2": {
+                  "bet": 1584,
+                  "call": 351,
+                  "check": 163,
+                  "fold": 156,
+                  "raise": 1256
+                },
+                "3": {
+                  "bet": 1472,
+                  "call": 281,
+                  "check": 74,
+                  "fold": 78,
+                  "raise": 989
+                }
+              },
+              "action_by_strength": {
+                "high": {
+                  "bet": 451,
+                  "call": 229,
+                  "check": 3,
+                  "fold": 35,
+                  "raise": 822
+                },
+                "low": {
+                  "bet": 5,
+                  "call": 69,
+                  "check": 31,
+                  "fold": 297,
+                  "raise": 99
+                },
+                "medium": {
+                  "bet": 4269,
+                  "call": 2007,
+                  "check": 677,
+                  "fold": 1787,
+                  "raise": 6360
+                }
+              },
+              "action_counts": {
+                "bet": 4725,
+                "call": 2305,
+                "check": 711,
+                "fold": 2119,
+                "raise": 7281
+              },
+              "hands": 4416,
+              "target_ev_per_hand": 2.0059631642512072,
+              "target_net": 8858.333333333332
+            },
+            "pre_update": {
+              "action_by_street": {
+                "0": {
+                  "call": 55,
+                  "check": 6,
+                  "fold": 93,
+                  "raise": 107
+                },
+                "1": {
+                  "bet": 51,
+                  "call": 16,
+                  "check": 17,
+                  "fold": 25,
+                  "raise": 58
+                },
+                "2": {
+                  "bet": 39,
+                  "call": 7,
+                  "check": 9,
+                  "fold": 6,
+                  "raise": 34
+                },
+                "3": {
+                  "bet": 34,
+                  "call": 3,
+                  "check": 5,
+                  "fold": 3,
+                  "raise": 25
+                }
+              },
+              "action_by_strength": {
+                "high": {
+                  "bet": 18,
+                  "call": 15,
+                  "check": 1,
+                  "fold": 1,
+                  "raise": 41
+                },
+                "low": {
+                  "check": 2,
+                  "fold": 23,
+                  "raise": 2
+                },
+                "medium": {
+                  "bet": 106,
+                  "call": 66,
+                  "check": 34,
+                  "fold": 103,
+                  "raise": 181
+                }
+              },
+              "action_counts": {
+                "bet": 124,
+                "call": 81,
+                "check": 37,
+                "fold": 127,
+                "raise": 224
+              },
+              "hands": 192,
+              "target_ev_per_hand": 2.2630208333333335,
+              "target_net": 434.5
+            }
+          }
+        },
+        "target_adaptation_without_policy": {
+          "parameter_snapshots": [
+            {
+              "final_parameters": {
+                "aggression": 0.6254788069980469,
+                "tightness": 0.575478806998047
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44000
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.10708329687500005,
+                "tightness": 0.08708329687500004
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44001
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.603341984375,
+                "tightness": 0.583341984375
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44002
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.5616502984375,
+                "tightness": 0.5616502984375
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44003
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.7337768124999999,
+                "tightness": 0.7337768124999999
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44004
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.972364375,
+                "tightness": 0.972364375
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44005
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.9216990625,
+                "tightness": 0.9216990625
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44006
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.8232350578515624,
+                "tightness": 0.8232350578515624
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44007
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.5108060875,
+                "tightness": 0.5108060875
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44008
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.523206016328125,
+                "tightness": 0.523206016328125
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44009
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.8940634375,
+                "tightness": 0.8940634375
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44010
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.7903492398437499,
+                "tightness": 0.7714745523437498
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 0,
+              "seed": 44011
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.08251253221484375,
+                "tightness": 0.06251253221484376
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44000
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.42370103727734376,
+                "tightness": 0.40370103727734374
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44001
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.8862062500000002,
+                "tightness": 0.8862062500000002
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44002
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.9591264212441406,
+                "tightness": 0.9591264212441406
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44003
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.8214386406250002,
+                "tightness": 0.8214386406250002
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44004
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.8802456249999999,
+                "tightness": 0.8802456249999999
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44005
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.5293841601621092,
+                "tightness": 0.4793841601621093
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44006
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.1733911100282225,
+                "tightness": 0.12339111002822253
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44007
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.5191742039062498,
+                "tightness": 0.46917420390624986
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44008
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.8157625,
+                "tightness": 0.7236437499999999
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44009
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.08518694103710939,
+                "tightness": 0.15730569103710942
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44010
+            },
+            {
+              "final_parameters": {
+                "aggression": 0.504760054421162,
+                "tightness": 0.4547600544211621
+              },
+              "initial_parameters": {
+                "aggression": 0.45,
+                "tightness": 0.4
+              },
+              "mix_index": 1,
+              "seed": 44011
+            }
+          ],
+          "phases": {
+            "after_first_update": {
+              "action_by_street": {
+                "0": {
+                  "call": 1517,
+                  "check": 74,
+                  "fold": 1516,
+                  "raise": 3379
+                },
+                "1": {
+                  "bet": 1159,
+                  "call": 596,
+                  "check": 221,
+                  "fold": 336,
+                  "raise": 2018
+                },
+                "2": {
+                  "bet": 747,
+                  "call": 388,
+                  "check": 89,
+                  "fold": 149,
+                  "raise": 1419
+                },
+                "3": {
+                  "bet": 521,
+                  "call": 303,
+                  "check": 32,
+                  "fold": 66,
+                  "raise": 1047
+                }
+              },
+              "action_by_strength": {
+                "high": {
+                  "bet": 188,
+                  "call": 268,
+                  "fold": 26,
+                  "raise": 826
+                },
+                "low": {
+                  "bet": 4,
+                  "call": 78,
+                  "check": 19,
+                  "fold": 316,
+                  "raise": 117
+                },
+                "medium": {
+                  "bet": 2235,
+                  "call": 2458,
+                  "check": 397,
+                  "fold": 1725,
+                  "raise": 6920
+                }
+              },
+              "action_counts": {
+                "bet": 2427,
+                "call": 2804,
+                "check": 416,
+                "fold": 2067,
+                "raise": 7863
+              },
+              "hands": 4416,
+              "target_ev_per_hand": 3.653192934782609,
+              "target_net": 16132.5
+            },
+            "pre_update": {
+              "action_by_street": {
+                "0": {
+                  "call": 60,
+                  "check": 3,
+                  "fold": 102,
+                  "raise": 106
+                },
+                "1": {
+                  "bet": 39,
+                  "call": 15,
+                  "check": 11,
+                  "fold": 21,
+                  "raise": 56
+                },
+                "2": {
+                  "bet": 13,
+                  "call": 7,
+                  "check": 10,
+                  "fold": 7,
+                  "raise": 31
+                },
+                "3": {
+                  "bet": 13,
+                  "call": 4,
+                  "check": 1,
+                  "fold": 2,
+                  "raise": 25
+                }
+              },
+              "action_by_strength": {
+                "high": {
+                  "bet": 7,
+                  "call": 18,
+                  "raise": 36
+                },
+                "low": {
+                  "check": 2,
+                  "fold": 24,
+                  "raise": 2
+                },
+                "medium": {
+                  "bet": 58,
+                  "call": 68,
+                  "check": 23,
+                  "fold": 108,
+                  "raise": 180
+                }
+              },
+              "action_counts": {
+                "bet": 65,
+                "call": 86,
+                "check": 25,
+                "fold": 132,
+                "raise": 218
+              },
+              "hands": 192,
+              "target_ev_per_hand": 2.921875,
+              "target_net": 561.0
+            }
+          }
+        },
+        "target_agent": "heuristic",
+        "treatment": "adaptive-loose-passive"
+      },
+      "treatment_examples": [
+        {
+          "action": "raise",
+          "hand": 0,
+          "mix_index": 0,
+          "player": 0,
+          "seed": 44000,
+          "state": {
+            "ante": 0,
+            "blinds": [
+              1,
+              2
+            ],
+            "button": 0,
+            "contributions": [
+              1,
+              2,
+              2,
+              0
+            ],
+            "current_player": 0,
+            "folded": 3,
+            "folded_players": [
+              3
+            ],
+            "hands": null,
+            "history": [
+              {
+                "action": "c",
+                "label": "Call (2)",
+                "player": 2
+              },
+              {
+                "action": "f",
+                "label": "Fold",
+                "player": 3
+              }
+            ],
+            "is_terminal": false,
+            "legal_actions": [
+              {
+                "amount": 0,
+                "code": "f",
+                "kind": "fold",
+                "label": "Fold"
+              },
+              {
+                "amount": 1,
+                "code": "c",
+                "kind": "call",
+                "label": "Call (1)"
+              },
+              {
+                "amount": 2,
+                "code": "r",
+                "kind": "raise",
+                "label": "Raise (2)"
+              }
+            ],
+            "num_players": 4,
+            "num_rounds": 4,
+            "pot": 5,
+            "private": [
+              [
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2660"
+                },
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2663"
+                }
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ]
+            ],
+            "public": [],
+            "public_total": 5,
+            "round_index": 0,
+            "round_names": [
+              "Preflop",
+              "Flop",
+              "Turn",
+              "River"
+            ],
+            "to_call": 1,
+            "variant": "holdem"
+          },
+          "street": 0,
+          "strength_bucket": "high"
+        },
+        {
+          "action": "raise",
+          "hand": 0,
+          "mix_index": 0,
+          "player": 0,
+          "seed": 44000,
+          "state": {
+            "ante": 0,
+            "blinds": [
+              1,
+              2
+            ],
+            "button": 0,
+            "contributions": [
+              4,
+              4,
+              6,
+              0
+            ],
+            "current_player": 0,
+            "folded": 3,
+            "folded_players": [
+              3
+            ],
+            "hands": null,
+            "history": [
+              {
+                "action": "c",
+                "label": "Call (2)",
+                "player": 2
+              },
+              {
+                "action": "f",
+                "label": "Fold",
+                "player": 3
+              },
+              {
+                "action": "r",
+                "label": "Raise (2)",
+                "player": 0
+              },
+              {
+                "action": "c",
+                "label": "Call (2)",
+                "player": 1
+              },
+              {
+                "action": "r",
+                "label": "Raise (2)",
+                "player": 2
+              }
+            ],
+            "is_terminal": false,
+            "legal_actions": [
+              {
+                "amount": 0,
+                "code": "f",
+                "kind": "fold",
+                "label": "Fold"
+              },
+              {
+                "amount": 2,
+                "code": "c",
+                "kind": "call",
+                "label": "Call (2)"
+              },
+              {
+                "amount": 2,
+                "code": "r",
+                "kind": "raise",
+                "label": "Raise (2)"
+              }
+            ],
+            "num_players": 4,
+            "num_rounds": 4,
+            "pot": 14,
+            "private": [
+              [
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2660"
+                },
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2663"
+                }
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ]
+            ],
+            "public": [],
+            "public_total": 5,
+            "round_index": 0,
+            "round_names": [
+              "Preflop",
+              "Flop",
+              "Turn",
+              "River"
+            ],
+            "to_call": 2,
+            "variant": "holdem"
+          },
+          "street": 0,
+          "strength_bucket": "high"
+        }
+      ],
+      "treatment_runs": [
+        {
+          "fixed_action_counts": {
+            "bet": 8,
+            "call": 718,
+            "check": 219,
+            "fold": 74,
+            "raise": 15
+          },
+          "mix_index": 0,
+          "seed": 44000,
+          "target_action_counts": {
+            "bet": 303,
+            "call": 111,
+            "check": 26,
+            "fold": 42,
+            "raise": 373
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.6289214938281248,
+              "tightness": 0.6289214938281248
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 297,
+                  "call": 106,
+                  "check": 26,
+                  "fold": 36,
+                  "raise": 363
+                },
+                "hands": 184,
+                "target_net": 1157.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 6,
+                  "call": 5,
+                  "fold": 6,
+                  "raise": 10
+                },
+                "hands": 8,
+                "target_net": -6.0
+              }
+            }
+          },
+          "target_net": 1151.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 6,
+            "call": 689,
+            "check": 269,
+            "fold": 53,
+            "raise": 14
+          },
+          "mix_index": 0,
+          "seed": 44001,
+          "target_action_counts": {
+            "bet": 214,
+            "call": 77,
+            "check": 40,
+            "fold": 93,
+            "raise": 234
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.7674507656249999,
+              "tightness": 0.7174507656249999
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 208,
+                  "call": 75,
+                  "check": 34,
+                  "fold": 89,
+                  "raise": 229
+                },
+                "hands": 184,
+                "target_net": -60.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 6,
+                  "call": 2,
+                  "check": 6,
+                  "fold": 4,
+                  "raise": 5
+                },
+                "hands": 8,
+                "target_net": -14.0
+              }
+            }
+          },
+          "target_net": -74.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 3,
+            "call": 732,
+            "check": 227,
+            "fold": 62,
+            "raise": 11
+          },
+          "mix_index": 0,
+          "seed": 44002,
+          "target_action_counts": {
+            "bet": 291,
+            "call": 113,
+            "check": 38,
+            "fold": 44,
+            "raise": 349
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.9571440625,
+              "tightness": 0.9571440625
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 283,
+                  "call": 112,
+                  "check": 34,
+                  "fold": 41,
+                  "raise": 340
+                },
+                "hands": 184,
+                "target_net": 939.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 8,
+                  "call": 1,
+                  "check": 4,
+                  "fold": 3,
+                  "raise": 9
+                },
+                "hands": 8,
+                "target_net": 27.5
+              }
+            }
+          },
+          "target_net": 966.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 2,
+            "call": 761,
+            "check": 245,
+            "fold": 62,
+            "raise": 15
+          },
+          "mix_index": 0,
+          "seed": 44003,
+          "target_action_counts": {
+            "bet": 342,
+            "call": 99,
+            "check": 35,
+            "fold": 40,
+            "raise": 309
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.7645553125000001,
+              "tightness": 0.7645553125000001
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 336,
+                  "call": 95,
+                  "check": 33,
+                  "fold": 36,
+                  "raise": 304
+                },
+                "hands": 184,
+                "target_net": 853.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 6,
+                  "call": 4,
+                  "check": 2,
+                  "fold": 4,
+                  "raise": 5
+                },
+                "hands": 8,
+                "target_net": 15.0
+              }
+            }
+          },
+          "target_net": 868.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 4,
+            "call": 648,
+            "check": 226,
+            "fold": 66,
+            "raise": 16
+          },
+          "mix_index": 0,
+          "seed": 44004,
+          "target_action_counts": {
+            "bet": 148,
+            "call": 54,
+            "check": 51,
+            "fold": 116,
+            "raise": 190
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.043688368828124956,
+              "tightness": 0.016971728203125
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 141,
+                  "call": 53,
+                  "check": 51,
+                  "fold": 110,
+                  "raise": 184
+                },
+                "hands": 184,
+                "target_net": 183.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 7,
+                  "call": 1,
+                  "fold": 6,
+                  "raise": 6
+                },
+                "hands": 8,
+                "target_net": -39.0
+              }
+            }
+          },
+          "target_net": 144.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 3,
+            "call": 747,
+            "check": 247,
+            "fold": 61,
+            "raise": 19
+          },
+          "mix_index": 0,
+          "seed": 44005,
+          "target_action_counts": {
+            "bet": 316,
+            "call": 94,
+            "check": 31,
+            "fold": 43,
+            "raise": 334
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.7507375000000001,
+              "tightness": 0.7507375000000001
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 307,
+                  "call": 90,
+                  "check": 29,
+                  "fold": 38,
+                  "raise": 325
+                },
+                "hands": 184,
+                "target_net": 650.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 9,
+                  "call": 4,
+                  "check": 2,
+                  "fold": 5,
+                  "raise": 9
+                },
+                "hands": 8,
+                "target_net": -21.0
+              }
+            }
+          },
+          "target_net": 629.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 2,
+            "call": 751,
+            "check": 223,
+            "fold": 74,
+            "raise": 9
+          },
+          "mix_index": 0,
+          "seed": 44006,
+          "target_action_counts": {
+            "bet": 316,
+            "call": 122,
+            "check": 30,
+            "fold": 52,
+            "raise": 353
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.933444203125,
+              "tightness": 0.933444203125
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 309,
+                  "call": 119,
+                  "check": 28,
+                  "fold": 47,
+                  "raise": 349
+                },
+                "hands": 184,
+                "target_net": 599.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 7,
+                  "call": 3,
+                  "check": 2,
+                  "fold": 5,
+                  "raise": 4
+                },
+                "hands": 8,
+                "target_net": -6.0
+              }
+            }
+          },
+          "target_net": 593.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 5,
+            "call": 700,
+            "check": 251,
+            "fold": 62,
+            "raise": 8
+          },
+          "mix_index": 0,
+          "seed": 44007,
+          "target_action_counts": {
+            "bet": 278,
+            "call": 80,
+            "check": 46,
+            "fold": 59,
+            "raise": 278
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.909953921875,
+              "tightness": 0.909953921875
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 270,
+                  "call": 75,
+                  "check": 44,
+                  "fold": 55,
+                  "raise": 273
+                },
+                "hands": 184,
+                "target_net": 617.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 8,
+                  "call": 5,
+                  "check": 2,
+                  "fold": 4,
+                  "raise": 5
+                },
+                "hands": 8,
+                "target_net": 4.0
+              }
+            }
+          },
+          "target_net": 621.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 2,
+            "call": 637,
+            "check": 238,
+            "fold": 57,
+            "raise": 8
+          },
+          "mix_index": 0,
+          "seed": 44008,
+          "target_action_counts": {
+            "bet": 156,
+            "call": 43,
+            "check": 42,
+            "fold": 123,
+            "raise": 170
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.11650590546875,
+              "tightness": 0.09650590546874999
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 150,
+                  "call": 40,
+                  "check": 42,
+                  "fold": 117,
+                  "raise": 160
+                },
+                "hands": 184,
+                "target_net": 73.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 6,
+                  "call": 3,
+                  "fold": 6,
+                  "raise": 10
+                },
+                "hands": 8,
+                "target_net": 17.0
+              }
+            }
+          },
+          "target_net": 90.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 2,
+            "call": 688,
+            "check": 240,
+            "fold": 75,
+            "raise": 12
+          },
+          "mix_index": 0,
+          "seed": 44009,
+          "target_action_counts": {
+            "bet": 284,
+            "call": 101,
+            "check": 45,
+            "fold": 57,
+            "raise": 289
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.9116410000000001,
+              "tightness": 0.9116410000000001
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 272,
+                  "call": 95,
+                  "check": 44,
+                  "fold": 53,
+                  "raise": 280
+                },
+                "hands": 184,
+                "target_net": 836.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 12,
+                  "call": 6,
+                  "check": 1,
+                  "fold": 4,
+                  "raise": 9
+                },
+                "hands": 8,
+                "target_net": -12.0
+              }
+            }
+          },
+          "target_net": 824.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 1,
+            "call": 798,
+            "check": 243,
+            "fold": 67,
+            "raise": 7
+          },
+          "mix_index": 0,
+          "seed": 44010,
+          "target_action_counts": {
+            "bet": 319,
+            "call": 123,
+            "check": 19,
+            "fold": 47,
+            "raise": 371
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.843398125,
+              "tightness": 0.843398125
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 309,
+                  "call": 122,
+                  "check": 17,
+                  "fold": 44,
+                  "raise": 362
+                },
+                "hands": 184,
+                "target_net": 365.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 10,
+                  "call": 1,
+                  "check": 2,
+                  "fold": 3,
+                  "raise": 9
+                },
+                "hands": 8,
+                "target_net": 41.0
+              }
+            }
+          },
+          "target_net": 406.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 1,
+            "call": 609,
+            "check": 266,
+            "fold": 60,
+            "raise": 9
+          },
+          "mix_index": 0,
+          "seed": 44011,
+          "target_action_counts": {
+            "bet": 144,
+            "call": 53,
+            "check": 50,
+            "fold": 118,
+            "raise": 170
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.02,
+              "tightness": 0.0
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 139,
+                  "call": 52,
+                  "check": 48,
+                  "fold": 113,
+                  "raise": 157
+                },
+                "hands": 184,
+                "target_net": 247.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 5,
+                  "call": 1,
+                  "check": 2,
+                  "fold": 5,
+                  "raise": 13
+                },
+                "hands": 8,
+                "target_net": 5.0
+              }
+            }
+          },
+          "target_net": 252.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 5,
+            "call": 860,
+            "check": 194,
+            "fold": 78,
+            "raise": 13
+          },
+          "mix_index": 1,
+          "seed": 44000,
+          "target_action_counts": {
+            "bet": 239,
+            "call": 159,
+            "check": 20,
+            "fold": 77,
+            "raise": 484
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.8868551453125,
+              "tightness": 0.8868551453125
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 234,
+                  "call": 155,
+                  "check": 20,
+                  "fold": 72,
+                  "raise": 470
+                },
+                "hands": 184,
+                "target_net": 1191.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 5,
+                  "call": 4,
+                  "fold": 5,
+                  "raise": 14
+                },
+                "hands": 8,
+                "target_net": 83.0
+              }
+            }
+          },
+          "target_net": 1274.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 6,
+            "call": 806,
+            "check": 211,
+            "fold": 63,
+            "raise": 17
+          },
+          "mix_index": 1,
+          "seed": 44001,
+          "target_action_counts": {
+            "bet": 146,
+            "call": 109,
+            "check": 23,
+            "fold": 120,
+            "raise": 353
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.14929742835937485,
+              "tightness": 0.09929742835937483
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 145,
+                  "call": 108,
+                  "check": 23,
+                  "fold": 114,
+                  "raise": 352
+                },
+                "hands": 184,
+                "target_net": 298.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 1,
+                  "call": 1,
+                  "fold": 6,
+                  "raise": 1
+                },
+                "hands": 8,
+                "target_net": 12.0
+              }
+            }
+          },
+          "target_net": 310.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 5,
+            "call": 869,
+            "check": 243,
+            "fold": 62,
+            "raise": 17
+          },
+          "mix_index": 1,
+          "seed": 44002,
+          "target_action_counts": {
+            "bet": 190,
+            "call": 158,
+            "check": 19,
+            "fold": 106,
+            "raise": 412
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.5290808960214842,
+              "tightness": 0.4790808960214844
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 185,
+                  "call": 155,
+                  "check": 16,
+                  "fold": 100,
+                  "raise": 403
+                },
+                "hands": 184,
+                "target_net": -77.66666666666666
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 5,
+                  "call": 3,
+                  "check": 3,
+                  "fold": 6,
+                  "raise": 9
+                },
+                "hands": 8,
+                "target_net": -52.0
+              }
+            }
+          },
+          "target_net": -129.66666666666663
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 2,
+            "call": 628,
+            "check": 208,
+            "fold": 82,
+            "raise": 11
+          },
+          "mix_index": 1,
+          "seed": 44003,
+          "target_action_counts": {
+            "bet": 59,
+            "call": 64,
+            "check": 36,
+            "fold": 159,
+            "raise": 165
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.3936572554296876,
+              "tightness": 0.3736572554296876
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 58,
+                  "call": 61,
+                  "check": 34,
+                  "fold": 151,
+                  "raise": 159
+                },
+                "hands": 184,
+                "target_net": -412.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 1,
+                  "call": 3,
+                  "check": 2,
+                  "fold": 8,
+                  "raise": 6
+                },
+                "hands": 8,
+                "target_net": -44.0
+              }
+            }
+          },
+          "target_net": -456.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 8,
+            "call": 858,
+            "check": 199,
+            "fold": 74,
+            "raise": 16
+          },
+          "mix_index": 1,
+          "seed": 44004,
+          "target_action_counts": {
+            "bet": 227,
+            "call": 193,
+            "check": 26,
+            "fold": 70,
+            "raise": 548
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.22917564062499984,
+              "tightness": 0.22917564062499984
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 224,
+                  "call": 187,
+                  "check": 24,
+                  "fold": 64,
+                  "raise": 535
+                },
+                "hands": 184,
+                "target_net": 171.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 3,
+                  "call": 6,
+                  "check": 2,
+                  "fold": 6,
+                  "raise": 13
+                },
+                "hands": 8,
+                "target_net": -112.0
+              }
+            }
+          },
+          "target_net": 59.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 2,
+            "call": 874,
+            "check": 223,
+            "fold": 71,
+            "raise": 14
+          },
+          "mix_index": 1,
+          "seed": 44005,
+          "target_action_counts": {
+            "bet": 191,
+            "call": 142,
+            "check": 23,
+            "fold": 96,
+            "raise": 446
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.4901462499999999,
+              "tightness": 0.4901462499999999
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 190,
+                  "call": 141,
+                  "check": 23,
+                  "fold": 88,
+                  "raise": 442
+                },
+                "hands": 184,
+                "target_net": 725.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 1,
+                  "call": 1,
+                  "fold": 8,
+                  "raise": 4
+                },
+                "hands": 8,
+                "target_net": -26.0
+              }
+            }
+          },
+          "target_net": 699.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 3,
+            "call": 703,
+            "check": 225,
+            "fold": 56,
+            "raise": 13
+          },
+          "mix_index": 1,
+          "seed": 44006,
+          "target_action_counts": {
+            "bet": 68,
+            "call": 52,
+            "check": 26,
+            "fold": 150,
+            "raise": 205
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.1331742174383789,
+              "tightness": 0.09664692056337892
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 64,
+                  "call": 47,
+                  "check": 26,
+                  "fold": 145,
+                  "raise": 191
+                },
+                "hands": 184,
+                "target_net": -125.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 4,
+                  "call": 5,
+                  "fold": 5,
+                  "raise": 14
+                },
+                "hands": 8,
+                "target_net": 164.0
+              }
+            }
+          },
+          "target_net": 39.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 5,
+            "call": 728,
+            "check": 246,
+            "fold": 52,
+            "raise": 9
+          },
+          "mix_index": 1,
+          "seed": 44007,
+          "target_action_counts": {
+            "bet": 64,
+            "call": 62,
+            "check": 31,
+            "fold": 160,
+            "raise": 169
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.26438010464843753,
+              "tightness": 0.24438010464843749
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 60,
+                  "call": 51,
+                  "check": 28,
+                  "fold": 154,
+                  "raise": 157
+                },
+                "hands": 184,
+                "target_net": -160.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 4,
+                  "call": 11,
+                  "check": 3,
+                  "fold": 6,
+                  "raise": 12
+                },
+                "hands": 8,
+                "target_net": 135.0
+              }
+            }
+          },
+          "target_net": -25.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 2,
+            "call": 698,
+            "check": 247,
+            "fold": 53,
+            "raise": 19
+          },
+          "mix_index": 1,
+          "seed": 44008,
+          "target_action_counts": {
+            "bet": 64,
+            "call": 39,
+            "check": 16,
+            "fold": 160,
+            "raise": 131
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.07657242734375,
+              "tightness": 0.05657242734375
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 63,
+                  "call": 38,
+                  "check": 15,
+                  "fold": 154,
+                  "raise": 119
+                },
+                "hands": 184,
+                "target_net": -158.5
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 1,
+                  "call": 1,
+                  "check": 1,
+                  "fold": 6,
+                  "raise": 12
+                },
+                "hands": 8,
+                "target_net": 90.0
+              }
+            }
+          },
+          "target_net": -68.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 2,
+            "call": 882,
+            "check": 198,
+            "fold": 76,
+            "raise": 13
+          },
+          "mix_index": 1,
+          "seed": 44009,
+          "target_action_counts": {
+            "bet": 268,
+            "call": 177,
+            "check": 20,
+            "fold": 50,
+            "raise": 554
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.6529426093749998,
+              "tightness": 0.6529426093749998
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 262,
+                  "call": 174,
+                  "check": 19,
+                  "fold": 45,
+                  "raise": 546
+                },
+                "hands": 184,
+                "target_net": 1092.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 6,
+                  "call": 3,
+                  "check": 1,
+                  "fold": 5,
+                  "raise": 8
+                },
+                "hands": 8,
+                "target_net": 8.0
+              }
+            }
+          },
+          "target_net": 1100.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 3,
+            "call": 699,
+            "check": 258,
+            "fold": 55,
+            "raise": 6
+          },
+          "mix_index": 1,
+          "seed": 44010,
+          "target_action_counts": {
+            "bet": 46,
+            "call": 26,
+            "check": 18,
+            "fold": 171,
+            "raise": 130
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.19156860982226567,
+              "tightness": 0.021638953458984395
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 46,
+                  "call": 22,
+                  "check": 16,
+                  "fold": 165,
+                  "raise": 107
+                },
+                "hands": 184,
+                "target_net": -361.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "call": 4,
+                  "check": 2,
+                  "fold": 6,
+                  "raise": 23
+                },
+                "hands": 8,
+                "target_net": 83.0
+              }
+            }
+          },
+          "target_net": -278.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 1,
+            "call": 861,
+            "check": 227,
+            "fold": 77,
+            "raise": 7
+          },
+          "mix_index": 1,
+          "seed": 44011,
+          "target_action_counts": {
+            "bet": 176,
+            "call": 135,
+            "check": 37,
+            "fold": 93,
+            "raise": 488
+          },
+          "target_adaptation": {
+            "final_parameters": {
+              "aggression": 0.5960547607148435,
+              "tightness": 0.5460547607148437
+            },
+            "hands_observed": 192,
+            "initial_parameters": {
+              "aggression": 0.45,
+              "tightness": 0.4
+            },
+            "phases": {
+              "after_first_update": {
+                "action_counts": {
+                  "bet": 173,
+                  "call": 132,
+                  "check": 37,
+                  "fold": 88,
+                  "raise": 474
+                },
+                "hands": 184,
+                "target_net": 214.0
+              },
+              "pre_update": {
+                "action_counts": {
+                  "bet": 3,
+                  "call": 3,
+                  "fold": 5,
+                  "raise": 14
+                },
+                "hands": 8,
+                "target_net": 82.0
+              }
+            }
+          },
+          "target_net": 296.0
+        }
+      ]
+    },
+    "static": {
+      "baseline_examples": [
+        {
+          "action": "raise",
+          "hand": 0,
+          "mix_index": 0,
+          "player": 0,
+          "seed": 44000,
+          "state": {
+            "ante": 0,
+            "blinds": [
+              1,
+              2
+            ],
+            "button": 0,
+            "contributions": [
+              1,
+              2,
+              2,
+              0
+            ],
+            "current_player": 0,
+            "folded": 3,
+            "folded_players": [
+              3
+            ],
+            "hands": null,
+            "history": [
+              {
+                "action": "c",
+                "label": "Call (2)",
+                "player": 2
+              },
+              {
+                "action": "f",
+                "label": "Fold",
+                "player": 3
+              }
+            ],
+            "is_terminal": false,
+            "legal_actions": [
+              {
+                "amount": 0,
+                "code": "f",
+                "kind": "fold",
+                "label": "Fold"
+              },
+              {
+                "amount": 1,
+                "code": "c",
+                "kind": "call",
+                "label": "Call (1)"
+              },
+              {
+                "amount": 2,
+                "code": "r",
+                "kind": "raise",
+                "label": "Raise (2)"
+              }
+            ],
+            "num_players": 4,
+            "num_rounds": 4,
+            "pot": 5,
+            "private": [
+              [
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2660"
+                },
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2663"
+                }
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ]
+            ],
+            "public": [],
+            "public_total": 5,
+            "round_index": 0,
+            "round_names": [
+              "Preflop",
+              "Flop",
+              "Turn",
+              "River"
+            ],
+            "to_call": 1,
+            "variant": "holdem"
+          },
+          "street": 0,
+          "strength_bucket": "high"
+        },
+        {
+          "action": "raise",
+          "hand": 0,
+          "mix_index": 0,
+          "player": 0,
+          "seed": 44000,
+          "state": {
+            "ante": 0,
+            "blinds": [
+              1,
+              2
+            ],
+            "button": 0,
+            "contributions": [
+              4,
+              4,
+              6,
+              0
+            ],
+            "current_player": 0,
+            "folded": 3,
+            "folded_players": [
+              3
+            ],
+            "hands": null,
+            "history": [
+              {
+                "action": "c",
+                "label": "Call (2)",
+                "player": 2
+              },
+              {
+                "action": "f",
+                "label": "Fold",
+                "player": 3
+              },
+              {
+                "action": "r",
+                "label": "Raise (2)",
+                "player": 0
+              },
+              {
+                "action": "c",
+                "label": "Call (2)",
+                "player": 1
+              },
+              {
+                "action": "r",
+                "label": "Raise (2)",
+                "player": 2
+              }
+            ],
+            "is_terminal": false,
+            "legal_actions": [
+              {
+                "amount": 0,
+                "code": "f",
+                "kind": "fold",
+                "label": "Fold"
+              },
+              {
+                "amount": 2,
+                "code": "c",
+                "kind": "call",
+                "label": "Call (2)"
+              },
+              {
+                "amount": 2,
+                "code": "r",
+                "kind": "raise",
+                "label": "Raise (2)"
+              }
+            ],
+            "num_players": 4,
+            "num_rounds": 4,
+            "pot": 14,
+            "private": [
+              [
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2660"
+                },
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2663"
+                }
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ]
+            ],
+            "public": [],
+            "public_total": 5,
+            "round_index": 0,
+            "round_names": [
+              "Preflop",
+              "Flop",
+              "Turn",
+              "River"
+            ],
+            "to_call": 2,
+            "variant": "holdem"
+          },
+          "street": 0,
+          "strength_bucket": "high"
+        }
+      ],
+      "baseline_runs": [
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44000,
+          "target_action_counts": {
+            "bet": 76,
+            "call": 89,
+            "check": 26,
+            "fold": 110,
+            "raise": 262
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 76,
+                  "call": 89,
+                  "check": 26,
+                  "fold": 110,
+                  "raise": 262
+                },
+                "hands": 192,
+                "target_net": 722.5
+              }
+            }
+          },
+          "target_net": 722.5
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44001,
+          "target_action_counts": {
+            "bet": 66,
+            "call": 72,
+            "check": 19,
+            "fold": 110,
+            "raise": 204
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 66,
+                  "call": 72,
+                  "check": 19,
+                  "fold": 110,
+                  "raise": 204
+                },
+                "hands": 192,
+                "target_net": 591.0
+              }
+            }
+          },
+          "target_net": 591.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44002,
+          "target_action_counts": {
+            "bet": 52,
+            "call": 76,
+            "check": 27,
+            "fold": 122,
+            "raise": 221
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 52,
+                  "call": 76,
+                  "check": 27,
+                  "fold": 122,
+                  "raise": 221
+                },
+                "hands": 192,
+                "target_net": 420.0
+              }
+            }
+          },
+          "target_net": 420.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44003,
+          "target_action_counts": {
+            "bet": 67,
+            "call": 67,
+            "check": 26,
+            "fold": 120,
+            "raise": 195
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 67,
+                  "call": 67,
+                  "check": 26,
+                  "fold": 120,
+                  "raise": 195
+                },
+                "hands": 192,
+                "target_net": 457.0
+              }
+            }
+          },
+          "target_net": 457.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44004,
+          "target_action_counts": {
+            "bet": 66,
+            "call": 70,
+            "check": 41,
+            "fold": 116,
+            "raise": 202
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 66,
+                  "call": 70,
+                  "check": 41,
+                  "fold": 116,
+                  "raise": 202
+                },
+                "hands": 192,
+                "target_net": 397.0
+              }
+            }
+          },
+          "target_net": 397.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44005,
+          "target_action_counts": {
+            "bet": 60,
+            "call": 60,
+            "check": 27,
+            "fold": 114,
+            "raise": 206
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 60,
+                  "call": 60,
+                  "check": 27,
+                  "fold": 114,
+                  "raise": 206
+                },
+                "hands": 192,
+                "target_net": 465.0
+              }
+            }
+          },
+          "target_net": 465.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44006,
+          "target_action_counts": {
+            "bet": 60,
+            "call": 87,
+            "check": 24,
+            "fold": 113,
+            "raise": 207
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 60,
+                  "call": 87,
+                  "check": 24,
+                  "fold": 113,
+                  "raise": 207
+                },
+                "hands": 192,
+                "target_net": 324.0
+              }
+            }
+          },
+          "target_net": 324.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44007,
+          "target_action_counts": {
+            "bet": 44,
+            "call": 56,
+            "check": 28,
+            "fold": 109,
+            "raise": 204
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 44,
+                  "call": 56,
+                  "check": 28,
+                  "fold": 109,
+                  "raise": 204
+                },
+                "hands": 192,
+                "target_net": 535.0
+              }
+            }
+          },
+          "target_net": 535.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44008,
+          "target_action_counts": {
+            "bet": 75,
+            "call": 64,
+            "check": 25,
+            "fold": 125,
+            "raise": 228
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 75,
+                  "call": 64,
+                  "check": 25,
+                  "fold": 125,
+                  "raise": 228
+                },
+                "hands": 192,
+                "target_net": 392.0
+              }
+            }
+          },
+          "target_net": 392.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44009,
+          "target_action_counts": {
+            "bet": 63,
+            "call": 82,
+            "check": 24,
+            "fold": 115,
+            "raise": 172
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 63,
+                  "call": 82,
+                  "check": 24,
+                  "fold": 115,
+                  "raise": 172
+                },
+                "hands": 192,
+                "target_net": 155.0
+              }
+            }
+          },
+          "target_net": 155.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44010,
+          "target_action_counts": {
+            "bet": 63,
+            "call": 72,
+            "check": 29,
+            "fold": 121,
+            "raise": 203
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 63,
+                  "call": 72,
+                  "check": 29,
+                  "fold": 121,
+                  "raise": 203
+                },
+                "hands": 192,
+                "target_net": 384.0
+              }
+            }
+          },
+          "target_net": 384.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 0,
+          "seed": 44011,
+          "target_action_counts": {
+            "bet": 70,
+            "call": 62,
+            "check": 26,
+            "fold": 121,
+            "raise": 210
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 70,
+                  "call": 62,
+                  "check": 26,
+                  "fold": 121,
+                  "raise": 210
+                },
+                "hands": 192,
+                "target_net": 196.0
+              }
+            }
+          },
+          "target_net": 196.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44000,
+          "target_action_counts": {
+            "bet": 59,
+            "call": 85,
+            "check": 23,
+            "fold": 150,
+            "raise": 211
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 59,
+                  "call": 85,
+                  "check": 23,
+                  "fold": 150,
+                  "raise": 211
+                },
+                "hands": 192,
+                "target_net": -102.0
+              }
+            }
+          },
+          "target_net": -102.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44001,
+          "target_action_counts": {
+            "bet": 67,
+            "call": 87,
+            "check": 19,
+            "fold": 142,
+            "raise": 257
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 67,
+                  "call": 87,
+                  "check": 19,
+                  "fold": 142,
+                  "raise": 257
+                },
+                "hands": 192,
+                "target_net": -276.0
+              }
+            }
+          },
+          "target_net": -276.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44002,
+          "target_action_counts": {
+            "bet": 70,
+            "call": 95,
+            "check": 26,
+            "fold": 143,
+            "raise": 281
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 70,
+                  "call": 95,
+                  "check": 26,
+                  "fold": 143,
+                  "raise": 281
+                },
+                "hands": 192,
+                "target_net": -400.5
+              }
+            }
+          },
+          "target_net": -400.5
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44003,
+          "target_action_counts": {
+            "bet": 47,
+            "call": 81,
+            "check": 26,
+            "fold": 158,
+            "raise": 209
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 47,
+                  "call": 81,
+                  "check": 26,
+                  "fold": 158,
+                  "raise": 209
+                },
+                "hands": 192,
+                "target_net": -648.0
+              }
+            }
+          },
+          "target_net": -648.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44004,
+          "target_action_counts": {
+            "bet": 55,
+            "call": 111,
+            "check": 26,
+            "fold": 143,
+            "raise": 274
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 55,
+                  "call": 111,
+                  "check": 26,
+                  "fold": 143,
+                  "raise": 274
+                },
+                "hands": 192,
+                "target_net": -169.0
+              }
+            }
+          },
+          "target_net": -169.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44005,
+          "target_action_counts": {
+            "bet": 72,
+            "call": 105,
+            "check": 21,
+            "fold": 141,
+            "raise": 287
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 72,
+                  "call": 105,
+                  "check": 21,
+                  "fold": 141,
+                  "raise": 287
+                },
+                "hands": 192,
+                "target_net": -96.0
+              }
+            }
+          },
+          "target_net": -96.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44006,
+          "target_action_counts": {
+            "bet": 60,
+            "call": 96,
+            "check": 21,
+            "fold": 139,
+            "raise": 288
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 60,
+                  "call": 96,
+                  "check": 21,
+                  "fold": 139,
+                  "raise": 288
+                },
+                "hands": 192,
+                "target_net": -400.0
+              }
+            }
+          },
+          "target_net": -400.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44007,
+          "target_action_counts": {
+            "bet": 67,
+            "call": 106,
+            "check": 25,
+            "fold": 149,
+            "raise": 237
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 67,
+                  "call": 106,
+                  "check": 25,
+                  "fold": 149,
+                  "raise": 237
+                },
+                "hands": 192,
+                "target_net": -211.5
+              }
+            }
+          },
+          "target_net": -211.5
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44008,
+          "target_action_counts": {
+            "bet": 68,
+            "call": 89,
+            "check": 20,
+            "fold": 137,
+            "raise": 256
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 68,
+                  "call": 89,
+                  "check": 20,
+                  "fold": 137,
+                  "raise": 256
+                },
+                "hands": 192,
+                "target_net": -312.5
+              }
+            }
+          },
+          "target_net": -312.5
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44009,
+          "target_action_counts": {
+            "bet": 69,
+            "call": 97,
+            "check": 26,
+            "fold": 135,
+            "raise": 240
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 69,
+                  "call": 97,
+                  "check": 26,
+                  "fold": 135,
+                  "raise": 240
+                },
+                "hands": 192,
+                "target_net": 243.0
+              }
+            }
+          },
+          "target_net": 243.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44010,
+          "target_action_counts": {
+            "bet": 76,
+            "call": 90,
+            "check": 23,
+            "fold": 148,
+            "raise": 269
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 76,
+                  "call": 90,
+                  "check": 23,
+                  "fold": 148,
+                  "raise": 269
+                },
+                "hands": 192,
+                "target_net": -495.0
+              }
+            }
+          },
+          "target_net": -495.0
+        },
+        {
+          "fixed_action_counts": {},
+          "mix_index": 1,
+          "seed": 44011,
+          "target_action_counts": {
+            "bet": 70,
+            "call": 120,
+            "check": 27,
+            "fold": 133,
+            "raise": 299
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 70,
+                  "call": 120,
+                  "check": 27,
+                  "fold": 133,
+                  "raise": 299
+                },
+                "hands": 192,
+                "target_net": 255.0
+              }
+            }
+          },
+          "target_net": 255.0
+        }
+      ],
+      "comparison": {
+        "acceptance": "insufficient",
+        "adaptive_target": false,
+        "baseline": "static-baseline",
+        "fixed_opponent_action_by_street": {
+          "0": {
+            "call": 6391,
+            "check": 131,
+            "fold": 607,
+            "raise": 108
+          },
+          "1": {
+            "bet": 9,
+            "call": 3972,
+            "check": 2059,
+            "fold": 371,
+            "raise": 21
+          },
+          "2": {
+            "bet": 24,
+            "call": 3384,
+            "check": 1858,
+            "fold": 286,
+            "raise": 47
+          },
+          "3": {
+            "bet": 55,
+            "call": 3033,
+            "check": 1651,
+            "fold": 228,
+            "raise": 109
+          }
+        },
+        "fixed_opponent_action_counts": {
+          "bet": 88,
+          "call": 16780,
+          "check": 5699,
+          "fold": 1492,
+          "raise": 285
+        },
+        "fixed_strategy": "fixed_loose_passive",
+        "hands_per_seed": 192,
+        "interpretation": "Behavior and paired returns are descriptive; a different action distribution or positive return is not by itself a strength claim.",
+        "mixes": [
+          {
+            "ci95": [
+              -1.3531517912324778,
+              0.3045406801213666
+            ],
+            "mean_difference": -0.5243055555555556,
+            "mix_index": 0,
+            "opponents": [
+              "random",
+              "heuristic",
+              "tight_passive"
+            ],
+            "paired_differences": [
+              -0.8177083333333334,
+              -2.7526041666666665,
+              0.9296875,
+              0.10677083333333333,
+              -0.4036458333333333,
+              -1.9947916666666667,
+              -1.3854166666666667,
+              -1.1875,
+              -0.9296875,
+              2.4140625,
+              -1.4739583333333333,
+              1.203125
+            ],
+            "variance": 2.1460162332965065
+          },
+          {
+            "ci95": [
+              -0.32375106907569784,
+              0.821436254260883
+            ],
+            "mean_difference": 0.2488425925925926,
+            "mix_index": 1,
+            "opponents": [
+              "random",
+              "tight_passive",
+              "loose_aggressive"
+            ],
+            "paired_differences": [
+              0.9791666666666666,
+              1.5677083333333333,
+              0.504340277777778,
+              -1.0260416666666667,
+              -0.1328125,
+              -0.6848958333333334,
+              1.8515625,
+              -0.7916666666666666,
+              1.3854166666666667,
+              -0.052083333333333336,
+              -0.8697916666666666,
+              0.2552083333333333
+            ],
+            "variance": 1.024184352933268
+          }
+        ],
+        "opponents": [
+          [
+            "random",
+            "heuristic",
+            "tight_passive"
+          ],
+          [
+            "random",
+            "tight_passive",
+            "loose_aggressive"
+          ]
+        ],
+        "overall": {
+          "ci95": [
+            -0.5925339296313018,
+            0.3170709666683389
+          ],
+          "mean_difference": -0.13773148148148148,
+          "paired_differences": [
+            0.08072916666666663,
+            -0.5924479166666666,
+            0.7170138888888891,
+            -0.4596354166666667,
+            -0.26822916666666663,
+            -1.33984375,
+            0.23307291666666663,
+            -0.9895833333333333,
+            0.22786458333333337,
+            1.1809895833333333,
+            -1.171875,
+            0.7291666666666666
+          ],
+          "variance": 0.6461459872341763
+        },
+        "seeds": [
+          44000,
+          44001,
+          44002,
+          44003,
+          44004,
+          44005,
+          44006,
+          44007,
+          44008,
+          44009,
+          44010,
+          44011
+        ],
+        "split": "test",
+        "target_action_by_street_with_policy": {
+          "0": {
+            "call": 1236,
+            "check": 202,
+            "fold": 2039,
+            "raise": 2791
+          },
+          "1": {
+            "bet": 1296,
+            "call": 346,
+            "check": 497,
+            "fold": 523,
+            "raise": 1445
+          },
+          "2": {
+            "bet": 1157,
+            "call": 181,
+            "check": 222,
+            "fold": 224,
+            "raise": 929
+          },
+          "3": {
+            "bet": 1070,
+            "call": 109,
+            "check": 102,
+            "fold": 103,
+            "raise": 646
+          }
+        },
+        "target_action_by_street_without_policy": {
+          "0": {
+            "call": 1408,
+            "check": 109,
+            "fold": 2258,
+            "raise": 2707
+          },
+          "1": {
+            "bet": 813,
+            "call": 338,
+            "check": 339,
+            "fold": 541,
+            "raise": 1456
+          },
+          "2": {
+            "bet": 465,
+            "call": 186,
+            "check": 122,
+            "fold": 220,
+            "raise": 870
+          },
+          "3": {
+            "bet": 264,
+            "call": 87,
+            "check": 35,
+            "fold": 95,
+            "raise": 589
+          }
+        },
+        "target_action_by_strength_with_policy": {
+          "high": {
+            "bet": 381,
+            "call": 203,
+            "check": 2,
+            "fold": 9,
+            "raise": 822
+          },
+          "low": {
+            "check": 40,
+            "fold": 407,
+            "raise": 22
+          },
+          "medium": {
+            "bet": 3142,
+            "call": 1669,
+            "check": 981,
+            "fold": 2473,
+            "raise": 4967
+          }
+        },
+        "target_action_by_strength_without_policy": {
+          "high": {
+            "bet": 129,
+            "call": 237,
+            "check": 1,
+            "fold": 10,
+            "raise": 753
+          },
+          "low": {
+            "check": 22,
+            "fold": 424,
+            "raise": 22
+          },
+          "medium": {
+            "bet": 1413,
+            "call": 1782,
+            "check": 582,
+            "fold": 2680,
+            "raise": 4847
+          }
+        },
+        "target_action_counts_with_policy": {
+          "bet": 3523,
+          "call": 1872,
+          "check": 1023,
+          "fold": 2889,
+          "raise": 5811
+        },
+        "target_action_counts_without_policy": {
+          "bet": 1542,
+          "call": 2019,
+          "check": 605,
+          "fold": 3114,
+          "raise": 5622
+        },
+        "target_adaptation_with_policy": {
+          "parameter_snapshots": [
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44000
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44001
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44002
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44003
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44004
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44005
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44006
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44007
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44008
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44009
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44010
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44011
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44000
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44001
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44002
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44003
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44004
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44005
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44006
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44007
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44008
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44009
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44010
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44011
+            }
+          ],
+          "phases": {
+            "not_adaptive": {
+              "action_by_street": {
+                "0": {
+                  "call": 1236,
+                  "check": 202,
+                  "fold": 2039,
+                  "raise": 2791
+                },
+                "1": {
+                  "bet": 1296,
+                  "call": 346,
+                  "check": 497,
+                  "fold": 523,
+                  "raise": 1445
+                },
+                "2": {
+                  "bet": 1157,
+                  "call": 181,
+                  "check": 222,
+                  "fold": 224,
+                  "raise": 929
+                },
+                "3": {
+                  "bet": 1070,
+                  "call": 109,
+                  "check": 102,
+                  "fold": 103,
+                  "raise": 646
+                }
+              },
+              "action_by_strength": {
+                "high": {
+                  "bet": 381,
+                  "call": 203,
+                  "check": 2,
+                  "fold": 9,
+                  "raise": 822
+                },
+                "low": {
+                  "check": 40,
+                  "fold": 407,
+                  "raise": 22
+                },
+                "medium": {
+                  "bet": 3142,
+                  "call": 1669,
+                  "check": 981,
+                  "fold": 2473,
+                  "raise": 4967
+                }
+              },
+              "action_counts": {
+                "bet": 3523,
+                "call": 1872,
+                "check": 1023,
+                "fold": 2889,
+                "raise": 5811
+              },
+              "hands": 4608,
+              "target_ev_per_hand": 0.388744212962963,
+              "target_net": 1791.3333333333335
+            }
+          }
+        },
+        "target_adaptation_without_policy": {
+          "parameter_snapshots": [
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44000
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44001
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44002
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44003
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44004
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44005
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44006
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44007
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44008
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44009
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44010
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 0,
+              "seed": 44011
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44000
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44001
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44002
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44003
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44004
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44005
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44006
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44007
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44008
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44009
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44010
+            },
+            {
+              "final_parameters": {},
+              "initial_parameters": {},
+              "mix_index": 1,
+              "seed": 44011
+            }
+          ],
+          "phases": {
+            "not_adaptive": {
+              "action_by_street": {
+                "0": {
+                  "call": 1408,
+                  "check": 109,
+                  "fold": 2258,
+                  "raise": 2707
+                },
+                "1": {
+                  "bet": 813,
+                  "call": 338,
+                  "check": 339,
+                  "fold": 541,
+                  "raise": 1456
+                },
+                "2": {
+                  "bet": 465,
+                  "call": 186,
+                  "check": 122,
+                  "fold": 220,
+                  "raise": 870
+                },
+                "3": {
+                  "bet": 264,
+                  "call": 87,
+                  "check": 35,
+                  "fold": 95,
+                  "raise": 589
+                }
+              },
+              "action_by_strength": {
+                "high": {
+                  "bet": 129,
+                  "call": 237,
+                  "check": 1,
+                  "fold": 10,
+                  "raise": 753
+                },
+                "low": {
+                  "check": 22,
+                  "fold": 424,
+                  "raise": 22
+                },
+                "medium": {
+                  "bet": 1413,
+                  "call": 1782,
+                  "check": 582,
+                  "fold": 2680,
+                  "raise": 4847
+                }
+              },
+              "action_counts": {
+                "bet": 1542,
+                "call": 2019,
+                "check": 605,
+                "fold": 3114,
+                "raise": 5622
+              },
+              "hands": 4608,
+              "target_ev_per_hand": 0.5264756944444444,
+              "target_net": 2426.0
+            }
+          }
+        },
+        "target_agent": "heuristic",
+        "treatment": "static-loose-passive"
+      },
+      "treatment_examples": [
+        {
+          "action": "raise",
+          "hand": 0,
+          "mix_index": 0,
+          "player": 0,
+          "seed": 44000,
+          "state": {
+            "ante": 0,
+            "blinds": [
+              1,
+              2
+            ],
+            "button": 0,
+            "contributions": [
+              1,
+              2,
+              2,
+              0
+            ],
+            "current_player": 0,
+            "folded": 3,
+            "folded_players": [
+              3
+            ],
+            "hands": null,
+            "history": [
+              {
+                "action": "c",
+                "label": "Call (2)",
+                "player": 2
+              },
+              {
+                "action": "f",
+                "label": "Fold",
+                "player": 3
+              }
+            ],
+            "is_terminal": false,
+            "legal_actions": [
+              {
+                "amount": 0,
+                "code": "f",
+                "kind": "fold",
+                "label": "Fold"
+              },
+              {
+                "amount": 1,
+                "code": "c",
+                "kind": "call",
+                "label": "Call (1)"
+              },
+              {
+                "amount": 2,
+                "code": "r",
+                "kind": "raise",
+                "label": "Raise (2)"
+              }
+            ],
+            "num_players": 4,
+            "num_rounds": 4,
+            "pot": 5,
+            "private": [
+              [
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2660"
+                },
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2663"
+                }
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ]
+            ],
+            "public": [],
+            "public_total": 5,
+            "round_index": 0,
+            "round_names": [
+              "Preflop",
+              "Flop",
+              "Turn",
+              "River"
+            ],
+            "to_call": 1,
+            "variant": "holdem"
+          },
+          "street": 0,
+          "strength_bucket": "high"
+        },
+        {
+          "action": "raise",
+          "hand": 0,
+          "mix_index": 0,
+          "player": 0,
+          "seed": 44000,
+          "state": {
+            "ante": 0,
+            "blinds": [
+              1,
+              2
+            ],
+            "button": 0,
+            "contributions": [
+              4,
+              4,
+              6,
+              0
+            ],
+            "current_player": 0,
+            "folded": 3,
+            "folded_players": [
+              3
+            ],
+            "hands": null,
+            "history": [
+              {
+                "action": "c",
+                "label": "Call (2)",
+                "player": 2
+              },
+              {
+                "action": "f",
+                "label": "Fold",
+                "player": 3
+              },
+              {
+                "action": "r",
+                "label": "Raise (2)",
+                "player": 0
+              },
+              {
+                "action": "c",
+                "label": "Call (2)",
+                "player": 1
+              },
+              {
+                "action": "r",
+                "label": "Raise (2)",
+                "player": 2
+              }
+            ],
+            "is_terminal": false,
+            "legal_actions": [
+              {
+                "amount": 0,
+                "code": "f",
+                "kind": "fold",
+                "label": "Fold"
+              },
+              {
+                "amount": 2,
+                "code": "c",
+                "kind": "call",
+                "label": "Call (2)"
+              },
+              {
+                "amount": 2,
+                "code": "r",
+                "kind": "raise",
+                "label": "Raise (2)"
+              }
+            ],
+            "num_players": 4,
+            "num_rounds": 4,
+            "pot": 14,
+            "private": [
+              [
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2660"
+                },
+                {
+                  "label": "K",
+                  "rank": 13,
+                  "suit": "\u2663"
+                }
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ],
+              [
+                null,
+                null
+              ]
+            ],
+            "public": [],
+            "public_total": 5,
+            "round_index": 0,
+            "round_names": [
+              "Preflop",
+              "Flop",
+              "Turn",
+              "River"
+            ],
+            "to_call": 2,
+            "variant": "holdem"
+          },
+          "street": 0,
+          "strength_bucket": "high"
+        }
+      ],
+      "treatment_runs": [
+        {
+          "fixed_action_counts": {
+            "bet": 11,
+            "call": 630,
+            "check": 240,
+            "fold": 64,
+            "raise": 9
+          },
+          "mix_index": 0,
+          "seed": 44000,
+          "target_action_counts": {
+            "bet": 173,
+            "call": 87,
+            "check": 62,
+            "fold": 95,
+            "raise": 245
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 173,
+                  "call": 87,
+                  "check": 62,
+                  "fold": 95,
+                  "raise": 245
+                },
+                "hands": 192,
+                "target_net": 565.5
+              }
+            }
+          },
+          "target_net": 565.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 8,
+            "call": 649,
+            "check": 258,
+            "fold": 55,
+            "raise": 13
+          },
+          "mix_index": 0,
+          "seed": 44001,
+          "target_action_counts": {
+            "bet": 188,
+            "call": 65,
+            "check": 46,
+            "fold": 98,
+            "raise": 206
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 188,
+                  "call": 65,
+                  "check": 46,
+                  "fold": 98,
+                  "raise": 206
+                },
+                "hands": 192,
+                "target_net": 62.5
+              }
+            }
+          },
+          "target_net": 62.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 1,
+            "call": 615,
+            "check": 237,
+            "fold": 57,
+            "raise": 13
+          },
+          "mix_index": 0,
+          "seed": 44002,
+          "target_action_counts": {
+            "bet": 149,
+            "call": 75,
+            "check": 55,
+            "fold": 106,
+            "raise": 215
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 149,
+                  "call": 75,
+                  "check": 55,
+                  "fold": 106,
+                  "raise": 215
+                },
+                "hands": 192,
+                "target_net": 598.5
+              }
+            }
+          },
+          "target_net": 598.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 2,
+            "call": 649,
+            "check": 254,
+            "fold": 53,
+            "raise": 14
+          },
+          "mix_index": 0,
+          "seed": 44003,
+          "target_action_counts": {
+            "bet": 185,
+            "call": 62,
+            "check": 49,
+            "fold": 107,
+            "raise": 186
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 185,
+                  "call": 62,
+                  "check": 49,
+                  "fold": 107,
+                  "raise": 186
+                },
+                "hands": 192,
+                "target_net": 477.5
+              }
+            }
+          },
+          "target_net": 477.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 4,
+            "call": 652,
+            "check": 225,
+            "fold": 63,
+            "raise": 18
+          },
+          "mix_index": 0,
+          "seed": 44004,
+          "target_action_counts": {
+            "bet": 177,
+            "call": 51,
+            "check": 52,
+            "fold": 106,
+            "raise": 199
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 177,
+                  "call": 51,
+                  "check": 52,
+                  "fold": 106,
+                  "raise": 199
+                },
+                "hands": 192,
+                "target_net": 319.5
+              }
+            }
+          },
+          "target_net": 319.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 6,
+            "call": 666,
+            "check": 253,
+            "fold": 53,
+            "raise": 18
+          },
+          "mix_index": 0,
+          "seed": 44005,
+          "target_action_counts": {
+            "bet": 203,
+            "call": 57,
+            "check": 59,
+            "fold": 98,
+            "raise": 203
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 203,
+                  "call": 57,
+                  "check": 59,
+                  "fold": 98,
+                  "raise": 203
+                },
+                "hands": 192,
+                "target_net": 82.0
+              }
+            }
+          },
+          "target_net": 82.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 2,
+            "call": 647,
+            "check": 234,
+            "fold": 58,
+            "raise": 9
+          },
+          "mix_index": 0,
+          "seed": 44006,
+          "target_action_counts": {
+            "bet": 184,
+            "call": 72,
+            "check": 51,
+            "fold": 107,
+            "raise": 194
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 184,
+                  "call": 72,
+                  "check": 51,
+                  "fold": 107,
+                  "raise": 194
+                },
+                "hands": 192,
+                "target_net": 58.0
+              }
+            }
+          },
+          "target_net": 58.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 4,
+            "call": 608,
+            "check": 259,
+            "fold": 60,
+            "raise": 8
+          },
+          "mix_index": 0,
+          "seed": 44007,
+          "target_action_counts": {
+            "bet": 180,
+            "call": 56,
+            "check": 62,
+            "fold": 103,
+            "raise": 197
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 180,
+                  "call": 56,
+                  "check": 62,
+                  "fold": 103,
+                  "raise": 197
+                },
+                "hands": 192,
+                "target_net": 307.0
+              }
+            }
+          },
+          "target_net": 307.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 2,
+            "call": 646,
+            "check": 242,
+            "fold": 63,
+            "raise": 8
+          },
+          "mix_index": 0,
+          "seed": 44008,
+          "target_action_counts": {
+            "bet": 174,
+            "call": 55,
+            "check": 43,
+            "fold": 111,
+            "raise": 210
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 174,
+                  "call": 55,
+                  "check": 43,
+                  "fold": 111,
+                  "raise": 210
+                },
+                "hands": 192,
+                "target_net": 213.5
+              }
+            }
+          },
+          "target_net": 213.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 1,
+            "call": 614,
+            "check": 251,
+            "fold": 68,
+            "raise": 13
+          },
+          "mix_index": 0,
+          "seed": 44009,
+          "target_action_counts": {
+            "bet": 191,
+            "call": 82,
+            "check": 70,
+            "fold": 95,
+            "raise": 187
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 191,
+                  "call": 82,
+                  "check": 70,
+                  "fold": 95,
+                  "raise": 187
+                },
+                "hands": 192,
+                "target_net": 618.5
+              }
+            }
+          },
+          "target_net": 618.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 3,
+            "call": 690,
+            "check": 258,
+            "fold": 58,
+            "raise": 3
+          },
+          "mix_index": 0,
+          "seed": 44010,
+          "target_action_counts": {
+            "bet": 184,
+            "call": 69,
+            "check": 44,
+            "fold": 105,
+            "raise": 201
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 184,
+                  "call": 69,
+                  "check": 44,
+                  "fold": 105,
+                  "raise": 201
+                },
+                "hands": 192,
+                "target_net": 101.0
+              }
+            }
+          },
+          "target_net": 101.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 2,
+            "call": 651,
+            "check": 257,
+            "fold": 57,
+            "raise": 11
+          },
+          "mix_index": 0,
+          "seed": 44011,
+          "target_action_counts": {
+            "bet": 172,
+            "call": 57,
+            "check": 49,
+            "fold": 105,
+            "raise": 220
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 172,
+                  "call": 57,
+                  "check": 49,
+                  "fold": 105,
+                  "raise": 220
+                },
+                "hands": 192,
+                "target_net": 427.0
+              }
+            }
+          },
+          "target_net": 427.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 3,
+            "call": 723,
+            "check": 209,
+            "fold": 71,
+            "raise": 14
+          },
+          "mix_index": 1,
+          "seed": 44000,
+          "target_action_counts": {
+            "bet": 120,
+            "call": 82,
+            "check": 32,
+            "fold": 140,
+            "raise": 240
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 120,
+                  "call": 82,
+                  "check": 32,
+                  "fold": 140,
+                  "raise": 240
+                },
+                "hands": 192,
+                "target_net": 86.0
+              }
+            }
+          },
+          "target_net": 86.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 6,
+            "call": 747,
+            "check": 208,
+            "fold": 65,
+            "raise": 16
+          },
+          "mix_index": 1,
+          "seed": 44001,
+          "target_action_counts": {
+            "bet": 114,
+            "call": 82,
+            "check": 18,
+            "fold": 138,
+            "raise": 279
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 114,
+                  "call": 82,
+                  "check": 18,
+                  "fold": 138,
+                  "raise": 279
+                },
+                "hands": 192,
+                "target_net": 25.0
+              }
+            }
+          },
+          "target_net": 25.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 4,
+            "call": 775,
+            "check": 256,
+            "fold": 63,
+            "raise": 17
+          },
+          "mix_index": 1,
+          "seed": 44002,
+          "target_action_counts": {
+            "bet": 121,
+            "call": 100,
+            "check": 31,
+            "fold": 139,
+            "raise": 297
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 121,
+                  "call": 100,
+                  "check": 31,
+                  "fold": 139,
+                  "raise": 297
+                },
+                "hands": 192,
+                "target_net": -303.66666666666663
+              }
+            }
+          },
+          "target_net": -303.66666666666663
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 3,
+            "call": 655,
+            "check": 197,
+            "fold": 86,
+            "raise": 9
+          },
+          "mix_index": 1,
+          "seed": 44003,
+          "target_action_counts": {
+            "bet": 92,
+            "call": 84,
+            "check": 33,
+            "fold": 151,
+            "raise": 219
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 92,
+                  "call": 84,
+                  "check": 33,
+                  "fold": 151,
+                  "raise": 219
+                },
+                "hands": 192,
+                "target_net": -845.0
+              }
+            }
+          },
+          "target_net": -845.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 6,
+            "call": 742,
+            "check": 218,
+            "fold": 70,
+            "raise": 13
+          },
+          "mix_index": 1,
+          "seed": 44004,
+          "target_action_counts": {
+            "bet": 112,
+            "call": 114,
+            "check": 29,
+            "fold": 136,
+            "raise": 312
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 112,
+                  "call": 114,
+                  "check": 29,
+                  "fold": 136,
+                  "raise": 312
+                },
+                "hands": 192,
+                "target_net": -194.5
+              }
+            }
+          },
+          "target_net": -194.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 3,
+            "call": 811,
+            "check": 251,
+            "fold": 64,
+            "raise": 16
+          },
+          "mix_index": 1,
+          "seed": 44005,
+          "target_action_counts": {
+            "bet": 115,
+            "call": 90,
+            "check": 32,
+            "fold": 136,
+            "raise": 308
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 115,
+                  "call": 90,
+                  "check": 32,
+                  "fold": 136,
+                  "raise": 308
+                },
+                "hands": 192,
+                "target_net": -227.5
+              }
+            }
+          },
+          "target_net": -227.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 2,
+            "call": 766,
+            "check": 227,
+            "fold": 62,
+            "raise": 12
+          },
+          "mix_index": 1,
+          "seed": 44006,
+          "target_action_counts": {
+            "bet": 126,
+            "call": 99,
+            "check": 41,
+            "fold": 126,
+            "raise": 319
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 126,
+                  "call": 99,
+                  "check": 41,
+                  "fold": 126,
+                  "raise": 319
+                },
+                "hands": 192,
+                "target_net": -44.5
+              }
+            }
+          },
+          "target_net": -44.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 4,
+            "call": 796,
+            "check": 225,
+            "fold": 54,
+            "raise": 10
+          },
+          "mix_index": 1,
+          "seed": 44007,
+          "target_action_counts": {
+            "bet": 108,
+            "call": 100,
+            "check": 30,
+            "fold": 147,
+            "raise": 259
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 108,
+                  "call": 100,
+                  "check": 30,
+                  "fold": 147,
+                  "raise": 259
+                },
+                "hands": 192,
+                "target_net": -363.5
+              }
+            }
+          },
+          "target_net": -363.5
+        },
+        {
+          "fixed_action_counts": {
+            "call": 757,
+            "check": 235,
+            "fold": 59,
+            "raise": 14
+          },
+          "mix_index": 1,
+          "seed": 44008,
+          "target_action_counts": {
+            "bet": 109,
+            "call": 76,
+            "check": 30,
+            "fold": 134,
+            "raise": 259
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 109,
+                  "call": 76,
+                  "check": 30,
+                  "fold": 134,
+                  "raise": 259
+                },
+                "hands": 192,
+                "target_net": -46.5
+              }
+            }
+          },
+          "target_net": -46.5
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 5,
+            "call": 744,
+            "check": 231,
+            "fold": 62,
+            "raise": 15
+          },
+          "mix_index": 1,
+          "seed": 44009,
+          "target_action_counts": {
+            "bet": 126,
+            "call": 82,
+            "check": 37,
+            "fold": 130,
+            "raise": 268
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 126,
+                  "call": 82,
+                  "check": 37,
+                  "fold": 130,
+                  "raise": 268
+                },
+                "hands": 192,
+                "target_net": 233.0
+              }
+            }
+          },
+          "target_net": 233.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 4,
+            "call": 757,
+            "check": 227,
+            "fold": 62,
+            "raise": 5
+          },
+          "mix_index": 1,
+          "seed": 44010,
+          "target_action_counts": {
+            "bet": 106,
+            "call": 75,
+            "check": 19,
+            "fold": 144,
+            "raise": 266
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 106,
+                  "call": 75,
+                  "check": 19,
+                  "fold": 144,
+                  "raise": 266
+                },
+                "hands": 192,
+                "target_net": -662.0
+              }
+            }
+          },
+          "target_net": -662.0
+        },
+        {
+          "fixed_action_counts": {
+            "bet": 2,
+            "call": 790,
+            "check": 247,
+            "fold": 65,
+            "raise": 7
+          },
+          "mix_index": 1,
+          "seed": 44011,
+          "target_action_counts": {
+            "bet": 114,
+            "call": 100,
+            "check": 49,
+            "fold": 132,
+            "raise": 322
+          },
+          "target_adaptation": {
+            "final_parameters": {},
+            "hands_observed": 0,
+            "initial_parameters": {},
+            "phases": {
+              "not_adaptive": {
+                "action_counts": {
+                  "bet": 114,
+                  "call": 100,
+                  "check": 49,
+                  "fold": 132,
+                  "raise": 322
+                },
+                "hands": 192,
+                "target_net": 304.0
+              }
+            }
+          },
+          "target_net": 304.0
+        }
+      ]
+    }
+  }
+}

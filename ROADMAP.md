@@ -355,9 +355,9 @@ rakibin politikasi deney boyunca degismez.
   normal-yaklasim araliklarinin sinirlari not edildi.
 - [x] Ayri test split'inde yedi profil icin 12 tohum, iki karma, statik ve
   adaptif hedefle genisletilmis betimsel olcum.
-- [ ] Loose-passive'in guclu el disindaki agresyonuyla bu bolumdeki sozlesme
-  arasindaki uyumsuzlugu gider; yedi profilin davranis sozlesmeleri icin
-  odakli testleri tamamla ve degisen politikayi yeniden olc.
+- [x] Loose-passive'in guclu el disindaki agresyonuyla sozlesme arasindaki
+  uyumsuzlugu gider; yedi profilin davranis sozlesmelerini odakli testlerle
+  dogrula ve degisen politikayi yeni tohumlarla yeniden olc.
 - [ ] Tanimli sabit politika karmalarini kesifsel olarak incele; Faz 4b'yi
   acik kalan kabul kosullari degerlendirilmeden kapatma.
 

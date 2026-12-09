@@ -222,3 +222,45 @@ Tohum bazinda eslesmis treatment eksi baseline fis/el farki ve normal
 yaklasimli %95 aralik, aksiyon dagilimlari ve ilk adaptasyon guncellemesi
 oncesi/sonrasi pencereler raporlanacak. Bu betimsel tekrar eski politikanin
 ayni planli A/B kiyaslamasi degildir ve ajan gucu kabul kaniti sayilmaz.
+
+## Duzeltilmis loose-passive tekrar olcumu
+
+Onceden belirtilen 18432 el tamamlandi; ilaveten statik treatment ayni planla
+4608 el tekrarlandi ve her tohum/karmanin aksiyon izi, hedef aksiyon sayimlari
+ve getirisi eslesti. Her kosuda rol/koltuk ve role gore button konumu sayilari
+48'erdi.
+
+| Hedef | Baseline fis/el | Treatment fis/el | Eslesik fark [%95 GA] |
+| --- | ---: | ---: | ---: |
+| Statik heuristic | +0.526 | +0.389 | -0.138 [-0.593, +0.317] |
+| Adaptif heuristic | +3.623 | +2.017 | -1.606 [-3.005, -0.207] |
+
+Iki karma esit agirliklidir; araliklar 12 bagimsiz tohumun eslesik
+ortalamalarindan normal yaklasimla hesaplanir. Bu sonuclar yeni tohumlarla
+random rakibin yerine duzeltilmis profilin konmasini betimler; eski politika
+ile ayni tohumlarda bir A/B farki veya ajan gucu testi degildir.
+
+Statik hedefin bet orani baseline'da %12.0, treatment'ta %23.3; fold orani
+sirasiyla %24.1 ve %19.1'dir. Adaptif hedefte bet %15.5 ve %27.3, fold %13.7
+ve %12.7'dir. Oranlar farkli dagilan oyun durumlarindaki tum kararlara gore
+hesaplandigindan tek basina tepki veya nedensellik kaniti degildir. Sabit
+rakibin statik treatment'taki 24344 kararinin 88'i bet, 285'i raise, 16780'i
+call, 5699'u check ve 1492'si fold'dur.
+
+Adaptif treatment ilk guncelleme oncesinde 192 el, sonrasinda 4416 el
+icerir; sonraki pencerede tuner guncellemesi devam eder. Oncesi dengesiz koltuk
+ornegidir ve iki pencerenin farki ogrenmenin nedensel kaniti degildir.
+Faz 4 guc esikleri uygulanmamis, coklu karsilastirma duzeltmesi yapilmamistir.
+Bu test tohumlari sonuc aciklandiktan sonra yeni bir nihai holdout degildir.
+
+Detayli karma/tohum sonuclari, aksiyon dilimleri, adaptasyon pencereleri ve
+maskelenmis karar ornekleri:
+[tekrar olcum kaniti](../data/ai_testing/fixed_loose_passive_retest_evidence.json).
+Ham dagitim plani ve tum kosular oturum dosyalarindadir. Kaynak commit
+`97335bcb41a0b519f77c2391819c71a85f83f2cc`; takip edilen diff bostu,
+Python 3.13.15, plan SHA-256
+`acf19e6899231b4565bfa1013f3367fcc6acbcbb0bb5b74b7931280668c9c920`.
+Plani yeniden uretmek icin genisletilmis deney komutundaki test tohumlarini
+`(44000..44011)` ile degistirin. Ardindan statik ve adaptif hedeflerin her
+birinde baseline ve `--policy fixed_loose_passive` treatment kosularini ayni
+planla calistirip karsilastirin.
