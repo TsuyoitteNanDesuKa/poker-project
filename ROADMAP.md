@@ -318,7 +318,7 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
 mevcut ajanlarla da erken baslatilabilir. 10 bagimsizdir. Faz 4 performans
 iddialari, 2'deki duzenek ve 5'teki karsilastirma tamamlanmadan kapatilmaz.
 
-### Faz 4b - Sabit strateji rakibine karsi davranis testi (PLANLI)
+### Faz 4b - Sabit strateji rakibine karsi davranis testi (UYGULAMADA)
 
 Ajanlarin kontrollu ve degismeyen strateji profillerine nasil tepki verdigini
 olc. Asagidaki rakipler test duzenegine ozeldir; urun ajan kataloguna
@@ -338,12 +338,26 @@ sabitlenir.
 | Loose-passive / limper | Genis aralikla call/check; bet/raise yalnizca onceden tanimli nadir guclu-el kuraliyla | Pasif genis araliga karsi deger alma ve gereksiz agresyon riski |
 | Yasal rastgele baseline | Her yasal aksiyondan esit veya onceden tanimli sabit olasilikla sec; elden ele ogrenmez | Stratejiye ozel tepkinin genel rastgele davranistan ayrilmasi |
 
-Ilk iterasyonda surekli blöf, calling station, nit/fit-or-fold ve yasal
-rastgele baseline uygulanir; diger profiller sonraki iterasyonlarda eklenir.
+Yedi profilin tumu deney duzeneginde uygulanir; urun ajan kataloguna
+eklenmez. Ilk kesif pilotu surekli bluff, calling station, nit ve yasal
+rastgele baseline ile baslar; diger uc profil sonraki deneylerde kapsanir.
 Mevcut sabit profiller (or. heuristic, tight-passive ve loose-aggressive)
 degismeyen kontrol olarak yeniden kullanilabiliyorsa tekrar implement edilmez.
 Urun ajaninin adaptasyon durumu ayrica degisken olarak test edilir; sabit
 rakibin politikasi deney boyunca degismez.
+
+- [x] Yedi sabit politika, yasal aksiyon ve gizli bilgi kullanmama testleri.
+- [x] Ayni dagitim/rol RNG'leriyle eslesik baseline-treatment kosucusu;
+  hedef aksiyonlarini sokak ve el-gucu kovasina gore raporlama.
+- [x] Koltuk/button dengesi, tekrar uretilebilirlik, kaynak/plani uyumu ve
+  adaptif hedef icin ilk guncelleme oncesi/sonrasi pencereler.
+- [x] Ilk dort profille iki tohumlu kesif pilotu; kucuk orneklem ve
+  normal-yaklasim araliklarinin sinirlari not edildi.
+- [ ] Test split'i ile daha genis dogrulama; bu tamamlanmadan Faz 4b kabul
+  edilmez ve ajan gucu iddiasi uretilmez.
+
+Uygulama, komutlar ve pilot bulgulari:
+[sabit strateji deney kilavuzu](docs/FIXED_STRATEGY_EXPERIMENT.md).
 
 - Ayni onceden uretilmis dagitimlari ve hedef ajanlari her sabit profil ile
   olc; profili olmayan eslesik baseline masasi da bulundur. Bir seferde bir

@@ -155,6 +155,31 @@ def _source() -> dict:
     }
 
 
+def digest(value: object) -> str:
+    """Return a stable digest for a JSON-serializable experiment value."""
+    return _digest(value)
+
+
+def seed_for(*parts: object) -> int:
+    """Derive a deterministic random seed from stable experiment identifiers."""
+    return _seed(*parts)
+
+
+def decode_deal(data: dict) -> Deal:
+    """Decode a deal previously produced by an experiment plan."""
+    return _decode_deal(data)
+
+
+def validate_plan(plan: dict) -> None:
+    """Validate a plan against its deterministic deal and metadata specification."""
+    _validate_plan(plan)
+
+
+def source_metadata() -> dict:
+    """Describe the source revision and working-tree implementation used."""
+    return _source()
+
+
 def run_plan(
     plan: dict,
     split: str,
