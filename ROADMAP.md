@@ -340,7 +340,7 @@ sabitlenir.
 
 Yedi profilin tumu deney duzeneginde uygulanir; urun ajan kataloguna
 eklenmez. Ilk kesif pilotu surekli bluff, calling station, nit ve yasal
-rastgele baseline ile baslar; diger uc profil sonraki deneylerde kapsanir.
+rastgele baseline ile baslatildi; genisletilmis testte yedi profil de kapsandi.
 Mevcut sabit profiller (or. heuristic, tight-passive ve loose-aggressive)
 degismeyen kontrol olarak yeniden kullanilabiliyorsa tekrar implement edilmez.
 Urun ajaninin adaptasyon durumu ayrica degisken olarak test edilir; sabit
@@ -353,8 +353,13 @@ rakibin politikasi deney boyunca degismez.
   adaptif hedef icin ilk guncelleme oncesi/sonrasi pencereler.
 - [x] Ilk dort profille iki tohumlu kesif pilotu; kucuk orneklem ve
   normal-yaklasim araliklarinin sinirlari not edildi.
-- [ ] Test split'i ile daha genis dogrulama; bu tamamlanmadan Faz 4b kabul
-  edilmez ve ajan gucu iddiasi uretilmez.
+- [x] Ayri test split'inde yedi profil icin 12 tohum, iki karma, statik ve
+  adaptif hedefle genisletilmis betimsel olcum.
+- [ ] Loose-passive'in guclu el disindaki agresyonuyla bu bolumdeki sozlesme
+  arasindaki uyumsuzlugu gider; yedi profilin davranis sozlesmeleri icin
+  odakli testleri tamamla ve degisen politikayi yeniden olc.
+- [ ] Tanimli sabit politika karmalarini kesifsel olarak incele; Faz 4b'yi
+  acik kalan kabul kosullari degerlendirilmeden kapatma.
 
 Uygulama, komutlar ve pilot bulgulari:
 [sabit strateji deney kilavuzu](docs/FIXED_STRATEGY_EXPERIMENT.md).

@@ -136,3 +136,73 @@ olcmek degil, sabit rakip karsisindaki davranis ve getiriyi betimlemektir.
 - Kaynak, plan ozeti, denge ve tekrar uretim kontrolleri kaydedilir. Gizli
   dagitim plani repo disinda tutulur; ciktilar gizli rakip kartlari icermez.
   Faz 4 iyilesme esikleri bu farkli rakip karsilastirmasina uygulanmaz.
+
+## Genisletilmis test sonuclari
+
+Onceden sabitlenen 73728 elin tamami tamamlandi; ilave olarak statik baseline
+4608 elle tekrarlandi. Her kosuda rol/koltuk ve role gore button konumu sayilari
+48'erdi; baseline tekrarinda her tohum/karmanin aksiyon izi ve hedef getirisi
+birebir eslesti. `fixed_random` degisiminde her tohum/karmanin hedef aksiyon
+sayimlari ve getirisi baseline ile ayniydi. Iz hash'leri ajan anahtari farki
+yuzunden ayni olmak zorunda degildir.
+
+| Sabit rakip | Statik fark fis/el [%95 GA] | Adaptif fark fis/el [%95 GA] |
+| --- | ---: | ---: |
+| Bluffer | -4.466 [-5.350, -3.583] | -7.140 [-8.664, -5.615] |
+| Calling station | -1.252 [-2.036, -0.467] | -4.308 [-5.575, -3.041] |
+| Nit | -0.561 [-1.066, -0.057] | -1.875 [-3.147, -0.603] |
+| TAG | -1.421 [-2.195, -0.648] | -4.132 [-5.446, -2.819] |
+| LAG | -1.405 [-1.878, -0.933] | -1.774 [-2.989, -0.559] |
+| Loose-passive | -0.895 [-1.579, -0.211] | -2.578 [-3.609, -1.547] |
+| Random | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] |
+
+Statik baseline hedefin ortalama getirisi +0.352 fis/el, adaptif baseline'in
++4.049 fis/eldi; her biri iki karmaya esit agirlik verir. Ayni kararlara
+kosullanmamis hedef aksiyon oranlarinda statik baseline'da fold %25.6 ve bet
+%11.9, bluffer karsisinda fold %27.6 ve bet %9.0, calling station karsisinda
+fold %18.9 ve bet %26.2 gozlemlendi. Adaptif baseline'da fold %11.4 ve bet
+%16.2; bluffer karsisinda %11.9 ve %11.9, calling station karsisinda %8.0 ve
+%31.4 idi. Bunlar tum kararlara gore oranlardir; yasal secenekler ve erisilen
+oyun durumlari gruplar arasinda farkli oldugundan salt strateji degisimi diye
+yorumlanamaz.
+
+Adaptif bluffer kosusunda ilk guncelleme oncesinde 192 el ve fold %26.4,
+sonrasinda 4416 el ve fold %11.5 gozlemlendi. Ilk pencere koltuk/button
+bakimindan dengeli degildir; ikinci pencere boyunca yeni guncellemeler yapilir.
+Bu nedenle iki pencere farki tek basina ogrenmenin veya iyilesmenin nedensel
+kaniti degildir.
+
+Yalnizca bir hedef ajan, iki rakip karmasi ve 12 tohum incelendi; normal
+yaklasimli araliklar ve cok sayida karsilastirma kesin guc/ustunluk iddiasi
+vermez. Test split'i burada aciklandigi icin ileride yapilacak ayarlama veya
+model secimi icin artik bakilmamis nihai holdout sayilmamalidir.
+
+**Sozlesme acigi:** `fixed_loose_passive` uygulamasi zayif ve orta kovalarda da
+sirasiyla %2 ve %8 agresyon denemesi yapar; yol haritasinin yalnizca nadir
+guclu-el agresyonu sozlesmesiyle uyusmaz. Buradaki olcum mevcut uygulamayi
+betimler; politika degistirilirse sonuclar yeni politika icin yeniden
+olculmelidir. Bu uyumsuzluk ve diger davranis sozlesmeleri icin odakli testler
+Faz 4b kapanisindan once ele alinmalidir.
+
+Toplam aksiyon/sokak/el-gucu dagilimlari, karma ve tohum bazli net getiriler,
+adaptasyon pencereleri ve maskelenmis karar ornekleri:
+[test kaniti](../data/ai_testing/fixed_strategy_test_evidence.json).
+Ham dagitim plani ve tum kosu ciktilari oturum dosyalarindadir.
+Kaynak commit `3fc9eb35bf4be7b855831813ad281ffe831fa566`; deney sirasinda
+takip edilen diff bostu. Python 3.13.15, plan SHA-256
+`c002ecaf615b597253a11d2575f831be14930ab66db11e77f6f327b94814cddd`.
+
+Tekrar uretim icin plan:
+
+```powershell
+.\.venv\Scripts\python.exe -m poker.match.experiment plan `
+  --development-seeds 41001 41002 --test-seeds (43000..43011) `
+  --hands 192 --opponents random heuristic tight_passive `
+  --opponents random tight_passive loose_aggressive `
+  --output $env:TEMP\poker-fixed-test-plan.json
+```
+
+Her profil ve hedef modu icin yukaridaki `run` ve `compare` komutlarini bu
+planla ve `--split test` secenegiyle calistirin. Adaptif kipte hem baseline hem
+treatment icin `--adaptive-target` kullanin. Sure olcumleri disindaki sonuclar
+ayni kod surumunde tekrarlanabilir; plan dosyasi gizli dagitimlar icerir.
