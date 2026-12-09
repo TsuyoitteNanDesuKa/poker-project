@@ -209,6 +209,29 @@ planla ve `--split test` secenegiyle calistirin. Adaptif kipte hem baseline hem
 treatment icin `--adaptive-target` kullanin. Sure olcumleri disindaki sonuclar
 ayni kod surumunde tekrarlanabilir; plan dosyasi gizli dagitimlar icerir.
 
+## Coklu sabit rakip kullanimi
+
+Bir treatment'ta birden fazla rakip rolu, `--opponent-policy SLOT POLICY`
+secenegi tekrar edilerek degistirilebilir. Slotlar `0, 1, 2` degerlerini
+alir; ayni slot iki kez verilemez ve bu secenek tekli `--policy` ile
+birlikte kullanilamaz.
+
+```powershell
+.\.venv\Scripts\python.exe -m poker.match.fixed_strategy run `
+  --plan $env:TEMP\poker-fixed-test-plan.json --split test `
+  --target-agent heuristic --label mixed `
+  --opponent-policy 0 fixed_bluffer `
+  --opponent-policy 1 fixed_calling_station `
+  --opponent-policy 2 fixed_nit `
+  --output $env:TEMP\poker-fixed-mixed.json
+```
+
+Baseline yine sabit rakip secenegi olmadan calistirilir ve mevcut `compare`
+komutuyla karsilastirilir. Sonuc her slotun politikasini, aksiyonlarini ve
+sokak/el-gucu dilimlerini ayri, toplam sabit rakip sayimlarini da birlikte
+raporlar. Birden fazla rakip ayni anda degistigi icin elde edilen fark belirli
+bir profile tek basina atfedilemez.
+
 ## Duzeltilmis loose-passive: onceden sabitlenen tekrar olcumu
 
 Eski test tohumlari goruldugu icin yeni test tohumlari `44000..44011`,
@@ -264,3 +287,24 @@ Plani yeniden uretmek icin genisletilmis deney komutundaki test tohumlarini
 `(44000..44011)` ile degistirin. Ardindan statik ve adaptif hedeflerin her
 birinde baseline ve `--policy fixed_loose_passive` treatment kosularini ayni
 planla calistirip karsilastirin.
+
+## Sabit rakip karmalari: onceden sabitlenen kesif tasarimi
+
+- Hedef `heuristic`, statik ve adaptif iki kip; tuner penceresi 8 el. Test
+  tohumlari `45000..45011`, gelistirme tohumlari `41001, 41002`; tohum ve
+  temel rakip karmasi basina 192 el. Onceki test tohumlari kullanilmaz.
+- Temel rakip karmalari onceki deneydeki gibi `random / heuristic /
+  tight_passive` ve `random / tight_passive / loose_aggressive`. Sabit
+  profili olmayan baseline ile iki treatment karsilastirilir:
+  `bluffer / calling station / nit` ve `TAG / LAG / loose-passive`.
+  Her treatment'ta uc rakip rolu de degisir.
+- Her hedef kipi, temel karma ve tohum icin ayni plan, rol bazli RNG ve dengeli
+  koltuk/button/permutasyonlar kullanilir. Toplam 27648 masa eli; bir treatment
+  tekrarlanarak eylem izi ve getiri tekrar uretimi kontrol edilir.
+- Iki karma esit agirlikli, tohum bazinda eslesik treatment-baseline fis/el
+  farklari ve normal yaklasimli %95 aralik raporlanir. Hedefin ve her sabit
+  rakip rolunun genel, sokak ve el-gucu dilimleri, maskelenmis karar ornekleri
+  ve adaptasyon pencereleri de saklanir.
+- Bu kesif, profil bazinda nedensel etki veya ajan gucu kabul testi degildir;
+  ulasilan durumlar ve yasal aksiyonlar degisebilir, coklu karsilastirma
+  duzeltmesi yoktur. Ilk adaptasyon penceresi dengeli pozisyon ornegi degildir.

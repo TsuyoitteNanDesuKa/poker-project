@@ -1,5 +1,8 @@
 import copy
+import json
 import random
+import subprocess
+import sys
 
 import pytest
 
@@ -324,3 +327,102 @@ def test_adaptive_target_reports_pre_update_and_post_update_windows():
             assert adaptation["phases"]["after_first_update"]["hands"] == 88
     assert report["target_adaptation_without_policy"]["phases"]["pre_update"]["hands"] == 16
     assert report["target_adaptation_with_policy"]["phases"]["after_first_update"]["hands"] == 176
+
+
+def test_multiple_fixed_opponents_are_paired_and_reported_by_slot():
+    plan = create_plan(
+        [7001, 7002], [8001, 8002], 96, [["random", "heuristic", "tight_passive"]]
+    )
+    policies = {0: "fixed_bluffer", 2: "fixed_calling_station"}
+    baseline = run_fixed_strategy(plan, "development", "heuristic", None, "base")
+    treatment = run_fixed_strategy(
+        plan, "development", "heuristic", None, "mixed", opponent_policies=policies
+    )
+    repeated = run_fixed_strategy(
+        plan, "development", "heuristic", None, "repeat", opponent_policies=policies
+    )
+    report = compare_fixed_strategy(baseline, treatment)
+
+    assert report["fixed_policies"] == {"0": "fixed_bluffer", "2": "fixed_calling_station"}
+    assert set(report["fixed_opponents"]) == {"0", "2"}
+    bluffer = report["fixed_opponents"]["0"]
+    station = report["fixed_opponents"]["2"]
+    assert bluffer["policy"] == "fixed_bluffer"
+    assert station["policy"] == "fixed_calling_station"
+    assert set(bluffer["action_counts"]) <= {"bet", "raise", "call", "check"}
+    assert set(station["action_counts"]) <= {"call", "check"}
+    for profile in (bluffer, station):
+        total = sum(profile["action_counts"].values())
+        assert total > 0
+        assert sum(sum(x.values()) for x in profile["action_by_street"].values()) == total
+        assert sum(sum(x.values()) for x in profile["action_by_strength"].values()) == total
+    assert sum(report["fixed_opponent_action_counts"].values()) == sum(
+        sum(profile["action_counts"].values()) for profile in (bluffer, station)
+    )
+    for run, repeat in zip(treatment["runs"], repeated["runs"], strict=True):
+        assert run["trace_sha256"] == repeat["trace_sha256"]
+        assert run["role_seat_counts"] == [[24] * 4] * 4
+        assert run["role_button_counts"] == [[24] * 4] * 4
+
+
+@pytest.mark.parametrize(
+    ("policy", "policies", "message"),
+    [
+        ("fixed_bluffer", {1: "fixed_nit"}, "cannot be combined"),
+        (None, {}, "must not be empty"),
+        (None, {3: "fixed_nit"}, "fixed opponent slot"),
+        (None, {True: "fixed_nit"}, "fixed opponent slot"),
+        (None, {0: "not_a_policy"}, "unsupported fixed strategy"),
+    ],
+)
+def test_multiple_fixed_opponent_validation(policy, policies, message):
+    plan = create_plan([7001, 7002], [8001, 8002], 96, [["random", "heuristic", "tight_passive"]])
+    with pytest.raises(ValueError, match=message):
+        run_fixed_strategy(
+            plan, "development", "heuristic", policy, "invalid", opponent_policies=policies
+        )
+
+
+def test_multiple_fixed_opponents_reject_single_policy_slot():
+    plan = create_plan([7001, 7002], [8001, 8002], 96, [["random", "heuristic", "tight_passive"]])
+    with pytest.raises(ValueError, match="opponent_slot applies only"):
+        run_fixed_strategy(
+            plan, "development", "heuristic", None, "invalid", opponent_slot=1,
+            opponent_policies={0: "fixed_nit"},
+        )
+
+
+def test_comparison_supports_legacy_single_opponent_results():
+    plan = create_plan([7001, 7002], [8001, 8002], 96, [["random", "heuristic", "tight_passive"]])
+    baseline = run_fixed_strategy(plan, "development", "heuristic", None, "base")
+    treatment = run_fixed_strategy(plan, "development", "heuristic", "fixed_nit", "nit")
+    for result in (baseline, treatment):
+        del result["fixed_policies"]
+        for row in result["runs"]:
+            del row["fixed_opponents"]
+    report = compare_fixed_strategy(baseline, treatment)
+    assert report["fixed_strategy"] == "fixed_nit"
+    assert report["fixed_policies"] == {"0": "fixed_nit"}
+    assert "fixed_opponents" not in report
+
+
+def test_multiple_fixed_opponents_cli_and_duplicate_slot(tmp_path):
+    plan = create_plan([7001, 7002], [8001, 8002], 96, [["random", "heuristic", "tight_passive"]])
+    plan_path = tmp_path / "plan.json"
+    output = tmp_path / "result.json"
+    plan_path.write_text(json.dumps(plan), encoding="utf-8")
+    command = [
+        sys.executable, "-m", "poker.match.fixed_strategy", "run",
+        "--plan", str(plan_path), "--split", "development", "--target-agent", "heuristic",
+        "--label", "mixed", "--opponent-policy", "0", "fixed_bluffer",
+        "--opponent-policy", "2", "fixed_calling_station", "--output", str(output),
+    ]
+    subprocess.run(command, check=True, capture_output=True, text=True)
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert result["fixed_policies"] == {"0": "fixed_bluffer", "2": "fixed_calling_station"}
+    duplicate = subprocess.run(
+        command + ["--opponent-policy", "0", "fixed_nit"],
+        capture_output=True, text=True,
+    )
+    assert duplicate.returncode != 0
+    assert "duplicate fixed opponent slot" in duplicate.stderr
