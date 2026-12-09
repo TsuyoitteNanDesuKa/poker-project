@@ -358,8 +358,11 @@ rakibin politikasi deney boyunca degismez.
 - [x] Loose-passive'in guclu el disindaki agresyonuyla sozlesme arasindaki
   uyumsuzlugu gider; yedi profilin davranis sozlesmelerini odakli testlerle
   dogrula ve degisen politikayi yeni tohumlarla yeniden olc.
-- [ ] Tanimli sabit politika karmalarini kesifsel olarak incele; Faz 4b'yi
-  acik kalan kabul kosullari degerlendirilmeden kapatma.
+- [x] Tanimli iki sabit politika karmasini eslesik baseline ile kesifsel
+  incele; uc rakibin birlikte degismesi nedeniyle bireysel etki iddia etme.
+- [ ] Yedi profilin tumu icin rakip el-gucu dilimleri dahil kabul kanitini
+  gozden gecir; onceki tekli `fixed_random` olcumunde bu dilim kaydedilmedi.
+  Faz 4b'yi acik kalan kabul kosullari degerlendirilmeden kapatma.
 
 Uygulama, komutlar ve pilot bulgulari:
 [sabit strateji deney kilavuzu](docs/FIXED_STRATEGY_EXPERIMENT.md).

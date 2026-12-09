@@ -308,3 +308,53 @@ planla calistirip karsilastirin.
 - Bu kesif, profil bazinda nedensel etki veya ajan gucu kabul testi degildir;
   ulasilan durumlar ve yasal aksiyonlar degisebilir, coklu karsilastirma
   duzeltmesi yoktur. Ilk adaptasyon penceresi dengeli pozisyon ornegi degildir.
+
+## Sabit rakip karmalari: kesif sonuclari
+
+Onceden belirtilen 27648 el tamamlandi. Ek olarak statik `bluffer / calling
+station / nit` treatment'i 4608 elle tekrarlandi; her tohum/karmada iz, getiri
+ve slot bazli aksiyon sayimlari ayniydi. Her kosuda rol/koltuk ve role gore
+button konumu sayilari 48'erdi.
+
+| Sabit rakip karmasi | Hedef | Baseline fis/el | Treatment fis/el | Fark [%95 GA] |
+| --- | --- | ---: | ---: | ---: |
+| Bluffer / calling station / nit | Statik | +0.424 | -1.810 | -2.234 [-3.546, -0.922] |
+| TAG / LAG / loose-passive | Statik | +0.424 | -0.792 | -1.217 [-2.141, -0.292] |
+| Bluffer / calling station / nit | Adaptif | +4.346 | -1.198 | -5.543 [-7.503, -3.584] |
+| TAG / LAG / loose-passive | Adaptif | +4.346 | +0.069 | -4.277 [-5.985, -2.569] |
+
+Fark treatment eksi baseline'dir. Iki temel karma esit agirlikla ayni tohum
+icinde ortalanir; belirsizlik 12 tohum uzerinden normal yaklasimla hesaplanir.
+Statik bluffer karmasinda fark birinci temel karmada -3.782, ikincide -0.686;
+statik TAG karmasinda sirasiyla -2.479 ve +0.046 fis/eldi. Temel karmalarin
+tum rakipleri degistiginden bu farklar tek bir sabit rakibin etkisi olarak
+yorumlanamaz.
+
+Hedef kararlarinin genel dagiliminda statik baseline bet %12.3, fold %24.4;
+bluffer karmasi bet %8.1, fold %23.5; TAG karmasi bet %22.8, fold %19.6'dir.
+Adaptif baseline bet %16.9, fold %11.0; bluffer karmasi bet %10.8, fold %14.3;
+TAG karmasi bet %26.5, fold %12.5'tir. Bunlar degisen yasal secenekler ve oyun
+durumlari uzerinden hesaplanan betimsel oranlardir; tek basina uyum veya hata
+kaniti degildir.
+
+Statik bluffer karmasinda calling station 27063 call ve 6474 check yapti;
+nit 4598 fold, 516 raise, 246 call, 157 check ve 15 bet yapti. Diger profiller
+ve adaptif kosullar dahil slot bazli toplam, sokak ve el-gucu dilimleri kanit
+dosyasindadir. Adaptif treatment'larda ilk guncelleme oncesi 192, sonrasi
+4416 el bulunur; ilk pencere dengeli koltuk ornegi degildir ve sonrasi
+boyunca tuner degismeye devam eder.
+
+Sonuclar bir hedef ajan, iki temel karma ve iki sabit rakip karmasiyla
+sinirlidir. Normal yaklasim ve coklu karsilastirmalar nedeniyle araliklar
+genellenebilir guc veya bireysel profil etkisi kaniti sayilmaz. Bu tohumlar
+artik bakilmamis nihai holdout degildir.
+
+Tohum bazli getiriler, denge sayimlari, aksiyon dilimleri ve maskelenmis karar
+ornekleri: [karma deney kaniti](../data/ai_testing/fixed_strategy_mixed_evidence.json).
+Ham dagitim plani ve tum kosular oturum dosyalarindadir. Kaynak commit
+`b1dd8455030709a95094f53b33323a246d44c164`; takip edilen diff bostu,
+Python 3.13.15, plan SHA-256
+`76b15af8af4a250119bbc931310c161804b4d0cb971cbac7d73493080bc34f01`.
+Yukaridaki iki temel karmali plan komutunda test tohumlarini `(45000..45011)`
+olarak degistirip her iki hedef kipinde baseline ve iki treatment'i bu planla
+yeniden calistirin; sabit rakip slotlari bu bolumdeki tasarimla aynidir.
