@@ -360,9 +360,10 @@ rakibin politikasi deney boyunca degismez.
   dogrula ve degisen politikayi yeni tohumlarla yeniden olc.
 - [x] Tanimli iki sabit politika karmasini eslesik baseline ile kesifsel
   incele; uc rakibin birlikte degismesi nedeniyle bireysel etki iddia etme.
+- [x] Onceki tekli `fixed_random` olcumunde eksik rakip el-gucu dilimini,
+  orijinal izlerle eslesen tekrar kosularindan olustur ve kaydet.
 - [ ] Yedi profilin tumu icin rakip el-gucu dilimleri dahil kabul kanitini
-  gozden gecir; onceki tekli `fixed_random` olcumunde bu dilim kaydedilmedi.
-  Faz 4b'yi acik kalan kabul kosullari degerlendirilmeden kapatma.
+  gozden gecir; Faz 4b'yi acik kalan kabul kosullari degerlendirilmeden kapatma.
 
 Uygulama, komutlar ve pilot bulgulari:
 [sabit strateji deney kilavuzu](docs/FIXED_STRATEGY_EXPERIMENT.md).

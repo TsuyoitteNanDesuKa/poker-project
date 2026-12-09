@@ -358,3 +358,41 @@ Python 3.13.15, plan SHA-256
 Yukaridaki iki temel karmali plan komutunda test tohumlarini `(45000..45011)`
 olarak degistirip her iki hedef kipinde baseline ve iki treatment'i bu planla
 yeniden calistirin; sabit rakip slotlari bu bolumdeki tasarimla aynidir.
+
+## Fixed-random rakibin el-gucu dilimi
+
+Eski genisletilmis test kaydi hedefin el-gucu dilimini iceriyordu; ancak
+`fixed_random` rakibin el-gucu dilimi kaydedilmemisti. Bu dilim, orijinal
+`43000..43011` planinin ayni dagitimlariyla, guncel gozlemleyici kullanilarak
+yeniden olusturuldu. Statik/adaptif baseline ve treatment icin toplam 96
+tohum/temel karma aksiyon izi ve hedef getirisi orijinal kayitlarla birebir
+eslesti; toplam 18432 el yeniden oynandi.
+
+| Hedef | Rakibin guc kovasi | Fold | Check | Call | Bet | Raise |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Statik | Dusuk | 239 | 11 | 231 | 4 | 169 |
+| Statik | Orta | 3226 | 944 | 3185 | 860 | 2589 |
+| Statik | Yuksek | 283 | 42 | 261 | 59 | 210 |
+| Adaptif | Dusuk | 251 | 6 | 248 | 4 | 171 |
+| Adaptif | Orta | 3481 | 856 | 3401 | 785 | 2639 |
+| Adaptif | Yuksek | 292 | 47 | 284 | 58 | 218 |
+
+Guc kovasi, rakibin yalnizca kendi kartlari ve gorunur board'u uzerinden
+heuristic olcegiyle belirlenir. Bu olcek rastgele ajanin karar girdisi degil,
+olcum amacli bir dilimdir. Sayimlar karar bazindadir; her kovada ulasilan
+durumlar ve yasal aksiyonlar farkli oldugundan bunlar esit aksiyon yuzdeleri
+beklentisiyle veya el gucune duyarli strateji kaniti olarak yorumlanmaz.
+Yasal aksiyonlardan uniform secim sozlesmesi ayrica odakli testle dogrulanir.
+
+Eslesik getiri farki iki kipte de tum tohumlarda sifirdir: orijinal baseline
+rakibi de ayni role/ele bagli RNG ile uniform yasal secim yapan `random`
+ajanidir. Bu, bagimsiz stratejiler arasi esdegerlik veya guc kaniti degil,
+eslestirme kontroludur. Onceki test tohumlari zaten gorulmustur; bu islem yeni
+bir holdout degerlendirmesi degildir.
+
+Tohum/temel karma bazli eski ve yeni iz ozetleri, denge sayimlari ve eksik
+dilim: [fixed-random kaniti](../data/ai_testing/fixed_random_strength_reconstruction.json).
+Orijinal kaynak commit `3fc9eb35bf4be7b855831813ad281ffe831fa566`, yeniden
+olusturma kaynak commit `478f08f3a5d6deda056928cd6079ab5480b682e8`; iki
+kosuda da takip edilen diff bostu. Orijinal plan SHA-256
+`c002ecaf615b597253a11d2575f831be14930ab66db11e77f6f327b94814cddd`.
