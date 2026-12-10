@@ -69,7 +69,11 @@ results, development results, drift screening, and reward-risk limitations
 are recorded in the
 [robustness and drift report](AI_ROBUSTNESS_DRIFT.md). This sample is far
 below the roadmap acceptance design, so it is insufficient for a strength
-conclusion and does not establish an improvement.
+conclusion and does not establish an improvement. A larger independent
+50-seed, 1,056-hand-per-seed comparison found the tree below its teacher in
+the tested mixes; see the report's
+[expanded held-out comparison](AI_ROBUSTNESS_DRIFT.md#expanded-held-out-strength-comparison).
+It remains exploratory rather than same-agent version acceptance.
 
 ## Session persistence and rollback
 

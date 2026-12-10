@@ -278,7 +278,10 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    test edilir. Onceki 50 tohumlu olcumu sinirlariyla tarihsel baseline say.
    Kanit: [eslesmis deney testleri](tests/test_experiment.py) ve
    [deney kullanimi](README.md#eslesmis-holdem-deney-duzenegi). Gercek ajan
-   iyilesme olcumu Faz 4'te halen aciktir.
+   iyilesme olcumu Faz 4'te halen aciktir. 50 tohum x 1056 ellik
+   [supervised-tree / heuristic karsilastirmasi](docs/AI_ROBUSTNESS_DRIFT.md#expanded-held-out-strength-comparison)
+   orneklem tabanini karsilar; farkli ajan anahtarlari nedeniyle Faz 4 kabul
+   olcumu degildir.
 3. [x] **Adaptif ajan testleri** (4.1.1, 4.1.3): Ayni baslangic durumu ve
    kontrollu rakip davranisiyla ogrenme penceresi, parametre sinirlari, rakip
    degisimi, ogrenmenin devam etmesi ve kayit/yukleme sonrasi deterministik

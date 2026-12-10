@@ -81,10 +81,58 @@ interval is a normal approximation over only two seed-level paired means; the
 sample is far below the required 50 seeds and 1,000 hands per seed. The
 opponent-mix variation also shows why aggregate reward alone is insufficient.
 These results are exploratory and do not establish improvement, regression,
-or reliable adaptation.
+or reliable adaptation. The expanded evaluation below supersedes this pilot
+for sample size, but does not turn a cross-agent comparison into version
+acceptance.
 
 The reproducible outputs and deal-seed lists are in
 [`supervised_tree_match_pilot.json`](../data/ai_testing/supervised_tree_match_pilot.json).
-Any future strength claim must use the roadmap's larger independent test
-design, report per-mix uncertainty, and review outliers rather than selecting
-only favorable reward outcomes.
+
+## Expanded held-out strength comparison
+
+The frozen `supervised_tree` model was compared with its `heuristic` teacher
+using 50 independent test seeds (82000-82049), 1,056 hands per seed, and the
+same three opponent mixes listed above. Two separate development seeds
+(81000-81001) were run first; the model was not tuned from those or the held-out
+results. The generated plan used pre-recorded deals; both agents were reset for
+each seed/mix and role, seat, and button counts were validated. This is 150
+seed/mix runs and 158,400 table hands per agent.
+
+The test ran on Python 3.13.15 / Windows 11 at source commit
+`8ec2f32ee680f4ff5580c8ecfe4ceb9b74b790cd`. The packaged tree model SHA-256 is
+`5eb36c4a1fbde073bbfbac407082ae492d583dfeb0493614878a5371f1edbf1f`.
+`heuristic` used its supported online tuner with an 8-hand window; the
+supervised tree is fixed and has no tuner. Consequently this measures the two
+available agent types as configured, not an isolated model change or equal
+adaptation capability.
+
+Candidate-minus-teacher net chips per hand (95% CIs use 50 paired seed means):
+
+| Opponent mix | Heuristic | Supervised tree | Difference |
+| --- | ---: | ---: | ---: |
+| heuristic / random / tight-passive | +4.163 | -1.289 | -5.452 [-6.884, -4.019] |
+| loose-aggressive / random / heuristic | +1.428 | -2.331 | -3.759 [-5.010, -2.508] |
+| opponent-model / tight-passive / random | +2.032 | -1.674 | -3.706 [-5.149, -2.263] |
+| Equal-weighted overall | +2.541 | -1.765 | -4.305 [-5.008, -3.603] |
+
+The overall paired difference was negative for all 50 seeds; per-mix it was
+negative in 41/50, 40/50, and 36/50 seeds respectively. No observations were
+removed. The overall extremes were seed 82016 (-8.790 chips/hand) and seed
+82007 (-0.229); neither exceeded three standard deviations from the overall
+mean. The means are conditional on these opponent mixes and are not an
+estimate of universal agent strength.
+
+**Interpretation:** the supervised tree underperformed its teacher in these
+conditions and should not be promoted as a stronger strategy. The harness
+correctly reports `insufficient` for roadmap acceptance because the agent keys
+differ, despite satisfying the 50-seed and 1,000-hand sample floors. The
+mean decision times were 0.062 ms for the heuristic and 0.247 ms for the tree;
+the median per-seed p95 values were 0.147 and 0.547 ms respectively. Total
+wall-clock time was 478.4 seconds for the heuristic and 537.0 seconds for the
+tree. These observations are not a latency acceptance result.
+
+The full per-seed runs and paired comparison are
+[`baseline`](../data/ai_testing/supervised_tree_strength_heuristic_baseline.json),
+[`candidate`](../data/ai_testing/supervised_tree_strength_candidate.json), and
+[`comparison`](../data/ai_testing/supervised_tree_strength_comparison.json).
+The plan containing private deals remains outside the repository.
