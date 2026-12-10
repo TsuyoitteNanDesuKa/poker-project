@@ -367,7 +367,7 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
 mevcut ajanlarla da erken baslatilabilir. 10 bagimsizdir. Faz 4 performans
 iddialari, 2'deki duzenek ve 5'teki karsilastirma tamamlanmadan kapatilmaz.
 
-### Faz 4b - Sabit strateji rakibine karsi davranis testi (UYGULAMADA)
+### Faz 4b - Sabit strateji rakibine karsi davranis testi (TAMAMLANDI)
 
 Ajanlarin kontrollu ve degismeyen strateji profillerine nasil tepki verdigini
 olc. Asagidaki rakipler test duzenegine ozeldir; urun ajan kataloguna
@@ -411,8 +411,8 @@ rakibin politikasi deney boyunca degismez.
   incele; uc rakibin birlikte degismesi nedeniyle bireysel etki iddia etme.
 - [x] Onceki tekli `fixed_random` olcumunde eksik rakip el-gucu dilimini,
   orijinal izlerle eslesen tekrar kosularindan olustur ve kaydet.
-- [ ] Yedi profilin tumu icin rakip el-gucu dilimleri dahil kabul kanitini
-  gozden gecir; Faz 4b'yi acik kalan kabul kosullari degerlendirilmeden kapatma.
+- [x] Yedi profilin tumu icin rakip el-gucu dilimleri dahil kabul kanitini
+  gozden gecir; karar ve kapsam sinirlarini raporla.
 
 Uygulama, komutlar ve pilot bulgulari:
 [sabit strateji deney kilavuzu](docs/FIXED_STRATEGY_EXPERIMENT.md).
@@ -431,6 +431,10 @@ Uygulama, komutlar ve pilot bulgulari:
   senaryolar tekrarlanabilir ve koltuk/button dengelidir; sabit rakipli ve
   eslesik baseline sonuclari ile tohum bazli belirsizlik raporlanir. Farkli
   davranis tek basina iyilesme veya hata sayilmaz.
+
+Kabul gozden gecirmesi tamamlandi; [yedi profil kaniti ve sinirlari](docs/FIXED_STRATEGY_EXPERIMENT.md#yedi-profil-kabul-kaniti-son-gozden-gecirme)
+kaydedildi. Bu Faz 4b'nin davranis testi kabuludur; Faz 4 ajan gucu/iyilesme
+kabul olcumu ayri ve acik kalir.
 
 ### Faz 5 - Ileri AI (ARASTIRMA)
 - [ ] Kart soyutlama + CFR (Hold'em icin; yuksek hesaplama ve dogrulama maliyeti)

@@ -396,3 +396,48 @@ Orijinal kaynak commit `3fc9eb35bf4be7b855831813ad281ffe831fa566`, yeniden
 olusturma kaynak commit `478f08f3a5d6deda056928cd6079ab5480b682e8`; iki
 kosuda da takip edilen diff bostu. Orijinal plan SHA-256
 `c002ecaf615b597253a11d2575f831be14930ab66db11e77f6f327b94814cddd`.
+
+## Yedi profil kabul kaniti: son gozden gecirme
+
+Iki hedef kipinde de her profil icin legal aksiyon sozlesmesi testi, 12 tohumlu
+tek-profil eslesik baseline raporu, maskelenmis iki hedef-karar ornegi ve
+tohum bazli net fis farki/%95 GA bulunuyor. Rakiplerin kendi aksiyonlarini
+sokak ve guc kovasina ayiran karmali masa kaniti da tamamlandi. Asagidaki
+kovalar, her kipte iki karmadaki 24 tohum/karma kosusundan toplanan rakip
+karar adetleridir (low / medium / high):
+
+| Profil | Statik low / medium / high | Adaptif low / medium / high |
+| --- | ---: | ---: |
+| Bluffer | 685 / 22881 / 2262 | 733 / 26004 / 2517 |
+| Calling station | 959 / 29744 / 2834 | 989 / 32146 / 3009 |
+| Nit | 440 / 4315 / 777 | 440 / 4311 / 762 |
+| TAG | 491 / 24034 / 2777 | 493 / 25508 / 2846 |
+| LAG | 614 / 18699 / 2054 | 636 / 19832 / 2106 |
+| Loose-passive | 766 / 22021 / 2412 | 810 / 22816 / 2447 |
+| Random | 654 / 10804 / 855 | 680 / 11162 / 899 |
+
+Tum profillerde uc guc kovasi ve dort sokagin sayimlari var; sokak ve guc
+dilimlerinin toplami ayni aksiyon adedine esit. `fixed_random` satirlari
+orijinal tohum/aksiyon izleri birebir dogrulanan yeniden olcumden gelir;
+diger profillerin kovaya gore sayimlari, uc sabit rakibin birlikte
+degistirildigi iki karmali deneylerden gelir. Bu son sayimlar aksiyon
+sozlesmesi kapsami icin kanittir; karmadaki diger rakiplerden bagimsiz,
+tek-profil nedensel etkisi olarak kullanilamaz.
+
+Tek-profil raporlari karar orneklerini hedef ajanin bakisindan verir ve
+rakiplerin kapali kartlarini maskeler. Sabit rakibin kendi durum/aksiyon
+ornegi rapor artifact'lerinde ayri kaydedilmemistir; profilin karar
+sinirlari ve olasiliklari odakli testlerde dogrudan dogrulanir. Bu sinir,
+gizli bilgi veya Faz 4b kabul olcumunu etkilemiyor.
+
+**Karar:** Faz 4b davranis testi kabul kosullari karsilanmistir: yasal davranis
+testleri, tekrarlanabilirlik/koltuk-button dengesi, tohum bazli eslesik rapor,
+sokak/guc dilimleri ve maskelenmis hedef karar ornekleri mevcut. Bu, sabit
+ajanlarin gucunu veya genel performans iyilesmesini kanitlamaz. Sayilar
+betimseldir; coklu karsilastirma duzeltmesi yoktur ve Faz 4'teki 50 tohum x
+1000 el guc kabulunun yerine gecmez.
+
+Dayanaklar: [tek-profil test kaniti](../data/ai_testing/fixed_strategy_test_evidence.json),
+[karma masa kaniti](../data/ai_testing/fixed_strategy_mixed_evidence.json),
+[random profilinin iz-eslemeli kaniti](../data/ai_testing/fixed_random_strength_reconstruction.json),
+[davranis testleri](../tests/test_fixed_strategy.py).
