@@ -1,0 +1,118 @@
+{
+  "baseline": "heuristic-baseline-dev",
+  "candidate": "heuristic-postflop-equity-16-dev",
+  "baseline_mcts_rollout": "random",
+  "candidate_mcts_rollout": "random",
+  "baseline_heuristic_call_equity_samples": 0,
+  "candidate_heuristic_call_equity_samples": 16,
+  "split": "development",
+  "seeds": [
+    83000,
+    83001
+  ],
+  "hands": 1056,
+  "baseline_source": {
+    "commit": "30f963495a8de6ac56e3a28e9cd50bec6d246d59",
+    "diff_sha256": "1e8b454caffd174c706eee20171767ded42fd5cbdc45faeff39ff9711c63563a",
+    "python_source_sha256": "2e3476d53e512fb402a40e7c69dbc995328f15c6d0da66b259aa3fdca6b17591"
+  },
+  "candidate_source": {
+    "commit": "30f963495a8de6ac56e3a28e9cd50bec6d246d59",
+    "diff_sha256": "1e8b454caffd174c706eee20171767ded42fd5cbdc45faeff39ff9711c63563a",
+    "python_source_sha256": "2e3476d53e512fb402a40e7c69dbc995328f15c6d0da66b259aa3fdca6b17591"
+  },
+  "confidence_method": "normal approximation on paired seed means",
+  "overall": {
+    "mean_difference": 0.7495528198653205,
+    "variance": 0.3566231806902676,
+    "ci95": [
+      -0.07808033048772778,
+      1.5771859702183688
+    ],
+    "paired_differences": [
+      0.3272832491582498,
+      1.1718223905723912
+    ]
+  },
+  "mixes": [
+    {
+      "opponents": [
+        "heuristic",
+        "random",
+        "tight_passive"
+      ],
+      "mean_difference": -6.383996212121211,
+      "variance": 9.862519011134065,
+      "ci95": [
+        -10.736378355820477,
+        -2.031614068421944
+      ],
+      "paired_differences": [
+        -8.60464015151515,
+        -4.1633522727272725
+      ]
+    },
+    {
+      "opponents": [
+        "loose_aggressive",
+        "random",
+        "heuristic"
+      ],
+      "mean_difference": 8.026672979797981,
+      "variance": 0.017637360425594495,
+      "ci95": [
+        7.842617018497265,
+        8.210728941098697
+      ],
+      "paired_differences": [
+        7.932765151515152,
+        8.12058080808081
+      ]
+    },
+    {
+      "opponents": [
+        "opponent_model",
+        "tight_passive",
+        "random"
+      ],
+      "mean_difference": 0.605981691919192,
+      "variance": 2.1955310209297845,
+      "ci95": [
+        -1.447556962021646,
+        2.65952034586003
+      ],
+      "paired_differences": [
+        1.6537247474747476,
+        -0.44176136363636365
+      ]
+    }
+  ],
+  "baseline_cost": {
+    "total_elapsed_seconds": 19.921832499996526,
+    "decisions": 23475,
+    "mean_decision_ms": 0.06846285827187137,
+    "median_seed_p95_decision_ms": 0.16459999460494146
+  },
+  "candidate_cost": {
+    "total_elapsed_seconds": 59.80214599998726,
+    "decisions": 27018,
+    "mean_decision_ms": 1.3511434414533652,
+    "median_seed_p95_decision_ms": 9.956349989806768
+  },
+  "acceptance": "insufficient",
+  "acceptance_requirements": {
+    "test_split": false,
+    "at_least_50_seeds": false,
+    "at_least_1000_hands": true,
+    "same_agent_key": true
+  },
+  "limitations": [
+    "Confidence intervals are unadjusted for multiple opponent mixes.",
+    "Equal seeds do not imply identical actions or learning trajectories.",
+    "Attribution to the target agent assumes other source changes are controlled.",
+    "Normal intervals are approximate, especially with few seeds.",
+    "The fixed balanced schedule does not eliminate time-order effects.",
+    "Different agent types are exploratory comparisons, not version acceptance.",
+    "Decision timings are wall-clock observations and may vary between runs."
+  ]
+}

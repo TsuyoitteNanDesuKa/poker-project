@@ -320,6 +320,27 @@ def test_heuristic_call_equity_filter_configures_only_target(monkeypatch):
             heuristic_call_equity_samples=1,
         )
 
+def test_heuristic_call_equity_filter_replays_as_target_configuration(plan):
+    baseline = experiment.run_plan(
+        plan,
+        "development",
+        "heuristic",
+        "baseline",
+        capture_decisions=4,
+    )
+    before = experiment.replay_decisions(baseline, "heuristic", "baseline")
+    after = experiment.replay_decisions(
+        baseline,
+        "heuristic",
+        "filtered",
+        heuristic_call_equity_samples=1,
+    )
+    report = experiment.compare_decisions(before, after)
+    assert before["heuristic_call_equity_samples"] == 0
+    assert after["heuristic_call_equity_samples"] == 1
+    assert report["baseline_heuristic_call_equity_samples"] == 0
+    assert report["candidate_heuristic_call_equity_samples"] == 1
+
 
 @pytest.mark.parametrize(
     "development,test,hands,opponents",

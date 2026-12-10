@@ -281,7 +281,10 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    iyilesme olcumu Faz 4'te halen aciktir. 50 tohum x 1056 ellik
    [supervised-tree / heuristic karsilastirmasi](docs/AI_ROBUSTNESS_DRIFT.md#expanded-held-out-strength-comparison)
    orneklem tabanini karsilar; farkli ajan anahtarlari nedeniyle Faz 4 kabul
-   olcumu degildir.
+   olcumu degildir. Ayni anahtardaki postflop equity-call adayi 50 x 1056
+   testte [kabul esiklerini karsilamadi](docs/AI_ROBUSTNESS_DRIFT.md#same-agent-heuristic-postflop-equity-call-filter);
+   varsayilan davranis kapali kalir, yeni aday gelistirme split'inde secilip
+   kullanilmamis test tohumlariyla yeniden degerlendirilmelidir.
 3. [x] **Adaptif ajan testleri** (4.1.1, 4.1.3): Ayni baslangic durumu ve
    kontrollu rakip davranisiyla ogrenme penceresi, parametre sinirlari, rakip
    degisimi, ogrenmenin devam etmesi ve kayit/yukleme sonrasi deterministik

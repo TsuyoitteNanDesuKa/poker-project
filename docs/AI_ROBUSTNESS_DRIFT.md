@@ -136,3 +136,54 @@ The full per-seed runs and paired comparison are
 [`candidate`](../data/ai_testing/supervised_tree_strength_candidate.json), and
 [`comparison`](../data/ai_testing/supervised_tree_strength_comparison.json).
 The plan containing private deals remains outside the repository.
+
+## Same-agent heuristic: postflop equity call filter
+
+The candidate prevents a `heuristic` target from calling postflop when a
+16-sample Monte Carlo equity estimate is no greater than the current pot odds,
+but only when its regular profile already selected call. The default sample
+count remains zero. Heuristic opponents in the table keep the default
+behavior, so only the target treatment changes. A preliminary 60-sample,
+all-street development variant had a negative mean on two seeds and was costly;
+it was narrowed to postflop and 16 samples before the held-out run.
+
+The frozen candidate and baseline used the same `heuristic` agent key, source
+commit `a8285bfeabfac2c5c5a63b23c80de4bf3b3f157f`, plan, adaptation window,
+and RNG/deal setup. Development used seeds 83000-83001; the independent test
+used seeds 84000-84049 with 1,056 hands per seed. Each variant completed 150
+seed/mix runs (158,400 table hands). The two-seed development estimate was
+inconclusive overall (+0.750 chips/hand; 95% CI [-0.078, 1.577]) and varied by
+opponent mix; it was not treated as acceptance evidence.
+
+Candidate-minus-baseline net chips per hand (95% CIs use 50 paired seed means):
+
+| Opponent mix | Baseline | Candidate | Difference |
+| --- | ---: | ---: | ---: |
+| heuristic / random / tight-passive | +2.506 | +2.505 | -0.001 [-1.335, 1.334] |
+| loose-aggressive / random / heuristic | +2.004 | +0.465 | -1.539 [-3.044, -0.034] |
+| opponent-model / tight-passive / random | +3.619 | +0.722 | -2.897 [-4.270, -1.524] |
+| Equal-weighted overall | +2.710 | +1.231 | -1.479 [-2.189, -0.769] |
+
+The paired difference was negative for 35/50 equal-weighted seed means; no
+observations were removed, and none was more than three standard deviations
+from the overall mean. The harness reports **`fail`**: all design eligibility
+checks passed (test split, 50 seeds, 1,000+ hands, same agent key), but the
+overall effect is below the +0.05 threshold, its CI is below zero, and two
+opponent-mix CI lower bounds are below the -0.05 regression guard.
+
+The candidate also cost more: total wall-clock 1,265 s vs 571 s; mean decision
+time 1.189 ms vs 0.073 ms; median per-seed p95 8.469 ms vs 0.158 ms. These are
+environment-specific observations, not a latency test, but strengthen the
+decision not to enable the filter by default. Keep the candidate opt-in; do
+not tune it using these test seeds. Any follow-up candidate needs development
+work and a fresh independent test split.
+
+The development and test run artifacts, with no captured private-card
+scenarios, are
+[development baseline](../data/ai_testing/heuristic_call_equity_dev_baseline.json),
+[development candidate](../data/ai_testing/heuristic_call_equity_dev_candidate.json),
+[development comparison](../data/ai_testing/heuristic_call_equity_dev_comparison.json),
+[test baseline](../data/ai_testing/heuristic_call_equity_test_baseline.json),
+[test candidate](../data/ai_testing/heuristic_call_equity_test_candidate.json), and
+[test comparison](../data/ai_testing/heuristic_call_equity_test_comparison.json).
+The plan containing private deals remains outside the repository.
