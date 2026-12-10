@@ -21,7 +21,7 @@ from poker.agents.mcts import MCTSAgent
 from poker.agents.opponent_model import OpponentModelAgent
 from poker.agents.random_agent import RandomAgent
 from poker.core.actions import Action, ActionKind
-from poker.core.games import KUHN, LEDUC
+from poker.core.games import HOLDEM, KUHN, LEDUC
 from poker.match.metrics import profile_exploitability, profile_value
 from poker.match.runner import play_match
 from tests.helpers import iter_tree, kuhn_deal
@@ -95,6 +95,46 @@ def test_heuristic_profile_validates_probabilities():
         HeuristicProfile(aggression=(0.0, 1.5, 0.5))
     with pytest.raises(ValueError):
         HeuristicProfile(call=(0.0, 0.5))
+
+
+def test_heuristic_call_equity_filter_folds_below_pot_odds(monkeypatch):
+    from poker.agents import heuristic
+
+    preflop = HOLDEM.initial_state(random.Random(1), button=0)
+    preflop_player = preflop.current_player()
+    assert preflop.to_call > 0
+    profile = HeuristicProfile(
+        aggression=(0.0, 0.0, 0.0),
+        call=(1.0, 1.0, 1.0),
+        raise_pair=0.0,
+    )
+    baseline = HeuristicAgent(profile=profile)
+    candidate = HeuristicAgent(profile=profile, call_equity_samples=60)
+    observed = []
+
+    def estimate(state, player, samples: int, seed: int) -> float:
+        observed.append((samples, seed))
+        return 0.0
+
+    monkeypatch.setattr(heuristic, "estimate_equity", estimate)
+    assert baseline.act(preflop, preflop_player, random.Random(7)).kind is ActionKind.CALL
+    assert candidate.act(preflop, preflop_player, random.Random(7)).kind is ActionKind.CALL
+    assert not observed
+
+    state = preflop
+    for _ in range(4):
+        state = state.apply(_by_kind(state, "call", "check"))
+    assert state.round_index == 1
+    state = state.apply(_by_kind(state, "bet"))
+    player = state.current_player()
+    assert state.to_call > 0
+    assert baseline.act(state, player, random.Random(7)).kind is ActionKind.CALL
+    assert candidate.act(state, player, random.Random(7)).kind is ActionKind.FOLD
+    assert len(observed) == 1
+    assert observed[0][0] == 60
+    assert isinstance(observed[0][1], int)
+    with pytest.raises(ValueError, match="non-negative integer"):
+        HeuristicAgent(call_equity_samples=-1)
 
 
 def test_heuristic_raises_with_strong_hand_more_often():

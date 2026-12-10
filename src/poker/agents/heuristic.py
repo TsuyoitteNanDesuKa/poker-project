@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from poker.agents.base import BaseAgent
 from poker.core.actions import Action, ActionKind
 from poker.core.cards import leduc_category
+from poker.core.equity import estimate_equity
 from poker.core.engine import LimitPokerState
 
 
@@ -62,6 +63,15 @@ class HeuristicAgent(BaseAgent):
         "plays medium-strength hands cautiously, and weak hands conservatively."
     )
     profile: HeuristicProfile = field(default_factory=HeuristicProfile)
+    call_equity_samples: int = 0
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.call_equity_samples, int)
+            or isinstance(self.call_equity_samples, bool)
+            or self.call_equity_samples < 0
+        ):
+            raise ValueError("call_equity_samples must be a non-negative integer")
 
     def hand_strength(self, state: LimitPokerState, player: int) -> tuple[float, bool]:
         """El gucunu 0..1 araligina indirger; ikinci deger cift mi bilgisini verir."""
@@ -116,6 +126,25 @@ class HeuristicAgent(BaseAgent):
             return 1
         return 2
 
+    def _call_is_below_pot_odds(
+        self, state: LimitPokerState, player: int, rng: random.Random
+    ) -> bool:
+        if (
+            not self.call_equity_samples
+            or state.rules.showdown != "five_of_seven"
+            or state.round_index == 0
+            or state.to_call <= 0
+        ):
+            return False
+        equity = estimate_equity(
+            state,
+            player,
+            samples=self.call_equity_samples,
+            seed=rng.randrange(1 << 30),
+        )
+        pot_odds = state.to_call / (state.pot + state.to_call)
+        return equity <= pot_odds
+
     def act(self, state: LimitPokerState, player: int, rng: random.Random) -> Action:
         return self.act_with_profile(state, player, rng, self.profile)
 
@@ -142,6 +171,8 @@ class HeuristicAgent(BaseAgent):
             if rng.random() < p_raise:
                 return aggressive[-1]  # en buyuk yukseltme
             if calls and rng.random() < profile.call[bucket]:
+                if folds and self._call_is_below_pot_odds(state, player, rng):
+                    return folds[0]
                 return calls[0]
             if folds:
                 return folds[0]
@@ -151,6 +182,8 @@ class HeuristicAgent(BaseAgent):
 
         if calls:
             if rng.random() < profile.call[bucket]:
+                if folds and self._call_is_below_pot_odds(state, player, rng):
+                    return folds[0]
                 return calls[0]
             if folds:
                 return folds[0]

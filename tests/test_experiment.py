@@ -283,6 +283,44 @@ def test_experiment_rollout_setting_does_not_change_mcts_opponent(monkeypatch):
         assert configured[offset + 1].rollout_policy == "random"
 
 
+def test_heuristic_call_equity_filter_configures_only_target(monkeypatch):
+    plan = experiment.create_plan([1, 2], [11, 12], 96, [["heuristic", "random", "random"]])
+    configured = []
+    original_configure = experiment._configure_agent
+
+    def record(*args, **kwargs):
+        agent, tuner = original_configure(*args, **kwargs)
+        configured.append(agent)
+        return agent, tuner
+
+    monkeypatch.setattr(experiment, "_configure_agent", record)
+    experiment.run_plan(
+        plan,
+        "development",
+        "heuristic",
+        "equity-filter",
+        heuristic_call_equity_samples=1,
+    )
+    for offset in range(0, len(configured), 4):
+        assert getattr(configured[offset], "call_equity_samples", 0) == 1
+        assert [
+            getattr(agent, "call_equity_samples", 0)
+            for agent in configured[offset + 1:offset + 4]
+        ] == [
+            0,
+            0,
+            0,
+        ]
+    with pytest.raises(ValueError, match="requires the heuristic agent"):
+        experiment.run_plan(
+            plan,
+            "development",
+            "random",
+            "invalid",
+            heuristic_call_equity_samples=1,
+        )
+
+
 @pytest.mark.parametrize(
     "development,test,hands,opponents",
     [

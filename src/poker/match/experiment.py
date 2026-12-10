@@ -18,6 +18,7 @@ from typing import Literal
 
 from poker.agents import agent_catalog, create_agent
 from poker.agents.equity_agent import EquityAgent
+from poker.agents.heuristic import HeuristicAgent
 from poker.agents.ismcts import InformationSetMCTSAgent
 from poker.agents.mcts import MCTSAgent
 from poker.agents.tuning import bind_tuner
@@ -118,13 +119,24 @@ def _p95(values: list[float]) -> float:
 def _configure_agent(
     key: str, search_iterations: int, equity_samples: int,
     mcts_rollout: Literal["random", "heuristic"] = "random",
+    heuristic_call_equity_samples: int = 0,
 ):
     if mcts_rollout not in ("random", "heuristic"):
         raise ValueError(f"unknown MCTS rollout policy: {mcts_rollout}")
     if key != "mcts" and mcts_rollout != "random":
         raise ValueError("MCTS rollout policy requires the mcts agent")
+    if (
+        not isinstance(heuristic_call_equity_samples, int)
+        or isinstance(heuristic_call_equity_samples, bool)
+        or heuristic_call_equity_samples < 0
+    ):
+        raise ValueError("heuristic call-equity samples must be non-negative")
+    if heuristic_call_equity_samples and key != "heuristic":
+        raise ValueError("heuristic call-equity filter requires the heuristic agent")
     agent = create_agent(key, "holdem")
     agent.set_adaptive(True)
+    if isinstance(agent, HeuristicAgent):
+        agent.call_equity_samples = heuristic_call_equity_samples
     if isinstance(agent, (MCTSAgent, InformationSetMCTSAgent)):
         agent.iterations = search_iterations
         if isinstance(agent, MCTSAgent):
@@ -190,6 +202,7 @@ def run_plan(
     adapt_window: int = 8,
     capture_decisions: int = 0,
     mcts_rollout: Literal["random", "heuristic"] = "random",
+    heuristic_call_equity_samples: int = 0,
 ) -> dict:
     """Run one variant; identical plans supply identical deals and role RNGs."""
     _validate_plan(plan)
@@ -207,6 +220,14 @@ def run_plan(
         raise ValueError(f"unknown MCTS rollout policy: {mcts_rollout}")
     if agent_key != "mcts" and mcts_rollout != "random":
         raise ValueError("MCTS rollout policy requires the mcts agent")
+    if (
+        not isinstance(heuristic_call_equity_samples, int)
+        or isinstance(heuristic_call_equity_samples, bool)
+        or heuristic_call_equity_samples < 0
+    ):
+        raise ValueError("heuristic call-equity samples must be non-negative")
+    if heuristic_call_equity_samples and agent_key != "heuristic":
+        raise ValueError("heuristic call-equity filter requires the heuristic agent")
     seeds = plan[f"{split}_seeds"]
     runs = []
     for mix_index, mix in enumerate(plan["opponents"]):
@@ -215,6 +236,7 @@ def run_plan(
                 _configure_agent(
                     key, search_iterations, equity_samples,
                     mcts_rollout if role == 0 else "random",
+                    heuristic_call_equity_samples if role == 0 else 0,
                 )
                 for role, key in enumerate([agent_key, *mix])
             ]
@@ -307,6 +329,7 @@ def run_plan(
         "opponents": plan["opponents"],
         "agent": agent_key,
         "mcts_rollout": mcts_rollout,
+        "heuristic_call_equity_samples": heuristic_call_equity_samples,
         "label": label,
         "budgets": {
             "search_iterations": search_iterations,
@@ -419,6 +442,12 @@ def compare_runs(baseline: dict, candidate: dict) -> dict:
         "candidate": candidate["label"],
         "baseline_mcts_rollout": baseline.get("mcts_rollout", "random"),
         "candidate_mcts_rollout": candidate.get("mcts_rollout", "random"),
+        "baseline_heuristic_call_equity_samples": baseline.get(
+            "heuristic_call_equity_samples", 0
+        ),
+        "candidate_heuristic_call_equity_samples": candidate.get(
+            "heuristic_call_equity_samples", 0
+        ),
         "split": baseline["split"],
         "seeds": baseline["seeds"],
         "hands": baseline["hands"],
@@ -451,6 +480,7 @@ def compare_runs(baseline: dict, candidate: dict) -> dict:
 def replay_decisions(
     result: dict, agent_key: str, label: str, state_mode: str = "captured",
     mcts_rollout: Literal["random", "heuristic"] | None = None,
+    heuristic_call_equity_samples: int | None = None,
 ) -> dict:
     """Evaluate captured decisions with restored or fresh agent state."""
     if result["version"] != VERSION:
@@ -463,6 +493,19 @@ def replay_decisions(
         raise ValueError("state_mode must be captured or fresh")
     if state_mode == "captured" and agent_key != result["agent"]:
         raise ValueError("captured agent state requires the same agent key")
+    if heuristic_call_equity_samples is None:
+        heuristic_call_equity_samples = (
+            result.get("heuristic_call_equity_samples", 0)
+            if agent_key == "heuristic" else 0
+        )
+    if (
+        not isinstance(heuristic_call_equity_samples, int)
+        or isinstance(heuristic_call_equity_samples, bool)
+        or heuristic_call_equity_samples < 0
+    ):
+        raise ValueError("heuristic call-equity samples must be non-negative")
+    if heuristic_call_equity_samples and agent_key != "heuristic":
+        raise ValueError("heuristic call-equity filter requires the heuristic agent")
     scenarios = [scenario for row in result["runs"] for scenario in row.get("scenarios", [])]
     if not scenarios:
         raise ValueError("no captured decisions; rerun with --capture-decisions")
@@ -481,7 +524,11 @@ def replay_decisions(
         if game_state.is_terminal or game_state.current_player() != player:
             raise ValueError("captured decision is not a valid turn")
         agent, tuner = _configure_agent(
-            agent_key, budgets["search_iterations"], budgets["equity_samples"], rollout
+            agent_key,
+            budgets["search_iterations"],
+            budgets["equity_samples"],
+            rollout,
+            heuristic_call_equity_samples,
         )
         agent.set_opponent("table")
         if tuner is not None:
@@ -519,6 +566,7 @@ def replay_decisions(
         "budgets": budgets,
         "agent": agent_key,
         "mcts_rollout": rollout,
+        "heuristic_call_equity_samples": heuristic_call_equity_samples,
         "state_mode": state_mode,
         "label": label,
         "decisions": decisions,
@@ -564,6 +612,12 @@ def compare_decisions(baseline: dict, candidate: dict) -> dict:
         "candidate_agent": candidate["agent"],
         "baseline_mcts_rollout": baseline.get("mcts_rollout", "random"),
         "candidate_mcts_rollout": candidate.get("mcts_rollout", "random"),
+        "baseline_heuristic_call_equity_samples": baseline.get(
+            "heuristic_call_equity_samples", 0
+        ),
+        "candidate_heuristic_call_equity_samples": candidate.get(
+            "heuristic_call_equity_samples", 0
+        ),
         "scenario_sha256": baseline["scenario_sha256"],
         "scenario_source": baseline["scenario_source"],
         "baseline_source": baseline["source"],
@@ -614,6 +668,7 @@ def main() -> None:
     run_parser.add_argument("--adapt-window", type=int, default=8)
     run_parser.add_argument("--capture-decisions", type=int, default=0)
     run_parser.add_argument("--mcts-rollout", choices=("random", "heuristic"), default="random")
+    run_parser.add_argument("--heuristic-call-equity-samples", type=int, default=0)
     run_parser.add_argument("--output", type=Path, required=True)
     compare_parser = commands.add_parser("compare")
     compare_parser.add_argument("--baseline", type=Path, required=True)
@@ -625,6 +680,7 @@ def main() -> None:
     replay_parser.add_argument("--label", required=True)
     replay_parser.add_argument("--state-mode", choices=("captured", "fresh"), default="captured")
     replay_parser.add_argument("--mcts-rollout", choices=("random", "heuristic"))
+    replay_parser.add_argument("--heuristic-call-equity-samples", type=int)
     replay_parser.add_argument("--output", type=Path, required=True)
     decisions_parser = commands.add_parser("compare-decisions")
     decisions_parser.add_argument("--baseline", type=Path, required=True)
@@ -639,12 +695,14 @@ def main() -> None:
             args.search_iterations, args.equity_samples, args.adapt_window,
             args.capture_decisions,
             args.mcts_rollout,
+            args.heuristic_call_equity_samples,
         )
     elif args.command == "compare":
         result = compare_runs(_read(args.baseline), _read(args.candidate))
     elif args.command == "replay-decisions":
         result = replay_decisions(
-            _read(args.result), args.agent, args.label, args.state_mode, args.mcts_rollout
+            _read(args.result), args.agent, args.label, args.state_mode,
+            args.mcts_rollout, args.heuristic_call_equity_samples
         )
     else:
         result = compare_decisions(_read(args.baseline), _read(args.candidate))

@@ -196,6 +196,14 @@ heuristic` ile secin. [Bagimsiz kabul olcumu](docs/MCTS_ROLLOUT_ACCEPTANCE.md)
 12 iterasyonlu deneyde olumlu bulundu; urun varsayilani 400 iterasyonda ve
 esit maliyette olculmediginden `random` olarak korunur.
 
+Heuristic icin deneysel postflop call filtresi
+`run --agent heuristic --heuristic-call-equity-samples 16` ile hedef ajana
+uygulanir. Ajan, normal profiline gore call sececegi postflop kararinda Monte
+Carlo equity tahmini pot odds'u asmiyorsa fold eder; rakip heuristic ajanlar
+varsayilan davranisinda kalir. Varsayilan 0 degeri urun ve diger deney
+kosullarini degistirmez. Deney ciktisinda kullanilan ornek sayisi kaydedilir;
+eslesik baseline/candidate kosularinda ayni plan ve butceyi kullanin.
+
 #### Back-to-back karar incelemesi
 
 Istenirse baseline kosusunda her tohum/karmadan ilk N hedef ajan karari
