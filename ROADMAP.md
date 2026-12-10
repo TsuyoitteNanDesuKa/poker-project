@@ -189,7 +189,56 @@ tek basina guclenme kaniti degildir; Faz 4 eslesmis kabul olcumu gereklidir.
   verdi. Tekerlek straight sinir durumu icin yakalanan eksiklik regresyon testiyle
   duzeltildi; supheli ve hayatta kalan mutantlar incelenecek iyilestirme havuzudur.
 - [x] Ozellik tabanli (property-based) testler (`hypothesis`)
-- [ ] Yuke dayaniklilik: es zamanli oturumlar, bellek siniri (dusuk oncelik)
+- [ ] **ISTQB CT-PT uyumlu k6 performans testi (dusuk oncelik):** Resmi
+  [ISTQB CT-PT syllabus v1.0 (2018)](https://istqb.org/?sdm_process_download=1&download_id=3591)
+  kapsamindaki performans temelleri, olcum, yasam dongusu, test gorevleri ve
+  arac secimini projedeki API'ye uygula. Bu madde ajanlarin poker stratejisi/
+  fis basarisini degil, servis performans verimliligini olcer.
+  - [ ] **Hedef, risk ve test plani (CT-PT bolum 1 ve 3-4):** Performans
+    sorularini/kullanim risklerini ve paydas hedeflerini belirle; olculebilir
+    yanit suresi, throughput, hata orani ve kaynak hedeflerini testten once
+    kararlastir. Baslangicta varsayilan sayisal SLO uydurma; staging olcumu ve
+    urun beklentileriyle gerekcelendir. API operasyon profili, eszamanlilik/
+    istek gelis hizi, dusunme suresi, test verisi, on kosul/temizlik, ortam,
+    sure, isinma, tekrar sayisi, sorumlular ve guvenlik/etik sinirlari planla.
+  - [ ] **Is yukunu modelle (CT-PT bolum 1.3, 4.2):** Gercek kullanimi temsil
+    eden k6 senaryolari kur: oturum acma, masa durumunu okuma, yasal oyuncu
+    aksiyonu gonderme, yeni el/koc istekleri; benchmark/simulation gibi agir
+    operasyonlari ayri profil olarak ele al. Kapali kullanici modeli ile
+    acik arrival-rate modelinin varsayimlarini ayir; ramp-up/down, steady
+    state ve ani yuk adimlarini acikca tanimla. Oturum/cookie, kullanici ve
+    veri havuzlarini sanal kullanicilar arasinda cakismayacak sekilde yonet.
+  - [ ] **Testleri tasarla ve uygula (CT-PT bolum 1-4; k6):** Her commit/CI
+    icin yalniz kisa ve dusuk yuklu smoke; izole staging'de kontrollu load,
+    stress, spike ve endurance senaryolari; risk ve mimari uygun gorurse
+    scalability senaryosu. k6 checks ile HTTP/protokol ve is akisinin
+    dogrulugunu, thresholds ile kararlastirilmis performans hedeflerini
+    degerlendir. Test datasi/oturumlari icin setup-teardown ve kaynak
+    sinirlarini uygula; uretim sistemine stress testi gonderme.
+  - [ ] **Olc, analiz et ve raporla (CT-PT bolum 2 ve 4.4):** k6 response
+    time p50/p90/p95/p99, throughput/iteration rate, checks ve hata oranlarini;
+    servis/host telemetrisinden CPU, bellek, DB/SQLite, connection/worker,
+    kuyruk ve ag gostergelerini birlikte kaydet. Ortalamayi tek basina
+    kullanma; yuzdelik dilimleri, tekrar kosulari arasindaki dagilimi ve
+    gerekirse varyansi raporla. Isinma ve steady-state araliklarini ayir, yuk
+    profili ve ortamla iliskilendir, doygunluk/kuyruklanma/sizinti gibi failure
+    belirtilerini ayirt et. Ham sonuc, script/config surumu, test ortami,
+    limitler, sapmalar, bulgu ve takip onerilerini raporla.
+  - [ ] **Arac ve yasam dongusu (CT-PT bolum 3 ve 5):** k6 secimini protokol
+    kapsami, yuk modeli, metrik toplama, otomasyon, raporlama ve ekip
+    becerileriyle gerekcelendir; k6 yuk ureticisinin kendisinin darboaz
+    olmadigini dogrula. Erken asamada performans risklerini gozden gecir;
+    CI'da smoke, staging'de yuk/limit ve release oncesi kararlastirilmis
+    kabul kosularini ayir.
+  - [ ] **Kabul:** Test plani, temsil edici ve tekrar edilebilir k6 senaryolari,
+    test oncesi belirlenmis SLO/threshold'lar, k6 ve servis kaynak metrikleri,
+    ham sonuc/ortam bilgisi, analiz ve paydas ozeti kayitli olsun. Threshold
+    ihlali acikca basarisiz sayilsin; sistem mi yuk ureticisi mi limitte
+    oldugu kanitla ayirt edilsin. Yuk testi raporlanmadan performans kabul
+    iddiasi yapilmasin.
+  - [ ] **Kaniti:** k6 scriptleri, calistirma talimatlari, test plani ve
+    sonuc raporu `tests/performance/` veya `docs/performance/` altinda
+    duzenlensin; test verisi/kimlik bilgisi commit edilmesin.
 
 ### Faz 4a - ISTQB AI Testing test stratejisi (YUKSEK ONCELIK - DEVAM EDIYOR)
 
