@@ -1,0 +1,350 @@
+{
+  "seeds": [
+    84000,
+    84001,
+    84002,
+    84003,
+    84004,
+    84005,
+    84006,
+    84007,
+    84008,
+    84009
+  ],
+  "hands_per_seed": 1056,
+  "mixes": [
+    [
+      "heuristic",
+      "random",
+      "tight_passive"
+    ],
+    [
+      "loose_aggressive",
+      "random",
+      "heuristic"
+    ],
+    [
+      "opponent_model",
+      "tight_passive",
+      "random"
+    ]
+  ],
+  "variants": {
+    "baseline": {
+      "per_mix_returns": [
+        {
+          "opponents": [
+            "heuristic",
+            "random",
+            "tight_passive"
+          ],
+          "mean_target_chips_per_hand": 3.3163194444444444
+        },
+        {
+          "opponents": [
+            "loose_aggressive",
+            "random",
+            "heuristic"
+          ],
+          "mean_target_chips_per_hand": 1.8012626262626263
+        },
+        {
+          "opponents": [
+            "opponent_model",
+            "tight_passive",
+            "random"
+          ],
+          "mean_target_chips_per_hand": 1.7006944444444443
+        }
+      ],
+      "actions_by_slice": {
+        "street_0|high|facing_bet": {
+          "decisions": 4946,
+          "action_raise": 3012,
+          "action_call": 1811,
+          "action_fold": 123
+        },
+        "street_0|high|no_bet": {
+          "decisions": 39,
+          "action_raise": 37,
+          "action_check": 2
+        },
+        "street_0|low|facing_bet": {
+          "decisions": 3608,
+          "action_fold": 2218,
+          "action_raise": 722,
+          "action_call": 668
+        },
+        "street_0|low|no_bet": {
+          "decisions": 23,
+          "action_raise": 8,
+          "action_check": 15
+        },
+        "street_0|medium|facing_bet": {
+          "decisions": 40098,
+          "action_raise": 17775,
+          "action_fold": 9797,
+          "action_call": 12526
+        },
+        "street_0|medium|no_bet": {
+          "decisions": 272,
+          "action_raise": 189,
+          "action_check": 83
+        },
+        "street_1|high|facing_bet": {
+          "decisions": 976,
+          "action_raise": 679,
+          "action_call": 293,
+          "action_fold": 4
+        },
+        "street_1|high|no_bet": {
+          "decisions": 249,
+          "action_bet": 249
+        },
+        "street_1|low|facing_bet": {
+          "decisions": 96,
+          "action_call": 30,
+          "action_raise": 23,
+          "action_fold": 43
+        },
+        "street_1|low|no_bet": {
+          "decisions": 45,
+          "action_check": 30,
+          "action_bet": 15
+        },
+        "street_1|medium|facing_bet": {
+          "decisions": 27235,
+          "action_raise": 16762,
+          "action_call": 7029,
+          "action_fold": 3444
+        },
+        "street_1|medium|no_bet": {
+          "decisions": 8194,
+          "action_bet": 6915,
+          "action_check": 1279
+        },
+        "street_2|high|facing_bet": {
+          "decisions": 1777,
+          "action_raise": 1274,
+          "action_call": 495,
+          "action_fold": 8
+        },
+        "street_2|high|no_bet": {
+          "decisions": 484,
+          "action_bet": 484
+        },
+        "street_2|low|facing_bet": {
+          "decisions": 4,
+          "action_call": 2,
+          "action_raise": 1,
+          "action_fold": 1
+        },
+        "street_2|low|no_bet": {
+          "decisions": 2,
+          "action_bet": 1,
+          "action_check": 1
+        },
+        "street_2|medium|facing_bet": {
+          "decisions": 18798,
+          "action_raise": 12747,
+          "action_call": 4414,
+          "action_fold": 1637
+        },
+        "street_2|medium|no_bet": {
+          "decisions": 5777,
+          "action_bet": 5281,
+          "action_check": 496
+        },
+        "street_3|high|facing_bet": {
+          "decisions": 2971,
+          "action_raise": 2100,
+          "action_call": 868,
+          "action_fold": 3
+        },
+        "street_3|high|no_bet": {
+          "decisions": 872,
+          "action_bet": 872
+        },
+        "street_3|medium|facing_bet": {
+          "decisions": 13251,
+          "action_raise": 9492,
+          "action_call": 2905,
+          "action_fold": 854
+        },
+        "street_3|medium|no_bet": {
+          "decisions": 3892,
+          "action_bet": 3692,
+          "action_check": 200
+        }
+      }
+    },
+    "candidate": {
+      "per_mix_returns": [
+        {
+          "opponents": [
+            "heuristic",
+            "random",
+            "tight_passive"
+          ],
+          "mean_target_chips_per_hand": 3.088873106060606
+        },
+        {
+          "opponents": [
+            "loose_aggressive",
+            "random",
+            "heuristic"
+          ],
+          "mean_target_chips_per_hand": 0.06772411616161608
+        },
+        {
+          "opponents": [
+            "opponent_model",
+            "tight_passive",
+            "random"
+          ],
+          "mean_target_chips_per_hand": -0.9202493686868687
+        }
+      ],
+      "actions_by_slice": {
+        "street_0|high|facing_bet": {
+          "decisions": 4986,
+          "action_raise": 2945,
+          "action_call": 1857,
+          "action_fold": 184
+        },
+        "street_0|high|no_bet": {
+          "decisions": 25,
+          "action_raise": 24,
+          "action_check": 1
+        },
+        "street_0|low|facing_bet": {
+          "decisions": 3547,
+          "action_fold": 2286,
+          "action_raise": 668,
+          "action_call": 593
+        },
+        "street_0|low|no_bet": {
+          "decisions": 15,
+          "action_raise": 6,
+          "action_check": 9
+        },
+        "street_0|medium|facing_bet": {
+          "decisions": 39878,
+          "action_raise": 17058,
+          "action_fold": 10928,
+          "action_call": 11892
+        },
+        "street_0|medium|no_bet": {
+          "decisions": 175,
+          "action_raise": 115,
+          "action_check": 60
+        },
+        "street_1|high|facing_bet": {
+          "decisions": 955,
+          "action_raise": 657,
+          "equity_checks": 290,
+          "equity_below_pot_odds": 3,
+          "action_call": 287,
+          "action_fold": 11
+        },
+        "street_1|high|no_bet": {
+          "decisions": 220,
+          "action_bet": 220
+        },
+        "street_1|low|facing_bet": {
+          "decisions": 103,
+          "action_raise": 38,
+          "equity_checks": 29,
+          "equity_below_pot_odds": 6,
+          "action_call": 23,
+          "action_fold": 42
+        },
+        "street_1|low|no_bet": {
+          "decisions": 40,
+          "action_check": 28,
+          "action_bet": 12
+        },
+        "street_1|medium|facing_bet": {
+          "decisions": 26441,
+          "action_raise": 16357,
+          "equity_checks": 6696,
+          "equity_below_pot_odds": 1154,
+          "action_fold": 4542,
+          "action_call": 5542
+        },
+        "street_1|medium|no_bet": {
+          "decisions": 7529,
+          "action_bet": 6372,
+          "action_check": 1157
+        },
+        "street_2|high|facing_bet": {
+          "decisions": 1777,
+          "action_raise": 1270,
+          "equity_checks": 495,
+          "equity_below_pot_odds": 8,
+          "action_fold": 20,
+          "action_call": 487
+        },
+        "street_2|high|no_bet": {
+          "decisions": 455,
+          "action_bet": 455
+        },
+        "street_2|low|facing_bet": {
+          "decisions": 2,
+          "action_fold": 2
+        },
+        "street_2|low|no_bet": {
+          "decisions": 3,
+          "action_check": 2,
+          "action_bet": 1
+        },
+        "street_2|medium|facing_bet": {
+          "decisions": 17100,
+          "action_raise": 11766,
+          "equity_checks": 3951,
+          "equity_below_pot_odds": 851,
+          "action_call": 3100,
+          "action_fold": 2234
+        },
+        "street_2|medium|no_bet": {
+          "decisions": 4929,
+          "action_bet": 4572,
+          "action_check": 357
+        },
+        "street_3|high|facing_bet": {
+          "decisions": 2807,
+          "action_raise": 2029,
+          "equity_checks": 762,
+          "equity_below_pot_odds": 28,
+          "action_call": 734,
+          "action_fold": 44
+        },
+        "street_3|high|no_bet": {
+          "decisions": 750,
+          "action_bet": 750
+        },
+        "street_3|medium|facing_bet": {
+          "decisions": 11121,
+          "action_raise": 8135,
+          "equity_checks": 2322,
+          "equity_below_pot_odds": 824,
+          "action_call": 1498,
+          "action_fold": 1488
+        },
+        "street_3|medium|no_bet": {
+          "decisions": 2920,
+          "action_bet": 2827,
+          "action_check": 93
+        }
+      }
+    }
+  },
+  "equity_filter_summary": {
+    "checks": 14545,
+    "estimates_at_or_below_pot_odds": 2874,
+    "below_rate": 0.19759367480233758,
+    "medium_bucket_checks": 12969,
+    "medium_bucket_estimates_at_or_below_pot_odds": 2829,
+    "medium_bucket_below_rate": 0.2181355540134166
+  }
+}

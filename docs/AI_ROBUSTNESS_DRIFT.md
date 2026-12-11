@@ -187,3 +187,36 @@ scenarios, are
 [test candidate](../data/ai_testing/heuristic_call_equity_test_candidate.json), and
 [test comparison](../data/ai_testing/heuristic_call_equity_test_comparison.json).
 The plan containing private deals remains outside the repository.
+
+### Post-hoc action-slice diagnostic
+
+The first ten already-used test seeds (84000-84009) were rerun only to collect
+aggregate target action counts by street and hand-strength bucket. This is
+descriptive telemetry, not an independent experiment or a new estimate of the
+50-seed effect. Since actions change later game states, the baseline and
+candidate slice counts are not paired decision outcomes; they must not be read
+as counts of calls individually saved by the filter.
+
+For medium-strength decisions facing a bet, the recorded counts were:
+
+| Street | Baseline calls / folds | Candidate calls / folds | Candidate equity checks at/below pot odds |
+| --- | ---: | ---: | ---: |
+| Flop | 7,029 / 3,444 | 5,542 / 4,542 | 1,154 / 6,696 |
+| Turn | 4,414 / 1,637 | 3,100 / 2,234 | 851 / 3,951 |
+| River | 2,905 / 854 | 1,498 / 1,488 | 824 / 2,322 |
+
+Across all postflop strength buckets, the filter evaluated 14,545
+call-eligible decision states; 2,874 estimates (19.8%) were at or below pot
+odds. Medium-strength decisions accounted for 12,969 checks, with 2,829
+(21.8%) at or below pot odds. This shows where the candidate intervened most
+often, but does not establish that those folds caused the observed return
+loss. The full aggregate counts and
+10-seed per-mix summaries are in the
+[post-hoc diagnostic artifact](../data/ai_testing/heuristic_call_equity_posthoc_diagnostic.json);
+no private deals or hand histories are included.
+
+**Decision:** do not pursue this filter further. The pre-registered 50-seed
+comparison failed, its decision cost rose substantially, and the post-hoc
+slice analysis cannot reverse that result. A new heuristic hypothesis must
+be selected on a separate development experiment and evaluated with fresh
+held-out seeds.
