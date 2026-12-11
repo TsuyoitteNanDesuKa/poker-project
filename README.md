@@ -209,6 +209,10 @@ ajanin `raise_pair` olasiligini degistirir; rakip Heuristic ajanlar ve urun
 varsayilani etkilenmez. Bu secenek tek degiskenli cift-raise adaylarini ayni
 ajan anahtari ve planla karsilastirmak icindir.
 
+`--heuristic-medium-call 0.55` ise yalniz hedef ajanin medium strength
+kovasindaki call olasiligini degistirir. Rakip politikasi ve varsayilan profil
+degismez; sonucu once gelistirme split'inde degerlendirin.
+
 #### Back-to-back karar incelemesi
 
 Istenirse baseline kosusunda her tohum/karmadan ilk N hedef ajan karari

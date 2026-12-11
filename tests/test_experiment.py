@@ -266,11 +266,14 @@ def test_experiment_compares_only_target_mcts_rollout_on_same_scenarios(plan):
 def test_experiment_rollout_setting_does_not_change_mcts_opponent(monkeypatch):
     plan = experiment.create_plan([1, 2], [11, 12], 96, [["mcts", "random", "random"]])
     configured = []
+    configured_profiles = []
     original_configure = experiment._configure_agent
 
     def record(*args, **kwargs):
         agent, tuner = original_configure(*args, **kwargs)
         configured.append(agent)
+        if isinstance(agent, HeuristicAgent):
+            configured_profiles.append(agent.profile.call)
         return agent, tuner
 
     monkeypatch.setattr(experiment, "_configure_agent", record)
@@ -381,6 +384,52 @@ def test_heuristic_raise_pair_override_only_changes_target_and_replays(plan, mon
     with pytest.raises(ValueError, match="requires the heuristic agent"):
         experiment.run_plan(
             plan, "development", "random", "invalid", heuristic_raise_pair=0.7
+        )
+
+
+def test_heuristic_medium_call_override_only_changes_target_and_replays(plan, monkeypatch):
+    plan = experiment.create_plan(
+        [1, 2], [11, 12], 96, [["heuristic", "heuristic", "random"]]
+    )
+    configured = []
+    configured_profiles = []
+    original_configure = experiment._configure_agent
+
+    def record(*args, **kwargs):
+        agent, tuner = original_configure(*args, **kwargs)
+        configured.append(agent)
+        if isinstance(agent, HeuristicAgent):
+            configured_profiles.append(agent.profile.call)
+        return agent, tuner
+
+    monkeypatch.setattr(experiment, "_configure_agent", record)
+    candidate = experiment.run_plan(
+        plan,
+        "development",
+        "heuristic",
+        "medium-call-055",
+        capture_decisions=4,
+        heuristic_medium_call=0.55,
+    )
+    assert configured_profiles[:2] == [
+        pytest.approx((0.0, 0.55, 0.95)),
+        pytest.approx((0.0, 0.40, 0.95)),
+    ]
+    assert candidate["heuristic_medium_call"] == pytest.approx(0.55)
+
+    replay = experiment.replay_decisions(candidate, "heuristic", "replay")
+    assert replay["heuristic_medium_call"] == pytest.approx(0.55)
+    report = experiment.compare_decisions(replay, replay)
+    assert report["baseline_heuristic_medium_call"] == pytest.approx(0.55)
+    assert report["candidate_heuristic_medium_call"] == pytest.approx(0.55)
+
+    with pytest.raises(ValueError, match="between 0 and 1"):
+        experiment.run_plan(
+            plan, "development", "heuristic", "invalid", heuristic_medium_call=1.1
+        )
+    with pytest.raises(ValueError, match="requires the heuristic agent"):
+        experiment.run_plan(
+            plan, "development", "random", "invalid", heuristic_medium_call=0.55
         )
 
 

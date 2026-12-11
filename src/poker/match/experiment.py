@@ -131,11 +131,26 @@ def _validate_heuristic_raise_pair(agent_key: str, value: float | None) -> None:
         raise ValueError("heuristic raise-pair override requires the heuristic agent")
 
 
+def _validate_heuristic_medium_call(agent_key: str, value: float | None) -> None:
+    if value is None:
+        return
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        or not 0.0 <= value <= 1.0
+    ):
+        raise ValueError("heuristic medium-call probability must be between 0 and 1")
+    if agent_key != "heuristic":
+        raise ValueError("heuristic medium-call override requires the heuristic agent")
+
+
 def _configure_agent(
     key: str, search_iterations: int, equity_samples: int,
     mcts_rollout: Literal["random", "heuristic"] = "random",
     heuristic_call_equity_samples: int = 0,
     heuristic_raise_pair: float | None = None,
+    heuristic_medium_call: float | None = None,
 ):
     if mcts_rollout not in ("random", "heuristic"):
         raise ValueError(f"unknown MCTS rollout policy: {mcts_rollout}")
@@ -150,12 +165,17 @@ def _configure_agent(
     if heuristic_call_equity_samples and key != "heuristic":
         raise ValueError("heuristic call-equity filter requires the heuristic agent")
     _validate_heuristic_raise_pair(key, heuristic_raise_pair)
+    _validate_heuristic_medium_call(key, heuristic_medium_call)
     agent = create_agent(key, "holdem")
     agent.set_adaptive(True)
     if isinstance(agent, HeuristicAgent):
         agent.call_equity_samples = heuristic_call_equity_samples
         if heuristic_raise_pair is not None:
             agent.profile = replace(agent.profile, raise_pair=heuristic_raise_pair)
+        if heuristic_medium_call is not None:
+            calls = list(agent.profile.call)
+            calls[1] = heuristic_medium_call
+            agent.profile = replace(agent.profile, call=tuple(calls))
     if isinstance(agent, (MCTSAgent, InformationSetMCTSAgent)):
         agent.iterations = search_iterations
         if isinstance(agent, MCTSAgent):
@@ -223,6 +243,7 @@ def run_plan(
     mcts_rollout: Literal["random", "heuristic"] = "random",
     heuristic_call_equity_samples: int = 0,
     heuristic_raise_pair: float | None = None,
+    heuristic_medium_call: float | None = None,
 ) -> dict:
     """Run one variant; identical plans supply identical deals and role RNGs."""
     _validate_plan(plan)
@@ -249,6 +270,7 @@ def run_plan(
     if heuristic_call_equity_samples and agent_key != "heuristic":
         raise ValueError("heuristic call-equity filter requires the heuristic agent")
     _validate_heuristic_raise_pair(agent_key, heuristic_raise_pair)
+    _validate_heuristic_medium_call(agent_key, heuristic_medium_call)
     seeds = plan[f"{split}_seeds"]
     runs = []
     for mix_index, mix in enumerate(plan["opponents"]):
@@ -259,6 +281,7 @@ def run_plan(
                     mcts_rollout if role == 0 else "random",
                     heuristic_call_equity_samples if role == 0 else 0,
                     heuristic_raise_pair if role == 0 else None,
+                    heuristic_medium_call if role == 0 else None,
                 )
                 for role, key in enumerate([agent_key, *mix])
             ]
@@ -353,6 +376,7 @@ def run_plan(
         "mcts_rollout": mcts_rollout,
         "heuristic_call_equity_samples": heuristic_call_equity_samples,
         "heuristic_raise_pair": heuristic_raise_pair,
+        "heuristic_medium_call": heuristic_medium_call,
         "label": label,
         "budgets": {
             "search_iterations": search_iterations,
@@ -473,6 +497,8 @@ def compare_runs(baseline: dict, candidate: dict) -> dict:
         ),
         "baseline_heuristic_raise_pair": baseline.get("heuristic_raise_pair"),
         "candidate_heuristic_raise_pair": candidate.get("heuristic_raise_pair"),
+        "baseline_heuristic_medium_call": baseline.get("heuristic_medium_call"),
+        "candidate_heuristic_medium_call": candidate.get("heuristic_medium_call"),
         "split": baseline["split"],
         "seeds": baseline["seeds"],
         "hands": baseline["hands"],
@@ -507,6 +533,7 @@ def replay_decisions(
     mcts_rollout: Literal["random", "heuristic"] | None = None,
     heuristic_call_equity_samples: int | None = None,
     heuristic_raise_pair: float | None = None,
+    heuristic_medium_call: float | None = None,
 ) -> dict:
     """Evaluate captured decisions with restored or fresh agent state."""
     if result["version"] != VERSION:
@@ -535,6 +562,9 @@ def replay_decisions(
     if heuristic_raise_pair is None and agent_key == "heuristic":
         heuristic_raise_pair = result.get("heuristic_raise_pair")
     _validate_heuristic_raise_pair(agent_key, heuristic_raise_pair)
+    if heuristic_medium_call is None and agent_key == "heuristic":
+        heuristic_medium_call = result.get("heuristic_medium_call")
+    _validate_heuristic_medium_call(agent_key, heuristic_medium_call)
     scenarios = [scenario for row in result["runs"] for scenario in row.get("scenarios", [])]
     if not scenarios:
         raise ValueError("no captured decisions; rerun with --capture-decisions")
@@ -559,6 +589,7 @@ def replay_decisions(
             rollout,
             heuristic_call_equity_samples,
             heuristic_raise_pair,
+            heuristic_medium_call,
         )
         agent.set_opponent("table")
         if tuner is not None:
@@ -598,6 +629,7 @@ def replay_decisions(
         "mcts_rollout": rollout,
         "heuristic_call_equity_samples": heuristic_call_equity_samples,
         "heuristic_raise_pair": heuristic_raise_pair,
+        "heuristic_medium_call": heuristic_medium_call,
         "state_mode": state_mode,
         "label": label,
         "decisions": decisions,
@@ -651,6 +683,8 @@ def compare_decisions(baseline: dict, candidate: dict) -> dict:
         ),
         "baseline_heuristic_raise_pair": baseline.get("heuristic_raise_pair"),
         "candidate_heuristic_raise_pair": candidate.get("heuristic_raise_pair"),
+        "baseline_heuristic_medium_call": baseline.get("heuristic_medium_call"),
+        "candidate_heuristic_medium_call": candidate.get("heuristic_medium_call"),
         "scenario_sha256": baseline["scenario_sha256"],
         "scenario_source": baseline["scenario_source"],
         "baseline_source": baseline["source"],
@@ -703,6 +737,7 @@ def main() -> None:
     run_parser.add_argument("--mcts-rollout", choices=("random", "heuristic"), default="random")
     run_parser.add_argument("--heuristic-call-equity-samples", type=int, default=0)
     run_parser.add_argument("--heuristic-raise-pair", type=float)
+    run_parser.add_argument("--heuristic-medium-call", type=float)
     run_parser.add_argument("--output", type=Path, required=True)
     compare_parser = commands.add_parser("compare")
     compare_parser.add_argument("--baseline", type=Path, required=True)
@@ -716,6 +751,7 @@ def main() -> None:
     replay_parser.add_argument("--mcts-rollout", choices=("random", "heuristic"))
     replay_parser.add_argument("--heuristic-call-equity-samples", type=int)
     replay_parser.add_argument("--heuristic-raise-pair", type=float)
+    replay_parser.add_argument("--heuristic-medium-call", type=float)
     replay_parser.add_argument("--output", type=Path, required=True)
     decisions_parser = commands.add_parser("compare-decisions")
     decisions_parser.add_argument("--baseline", type=Path, required=True)
@@ -732,6 +768,7 @@ def main() -> None:
             args.mcts_rollout,
             args.heuristic_call_equity_samples,
             args.heuristic_raise_pair,
+            args.heuristic_medium_call,
         )
     elif args.command == "compare":
         result = compare_runs(_read(args.baseline), _read(args.candidate))
@@ -739,7 +776,7 @@ def main() -> None:
         result = replay_decisions(
             _read(args.result), args.agent, args.label, args.state_mode,
             args.mcts_rollout, args.heuristic_call_equity_samples,
-            args.heuristic_raise_pair,
+            args.heuristic_raise_pair, args.heuristic_medium_call,
         )
     else:
         result = compare_decisions(_read(args.baseline), _read(args.candidate))
