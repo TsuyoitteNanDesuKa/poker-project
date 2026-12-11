@@ -519,6 +519,35 @@ def test_late_position_medium_raise_is_target_only_and_replays(plan, monkeypatch
         )
 
 
+def test_board_pair_medium_raise_is_target_only_and_replays(monkeypatch):
+    plan = experiment.create_plan([1, 2], [11, 12], 96, [["heuristic"] * 3])
+    configured = []
+    original_configure = experiment._configure_agent
+
+    def record(*args, **kwargs):
+        agent, tuner = original_configure(*args, **kwargs)
+        configured.append(agent.board_pair_medium_raise)
+        return agent, tuner
+
+    monkeypatch.setattr(experiment, "_configure_agent", record)
+    result = experiment.run_plan(
+        plan, "development", "heuristic", "candidate", capture_decisions=20,
+        heuristic_board_pair_medium_raise=True,
+    )
+    assert configured[:4] == [True, False, False, False]
+    assert result["heuristic_board_pair_medium_raise"] is True
+    replay = experiment.replay_decisions(result, "heuristic", "replay")
+    assert replay["heuristic_board_pair_medium_raise"] is True
+    assert all(row["action"] == row["original_action"] for row in replay["decisions"])
+    report = experiment.compare_decisions(replay, replay)
+    assert report["candidate_heuristic_board_pair_medium_raise"] is True
+    with pytest.raises(ValueError, match="requires the heuristic agent"):
+        experiment.run_plan(
+            plan, "development", "random", "invalid",
+            heuristic_board_pair_medium_raise=True,
+        )
+
+
 @pytest.mark.parametrize(
     "development,test,hands,opponents",
     [

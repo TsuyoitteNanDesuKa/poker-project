@@ -225,6 +225,11 @@ olasiligi motorun preflop aksiyon sirasindaki son yarisinda profil degerinden
 0.20 yuksek olur. Diger pozisyonlar, el kovalar ve rakipler degismez; override
 varsayilan olarak kapalidir.
 
+`--heuristic-board-pair-medium-raise` postflop yalnizca en iyi eli tahtadaki
+tek cift olan hedef heuristic icin `raise_pair` yerine medium aggression
+olasiligini kullanir. Ozel kartla yapilan ciftler, iki cift ve daha guclu
+eller degismez. Override varsayilan olarak kapalidir.
+
 #### Back-to-back karar incelemesi
 
 Istenirse baseline kosusunda her tohum/karmadan ilk N hedef ajan karari

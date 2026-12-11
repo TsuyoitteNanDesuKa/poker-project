@@ -22,6 +22,8 @@ from poker.agents.mcts import MCTSAgent
 from poker.agents.opponent_model import OpponentModelAgent
 from poker.agents.random_agent import RandomAgent
 from poker.core.actions import Action, ActionKind
+from poker.core.cards import Card, Suit
+from poker.core.engine import Deal
 from poker.core.games import HOLDEM, KUHN, LEDUC
 from poker.match.metrics import profile_exploitability, profile_value
 from poker.match.runner import play_match
@@ -142,6 +144,53 @@ def test_heuristic_late_position_medium_raise_is_preflop_only():
     assert candidate._raise_probability(
         postflop, 0, 1, False, profile
     ) == pytest.approx(0.45)
+
+
+def test_board_pair_override_changes_only_board_only_one_pair():
+    private = (
+        Card(3, Suit.SPADES), Card(4, Suit.SPADES),
+        Card(14, Suit.SPADES), Card(13, Suit.HEARTS),
+        Card(5, Suit.SPADES), Card(6, Suit.SPADES),
+        Card(8, Suit.SPADES), Card(9, Suit.SPADES),
+    )
+    board = (
+        Card(7, Suit.SPADES), Card(7, Suit.HEARTS), Card(2, Suit.CLUBS),
+        Card(14, Suit.DIAMONDS), Card(10, Suit.CLUBS),
+    )
+    deal = Deal(private, board, cards_per_player=2, num_players=4, button=0)
+    state = HOLDEM.state_from_deal(deal)
+    candidate = HeuristicAgent(board_pair_medium_raise=True)
+    baseline = HeuristicAgent()
+    for _ in range(4):
+        state = state.apply(_by_kind(state, "call", "check"))
+    assert state.current_player() == 1
+    assert candidate.hand_strength(state, 1) == (0.45, True)
+    assert baseline.act(state, 1, random.Random(0)).kind is ActionKind.BET
+    assert candidate.act(state, 1, random.Random(0)).kind is ActionKind.CHECK
+
+    for _ in range(4):
+        state = state.apply(_by_kind(state, "check"))
+    strength, is_pair = candidate.hand_strength(state, 1)
+    assert strength == 0.60
+    assert candidate._raise_probability(
+        state, 1, candidate._bucket(strength), is_pair, candidate.profile
+    ) == candidate.profile.raise_pair
+
+    own_pair_deal = Deal(
+        private,
+        (Card(3, Suit.HEARTS), *board[1:]),
+        cards_per_player=2, num_players=4, button=0,
+    )
+    own_pair = HOLDEM.state_from_deal(own_pair_deal)
+    for _ in range(4):
+        own_pair = own_pair.apply(_by_kind(own_pair, "call", "check"))
+    assert candidate.hand_strength(own_pair, 0) == (0.45, True)
+    assert candidate._raise_probability(own_pair, 0, 1, True, candidate.profile) == 1.0
+
+    before_flop = HOLDEM.state_from_deal(deal)
+    assert candidate._raise_probability(before_flop, 1, 1, True, candidate.profile) == 1.0
+    with pytest.raises(ValueError, match="must be a boolean"):
+        HeuristicAgent(board_pair_medium_raise=1)
 
 
 def test_heuristic_call_equity_filter_folds_below_pot_odds(monkeypatch):

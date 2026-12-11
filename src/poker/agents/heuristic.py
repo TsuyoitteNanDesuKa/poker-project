@@ -66,6 +66,7 @@ class HeuristicAgent(BaseAgent):
     call_equity_samples: int = 0
     price_sensitive_medium_call: bool = False
     late_position_medium_raise: bool = False
+    board_pair_medium_raise: bool = False
 
     def __post_init__(self) -> None:
         if (
@@ -78,6 +79,8 @@ class HeuristicAgent(BaseAgent):
             raise ValueError("price_sensitive_medium_call must be a boolean")
         if not isinstance(self.late_position_medium_raise, bool):
             raise ValueError("late_position_medium_raise must be a boolean")
+        if not isinstance(self.board_pair_medium_raise, bool):
+            raise ValueError("board_pair_medium_raise must be a boolean")
 
     def hand_strength(self, state: LimitPokerState, player: int) -> tuple[float, bool]:
         """El gucunu 0..1 araligina indirger; ikinci deger cift mi bilgisini verir."""
@@ -174,6 +177,18 @@ class HeuristicAgent(BaseAgent):
         profile: HeuristicProfile,
     ) -> float:
         if is_pair:
+            if (
+                self.board_pair_medium_raise
+                and state.rules.showdown == "five_of_seven"
+                and state.round_index > 0
+                and bucket == 1
+            ):
+                from poker.core.hand_eval import ONE_PAIR, best_five
+
+                private = state.hole_cards(player)
+                score = best_five([*private, *state.revealed_public_cards])
+                if score[0] == ONE_PAIR and all(card.rank != score[1] for card in private):
+                    return profile.aggression[bucket]
             return profile.raise_pair
 
         probability = profile.aggression[bucket]
