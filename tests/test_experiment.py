@@ -342,6 +342,48 @@ def test_heuristic_call_equity_filter_replays_as_target_configuration(plan):
     assert report["candidate_heuristic_call_equity_samples"] == 1
 
 
+def test_heuristic_raise_pair_override_only_changes_target_and_replays(plan, monkeypatch):
+    plan = experiment.create_plan(
+        [1, 2], [11, 12], 96, [["heuristic", "random", "random"]]
+    )
+    configured = []
+    original_configure = experiment._configure_agent
+
+    def record(*args, **kwargs):
+        agent, tuner = original_configure(*args, **kwargs)
+        configured.append(agent)
+        return agent, tuner
+
+    monkeypatch.setattr(experiment, "_configure_agent", record)
+    candidate = experiment.run_plan(
+        plan,
+        "development",
+        "heuristic",
+        "lower-pair-raise",
+        capture_decisions=4,
+        heuristic_raise_pair=0.7,
+    )
+    target, opponent, *_ = configured[:4]
+    assert target.profile.raise_pair == pytest.approx(0.7)
+    assert opponent.profile.raise_pair == pytest.approx(1.0)
+    assert candidate["heuristic_raise_pair"] == pytest.approx(0.7)
+
+    replay = experiment.replay_decisions(candidate, "heuristic", "replay")
+    assert replay["heuristic_raise_pair"] == pytest.approx(0.7)
+    report = experiment.compare_decisions(replay, replay)
+    assert report["baseline_heuristic_raise_pair"] == pytest.approx(0.7)
+    assert report["candidate_heuristic_raise_pair"] == pytest.approx(0.7)
+
+    with pytest.raises(ValueError, match="between 0 and 1"):
+        experiment.run_plan(
+            plan, "development", "heuristic", "invalid", heuristic_raise_pair=1.1
+        )
+    with pytest.raises(ValueError, match="requires the heuristic agent"):
+        experiment.run_plan(
+            plan, "development", "random", "invalid", heuristic_raise_pair=0.7
+        )
+
+
 @pytest.mark.parametrize(
     "development,test,hands,opponents",
     [

@@ -204,6 +204,11 @@ varsayilan davranisinda kalir. Varsayilan 0 degeri urun ve diger deney
 kosullarini degistirmez. Deney ciktisinda kullanilan ornek sayisi kaydedilir;
 eslesik baseline/candidate kosularinda ayni plan ve butceyi kullanin.
 
+Ikinci bir heuristic deney knob'u `--heuristic-raise-pair 0.7` ile yalniz hedef
+ajanin `raise_pair` olasiligini degistirir; rakip Heuristic ajanlar ve urun
+varsayilani etkilenmez. Bu secenek tek degiskenli cift-raise adaylarini ayni
+ajan anahtari ve planla karsilastirmak icindir.
+
 #### Back-to-back karar incelemesi
 
 Istenirse baseline kosusunda her tohum/karmadan ilk N hedef ajan karari
