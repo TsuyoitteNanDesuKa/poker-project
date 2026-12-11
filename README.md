@@ -194,7 +194,9 @@ olsa da rollout maliyeti farkli olabileceginden karar surelerini de raporlayin.
 Eslesmis karar tekrarinda adayi `replay-decisions --agent mcts --mcts-rollout
 heuristic` ile secin. [Bagimsiz kabul olcumu](docs/MCTS_ROLLOUT_ACCEPTANCE.md)
 12 iterasyonlu deneyde olumlu bulundu; urun varsayilani 400 iterasyonda ve
-esit maliyette olculmediginden `random` olarak korunur.
+esit gercek maliyette yeterince olculmediginden `random` olarak korunur.
+Sonraki [iterasyon ve nominal sure butceli tarama](docs/MCTS_ROLLOUT_EXPLORATION.md#farkli-iterasyon-ve-nominal-sure-butceleri-gelistirme-taramasi)
+400 iterasyonda guc kaniti saglamaz.
 
 Deneysel `run --agent mcts --mcts-time-budget-ms 10` yalniz hedef MCTS'in
 her kararindaki aramayi ayni 10 ms saat butcesiyle sinirlar; bu modda

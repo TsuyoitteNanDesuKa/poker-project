@@ -1,0 +1,138 @@
+{
+  "baseline": "time8-random",
+  "candidate": "time8-heuristic",
+  "baseline_mcts_rollout": "random",
+  "candidate_mcts_rollout": "heuristic",
+  "mcts_time_budget_ms": 8.0,
+  "baseline_heuristic_call_equity_samples": 0,
+  "candidate_heuristic_call_equity_samples": 0,
+  "baseline_heuristic_raise_pair": null,
+  "candidate_heuristic_raise_pair": null,
+  "baseline_heuristic_medium_call": null,
+  "candidate_heuristic_medium_call": null,
+  "baseline_heuristic_price_sensitive_medium_call": false,
+  "candidate_heuristic_price_sensitive_medium_call": false,
+  "baseline_heuristic_late_position_medium_raise": false,
+  "candidate_heuristic_late_position_medium_raise": false,
+  "baseline_heuristic_board_pair_medium_raise": false,
+  "candidate_heuristic_board_pair_medium_raise": false,
+  "split": "development",
+  "seeds": [
+    97000,
+    97001,
+    97002,
+    97003,
+    97004,
+    97005,
+    97006,
+    97007
+  ],
+  "hands": 192,
+  "baseline_source": {
+    "commit": "af26ecdb165451ed53d811aafa8a65cde4244fbb",
+    "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "python_source_sha256": "228b242599d23829ac73f6a720187ad07d8fe07b5286a5e453226215cf5a5d52"
+  },
+  "candidate_source": {
+    "commit": "af26ecdb165451ed53d811aafa8a65cde4244fbb",
+    "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "python_source_sha256": "228b242599d23829ac73f6a720187ad07d8fe07b5286a5e453226215cf5a5d52"
+  },
+  "confidence_method": "normal approximation on paired seed means",
+  "overall": {
+    "mean_difference": 0.6689453124999999,
+    "variance": 1.3408768669007316,
+    "ci95": [
+      -0.13346693097436568,
+      1.4713575559743655
+    ],
+    "paired_differences": [
+      0.7552083333333333,
+      0.5,
+      1.5169270833333333,
+      1.9114583333333333,
+      -1.3385416666666667,
+      1.8020833333333333,
+      0.8541666666666666,
+      -0.6497395833333335
+    ]
+  },
+  "mixes": [
+    {
+      "opponents": [
+        "random",
+        "heuristic",
+        "tight_passive"
+      ],
+      "mean_difference": 0.16927083333333326,
+      "variance": 0.9863145616319445,
+      "ci95": [
+        -0.518923068554072,
+        0.8574647352207385
+      ],
+      "paired_differences": [
+        0.22916666666666652,
+        0.6614583333333333,
+        -0.02864583333333348,
+        1.625,
+        -1.635416666666667,
+        0.25,
+        0.9114583333333333,
+        -0.6588541666666666
+      ]
+    },
+    {
+      "opponents": [
+        "random",
+        "opponent_model",
+        "bandit"
+      ],
+      "mean_difference": 1.1686197916666665,
+      "variance": 2.631641690693204,
+      "ci95": [
+        0.04448995121118049,
+        2.2927496321221525
+      ],
+      "paired_differences": [
+        1.28125,
+        0.3385416666666667,
+        3.0625,
+        2.1979166666666665,
+        -1.0416666666666665,
+        3.3541666666666665,
+        0.796875,
+        -0.6406250000000002
+      ]
+    }
+  ],
+  "baseline_cost": {
+    "total_elapsed_seconds": 60.71661850000055,
+    "decisions": 6357,
+    "mean_decision_ms": 8.492773588169303,
+    "median_seed_p95_decision_ms": 9.329199999910998
+  },
+  "candidate_cost": {
+    "total_elapsed_seconds": 61.784675100000186,
+    "decisions": 6301,
+    "mean_decision_ms": 8.858758070149204,
+    "median_seed_p95_decision_ms": 10.692950000020573
+  },
+  "acceptance": "insufficient",
+  "acceptance_requirements": {
+    "test_split": false,
+    "at_least_50_seeds": false,
+    "at_least_1000_hands": false,
+    "same_agent_key": true,
+    "deterministic_iteration_budget": false
+  },
+  "limitations": [
+    "Confidence intervals are unadjusted for multiple opponent mixes.",
+    "Equal seeds do not imply identical actions or learning trajectories.",
+    "Attribution to the target agent assumes other source changes are controlled.",
+    "Normal intervals are approximate, especially with few seeds.",
+    "The fixed balanced schedule does not eliminate time-order effects.",
+    "Different agent types are exploratory comparisons, not version acceptance.",
+    "Decision timings are wall-clock observations and may vary between runs.",
+    "Timed searches depend on system load and are not eligible for deterministic acceptance."
+  ]
+}

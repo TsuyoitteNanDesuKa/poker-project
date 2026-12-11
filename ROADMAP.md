@@ -153,7 +153,10 @@ tek basina guclenme kaniti degildir; Faz 4 eslesmis kabul olcumu gereklidir.
    varsayilani rastgele rollout olarak korunur. [Gelistirme olcumu](docs/MCTS_ROLLOUT_EXPLORATION.md)
    tamamlandi. [Bagimsiz kabul olcumu](docs/MCTS_ROLLOUT_ACCEPTANCE.md)
    12 iterasyon ve iki karma icin esikleri sagladi; urun varsayilani 400
-   iterasyonda ayrica olculmediginden rastgele rollout olarak kalir.
+   iterasyonda yeterince olculmediginden rastgele rollout olarak kalir.
+   [Farkli iterasyon ve nominal sure butceli gelistirme taramasi](docs/MCTS_ROLLOUT_EXPLORATION.md#farkli-iterasyon-ve-nominal-sure-butceleri-gelistirme-taramasi)
+   yeni butce icin ilerletme esiklerini saglamadi; 400 iterasyon yalniz iki
+   tohumlu pilotta incelendi, sureli kosular deterministik kabul kaniti degildir.
 2. [x] **Koltuk bazli rakip modeli:** Diger oyunculari ayri gozleyip stratejiyi
    uyarlayan aday; rakip kimligi, ayrik ogrenme, degisim ve kayit/yukleme
    testleri ile mevcut masa modeliyle karsilastir. [Kontrollu karsilastirma ve
