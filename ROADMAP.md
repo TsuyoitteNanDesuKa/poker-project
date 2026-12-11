@@ -298,7 +298,10 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    sonrasinda ayrilmis test araligi calistirilmadi. Preflop gec-pozisyon
    medium-raise hipotezi pozitif ama belirsiz sonuc verdi; [gelistirme
    taramasi](docs/AI_ROBUSTNESS_DRIFT.md#heuristic-late-position-medium-raise-development-screen)
-   nedeniyle test araligi calistirilmadi.
+   nedeniyle test araligi calistirilmadi. Yalniz tahtadaki cift icin
+   medium-raise adayi da [gelistirmede belirsiz](docs/AI_ROBUSTNESS_DRIFT.md#heuristic-board-only-pair-development-screen)
+   kaldi ve final teste alinmadi. [Toplu hipotez ve sonuc ozeti](docs/AI_ROBUSTNESS_DRIFT.md#ajan-guclendirme-hipotezleri-toplu-sonuc)
+   kanit turlerini ayri raporlar.
 3. [x] **Adaptif ajan testleri** (4.1.1, 4.1.3): Ayni baslangic durumu ve
    kontrollu rakip davranisiyla ogrenme penceresi, parametre sinirlari, rakip
    degisimi, ogrenmenin devam etmesi ve kayit/yukleme sonrasi deterministik

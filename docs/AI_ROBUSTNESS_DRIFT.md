@@ -1,5 +1,35 @@
 # Policy robustness, drift, and reward-risk evidence
 
+## Ajan guclendirme hipotezleri: toplu sonuc
+
+Farklar aday eksi baseline, esit agirlikli ortalama net fis/el ve tohum
+ortalamalari uzerinden yaklasik %95 guven araligidir. Heuristic satirlari
+ayni ajan anahtari ve uc rakip karmasi ile eslesmis karsilastirmalardir.
+Gelistirme sonuclari kabul testi degildir; farkli tohum ve kosullardaki
+satirlar dogrudan siralama veya meta-analiz olarak yorumlanmamalidir.
+
+| Hipotez / aday | Veri ve kapsam | Fark [%95 GA] | Karar |
+| --- | --- | --- | --- |
+| [Postflop equity-call filtresi](#same-agent-heuristic-postflop-equity-call-filter) | Bagimsiz test, 50 tohum x 1056 el | -1.479 [-2.189, -0.769] | Kabul basarisiz; varsayilan kapali |
+| [Ciftte raise: 1.0 -> 0.70](#heuristic-pair-raise-development-screen) | Gelistirme, 50 x 1056 | -2.316 [-3.358, -1.274] | Reddedildi; final test yok |
+| [Medium call: 0.40 -> 0.55](#heuristic-medium-call-development-screen) | Gelistirme, 50 x 1056 | +0.628 [-0.367, +1.623] | Belirsiz; final test yok |
+| [Pot odds'a duyarli medium call](#heuristic-pot-odds-sensitive-medium-call-development-screen) | Gelistirme, 50 x 1056 | -0.932 [-1.684, -0.179] | Reddedildi; final test yok |
+| [Gec pozisyonda medium raise](#heuristic-late-position-medium-raise-development-screen) | Gelistirme, 50 x 1056 | +0.355 [-0.492, +1.202] | Belirsiz; final test yok |
+| [Yalniz tahtadaki ciftte medium raise](#heuristic-board-only-pair-development-screen) | Gelistirme, 50 x 1056 | +0.197 [-0.566, +0.960] | Belirsiz; final test yok |
+
+Ilgili diger ajan karsilastirmalari ayni heuristic degisiklik sinifi degildir:
+
+| Aday | Veri ve kapsam | Fark [%95 GA] | Yorum |
+| --- | --- | --- | --- |
+| [Kural destekli MCTS rollout](MCTS_ROLLOUT_ACCEPTANCE.md) | Bagimsiz test, 50 x 1056, iki karma, 12 iterasyon | +0.590 [+0.392, +0.789] | Bu kosullarda kabul gecti; 400 iterasyonlu urun varsayilanina genellenmez |
+| [Supervised tree / heuristic](#expanded-held-out-strength-comparison) | Bagimsiz test, 50 x 1056, uc karma | -4.305 [-5.008, -3.603] | Tree daha dusuk; farkli ajanlar, ayni-ajan kabul olcumu degil |
+| [Contextual bandit / bandit](CONTEXTUAL_BANDIT_EXPLORATION.md) | Gelistirme pilotu, 8 x 192, iki karma | -0.648 [-2.108, +0.813] | Belirsiz; farkli ajanlar, kabul olcumu degil |
+| [Koltuk bazli rakip modeli](SEAT_BASED_OPPONENT_MODEL.md) | Kontrollu sentetik davranis testi | Getiri farki olculmedi | Davranis kaniti var; guc iddiasi yok |
+
+MCTS adayinin olumlu kabul sonucu sinirli deney kosullari icin gecerlidir;
+heuristic varsayilaninin daha guclu oldugu gosterilmemistir. Araliklar
+normal yaklasimlidir ve coklu hipotez/karmalara gore duzeltilmemistir.
+
 ## Scope and guardrails
 
 This evidence is for the synthetic `supervised_tree` candidate and existing
@@ -367,3 +397,46 @@ Development runs and comparison:
 [candidate](../data/ai_testing/heuristic_late_position_medium_raise_dev_candidate.json),
 and
 [comparison](../data/ai_testing/heuristic_late_position_medium_raise_dev_comparison.json).
+
+## Heuristic board-only pair development screen
+
+The candidate addresses postflop hands whose best category is exactly one
+pair and whose paired rank appears only on the board, not in either private
+card. Instead of the target heuristic's `raise_pair` probability, it uses the
+current medium-bucket aggression probability (initially 0.45 rather than
+1.00). The online tuner can change that profile as play proceeds. Call
+probabilities, private-card pairs, two-pair-or-better hands, preflop behavior,
+opponents, and product defaults are unchanged, though action paths can diverge.
+Kickers may still improve the board-only hand;
+the rule does not claim that such hands are equivalent to playing the board.
+
+Before observing results, promotion to a separate test was conditioned on a
+positive overall 95% CI lower bound and every opponent-mix lower bound being
+at least -0.05. This is a conservative development-screen criterion, not a
+claim of final acceptance or an adjustment for repeated experiments.
+
+The paired development screen used seeds 95000-95049, 1,056 hands per seed,
+and the same three opponent mixes: 150 runs per variant. Both used source
+commit `b1d8189`, the same plan, role RNG scheme and adaptation window. Seeds
+96000-96049 were reserved but not run. No private-card scenarios were captured.
+
+Candidate-minus-baseline net chips per hand (95% CIs use 50 paired seed means):
+
+| Opponent mix | Baseline | Candidate | Difference |
+| --- | ---: | ---: | ---: |
+| heuristic / random / tight-passive | +3.436 | +3.704 | +0.268 [-1.183, +1.719] |
+| loose-aggressive / random / heuristic | +0.193 | +1.044 | +0.851 [-0.244, +1.946] |
+| opponent-model / tight-passive / random | +3.110 | +2.582 | -0.528 [-1.900, +0.845] |
+| Equal-weighted overall | +2.246 | +2.443 | +0.197 [-0.566, +0.960] |
+
+The overall paired difference was positive for 28/50 seed means. The overall
+and all mix intervals include zero, so the prespecified promotion criterion is
+not met. The candidate is inconclusive, remains opt-in, and was not tested on
+the reserved split. Mean decision times were 0.061 ms for baseline and
+0.104 ms for candidate; these wall-clock observations are not a latency test.
+The extra hand evaluation is included in the candidate cost.
+
+Development runs and comparison:
+[baseline](../data/ai_testing/heuristic_board_pair_dev_baseline.json),
+[candidate](../data/ai_testing/heuristic_board_pair_dev_candidate.json), and
+[comparison](../data/ai_testing/heuristic_board_pair_dev_comparison.json).
