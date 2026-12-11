@@ -213,6 +213,12 @@ ajan anahtari ve planla karsilastirmak icindir.
 kovasindaki call olasiligini degistirir. Rakip politikasi ve varsayilan profil
 degismez; sonucu once gelistirme split'inde degerlendirin.
 
+Farkli bir baglam hipotezi `--heuristic-price-sensitive-medium-call` ile
+denenebilir: hedef heuristic, medium strength elde pot odds en fazla 0.20 ise
+0.70, en az 0.40 ise 0.10 call olasiligi kullanir; aradaki fiyatlarda profilin
+mevcut olasiligi korunur. Yalniz hedef ajana uygulanir ve varsayilan olarak
+kapalidir; once gelistirme split'inde sinayin.
+
 #### Back-to-back karar incelemesi
 
 Istenirse baseline kosusunda her tohum/karmadan ilk N hedef ajan karari

@@ -292,3 +292,41 @@ Development runs and comparison:
 No captured private-card scenarios or final-test results are included. Select
 a materially different hypothesis on development data before reserving a new
 held-out test split.
+
+## Heuristic pot-odds-sensitive medium-call development screen
+
+The next context-sensitive hypothesis conditioned medium-strength calls on
+price rather than using one probability for every call. When pot odds were at
+most 0.20, the target heuristic used a 0.70 call probability; at pot odds of
+at least 0.40, it used 0.10. Between those points, the baseline 0.40
+probability remained unchanged. Other strength buckets and opponents were not
+modified. The setting is an experiment-only override and uses no equity
+simulation.
+
+The paired development screen used 50 new seeds (91000-91049), 1,056 hands
+per seed, and the same three opponent mixes. Both variants used the same
+pre-recorded plan; each completed 150 seed/mix runs. A separate seed range
+(92000-92049) was reserved in the plan but not run. No private-card scenarios
+were captured.
+
+Candidate-minus-baseline net chips per hand (95% CIs use 50 paired seed means):
+
+| Opponent mix | Baseline | Candidate | Difference |
+| --- | ---: | ---: | ---: |
+| heuristic / random / tight-passive | +3.309 | +1.844 | -1.465 [-2.872, -0.059] |
+| loose-aggressive / random / heuristic | +0.566 | +0.572 | +0.006 [-1.251, +1.264] |
+| opponent-model / tight-passive / random | +3.217 | +1.881 | -1.336 [-2.638, -0.033] |
+| Equal-weighted overall | +2.364 | +1.432 | -0.932 [-1.684, -0.179] |
+
+The overall paired difference was positive for 16/50 seed means. Two of the
+three opponent mixes had negative mean differences with confidence intervals
+below zero; the remaining mix was inconclusive. This development screen
+rejects the policy. Do not run its reserved test split or enable the override
+by default. The baseline and candidate mean decision times were 0.059 ms and
+0.072 ms; these observations are not a latency test.
+
+Development runs and comparison:
+[baseline](../data/ai_testing/heuristic_price_sensitive_medium_call_dev_baseline.json),
+[candidate](../data/ai_testing/heuristic_price_sensitive_medium_call_dev_candidate.json),
+and
+[comparison](../data/ai_testing/heuristic_price_sensitive_medium_call_dev_comparison.json).

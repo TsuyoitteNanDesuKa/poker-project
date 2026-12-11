@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from types import SimpleNamespace
 
 import pytest
 
@@ -97,6 +98,26 @@ def test_heuristic_profile_validates_probabilities():
         HeuristicProfile(call=(0.0, 0.5))
 
 
+def test_heuristic_medium_call_responds_to_pot_odds_only_when_enabled():
+    state = SimpleNamespace(pot=4, to_call=1)
+    profile = HeuristicProfile()
+    baseline = HeuristicAgent()
+    candidate = HeuristicAgent(price_sensitive_medium_call=True)
+
+    assert baseline._call_probability(state, 1, profile) == pytest.approx(0.40)
+    assert candidate._call_probability(state, 1, profile) == pytest.approx(0.70)
+    assert candidate._call_probability(
+        SimpleNamespace(pot=2, to_call=1), 1, profile
+    ) == pytest.approx(0.40)
+    assert candidate._call_probability(
+        SimpleNamespace(pot=1.5, to_call=1), 1, profile
+    ) == pytest.approx(0.10)
+    assert candidate._call_probability(state, 0, profile) == profile.call[0]
+    assert candidate._call_probability(
+        SimpleNamespace(pot=4, to_call=0), 1, profile
+    ) == profile.call[1]
+
+
 def test_heuristic_call_equity_filter_folds_below_pot_odds(monkeypatch):
     from poker.agents import heuristic
 
@@ -135,6 +156,8 @@ def test_heuristic_call_equity_filter_folds_below_pot_odds(monkeypatch):
     assert isinstance(observed[0][1], int)
     with pytest.raises(ValueError, match="non-negative integer"):
         HeuristicAgent(call_equity_samples=-1)
+    with pytest.raises(ValueError, match="must be a boolean"):
+        HeuristicAgent(price_sensitive_medium_call=1)
 
 
 def test_heuristic_raises_with_strong_hand_more_often():

@@ -433,6 +433,49 @@ def test_heuristic_medium_call_override_only_changes_target_and_replays(plan, mo
         )
 
 
+def test_price_sensitive_medium_call_is_target_only_and_replays(plan, monkeypatch):
+    plan = experiment.create_plan(
+        [1, 2], [11, 12], 96, [["heuristic", "heuristic", "random"]]
+    )
+    configured = []
+    original_configure = experiment._configure_agent
+
+    def record(*args, **kwargs):
+        agent, tuner = original_configure(*args, **kwargs)
+        configured.append(agent)
+        return agent, tuner
+
+    monkeypatch.setattr(experiment, "_configure_agent", record)
+    candidate = experiment.run_plan(
+        plan,
+        "development",
+        "heuristic",
+        "pot-odds-medium-call",
+        capture_decisions=4,
+        heuristic_price_sensitive_medium_call=True,
+    )
+    assert [
+        getattr(agent, "price_sensitive_medium_call", False)
+        for agent in configured[:4]
+    ] == [True, False, False, False]
+    assert candidate["heuristic_price_sensitive_medium_call"] is True
+
+    replay = experiment.replay_decisions(candidate, "heuristic", "replay")
+    assert replay["heuristic_price_sensitive_medium_call"] is True
+    report = experiment.compare_decisions(replay, replay)
+    assert report["baseline_heuristic_price_sensitive_medium_call"] is True
+    assert report["candidate_heuristic_price_sensitive_medium_call"] is True
+
+    with pytest.raises(ValueError, match="requires the heuristic agent"):
+        experiment.run_plan(
+            plan,
+            "development",
+            "random",
+            "invalid",
+            heuristic_price_sensitive_medium_call=True,
+        )
+
+
 @pytest.mark.parametrize(
     "development,test,hands,opponents",
     [
