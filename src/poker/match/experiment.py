@@ -170,6 +170,20 @@ def _validate_heuristic_board_pair_medium_raise(agent_key: str, value: bool) -> 
         raise ValueError("heuristic board-pair medium-raise setting requires the heuristic agent")
 
 
+def _validate_mcts_time_budget(agent_key: str, value: float | None) -> None:
+    if value is None:
+        return
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        or value <= 0
+    ):
+        raise ValueError("MCTS time budget must be a positive finite number of milliseconds")
+    if agent_key != "mcts":
+        raise ValueError("MCTS time budget requires the mcts agent")
+
+
 def _configure_agent(
     key: str, search_iterations: int, equity_samples: int,
     mcts_rollout: Literal["random", "heuristic"] = "random",
@@ -179,6 +193,7 @@ def _configure_agent(
     heuristic_price_sensitive_medium_call: bool = False,
     heuristic_late_position_medium_raise: bool = False,
     heuristic_board_pair_medium_raise: bool = False,
+    mcts_time_budget_ms: float | None = None,
 ):
     if mcts_rollout not in ("random", "heuristic"):
         raise ValueError(f"unknown MCTS rollout policy: {mcts_rollout}")
@@ -201,6 +216,7 @@ def _configure_agent(
         key, heuristic_late_position_medium_raise
     )
     _validate_heuristic_board_pair_medium_raise(key, heuristic_board_pair_medium_raise)
+    _validate_mcts_time_budget(key, mcts_time_budget_ms)
     agent = create_agent(key, "holdem")
     agent.set_adaptive(True)
     if isinstance(agent, HeuristicAgent):
@@ -218,6 +234,7 @@ def _configure_agent(
         agent.iterations = search_iterations
         if isinstance(agent, MCTSAgent):
             agent.rollout_policy = mcts_rollout
+            agent.time_budget_ms = mcts_time_budget_ms
     elif isinstance(agent, EquityAgent):
         agent.samples = equity_samples
     tuner = bind_tuner(agent)
@@ -285,6 +302,7 @@ def run_plan(
     heuristic_price_sensitive_medium_call: bool = False,
     heuristic_late_position_medium_raise: bool = False,
     heuristic_board_pair_medium_raise: bool = False,
+    mcts_time_budget_ms: float | None = None,
 ) -> dict:
     """Run one variant; identical plans supply identical deals and role RNGs."""
     _validate_plan(plan)
@@ -319,6 +337,9 @@ def run_plan(
         agent_key, heuristic_late_position_medium_raise
     )
     _validate_heuristic_board_pair_medium_raise(agent_key, heuristic_board_pair_medium_raise)
+    _validate_mcts_time_budget(agent_key, mcts_time_budget_ms)
+    if mcts_time_budget_ms is not None and capture_decisions:
+        raise ValueError("timed MCTS decisions cannot be captured for deterministic replay")
     seeds = plan[f"{split}_seeds"]
     runs = []
     for mix_index, mix in enumerate(plan["opponents"]):
@@ -333,6 +354,7 @@ def run_plan(
                     heuristic_price_sensitive_medium_call if role == 0 else False,
                     heuristic_late_position_medium_raise if role == 0 else False,
                     heuristic_board_pair_medium_raise if role == 0 else False,
+                    mcts_time_budget_ms if role == 0 else None,
                 )
                 for role, key in enumerate([agent_key, *mix])
             ]
@@ -416,6 +438,15 @@ def run_plan(
                 "p95_decision_ms": _p95(target_times) * 1000,
                 "scenarios": scenarios,
             })
+            if mcts_time_budget_ms is not None:
+                target = agents[0]
+                if not isinstance(target, MCTSAgent):
+                    raise TypeError("timed MCTS experiment did not create an MCTS agent")
+                runs[-1]["timed_iterations"] = target.timed_iterations
+                runs[-1]["timed_decisions"] = target.timed_decisions
+                runs[-1]["decisions_over_budget"] = sum(
+                    elapsed * 1000 > mcts_time_budget_ms for elapsed in target_times
+                )
     return {
         "version": VERSION,
         "plan_sha256": _digest(plan),
@@ -425,6 +456,7 @@ def run_plan(
         "opponents": plan["opponents"],
         "agent": agent_key,
         "mcts_rollout": mcts_rollout,
+        "mcts_time_budget_ms": mcts_time_budget_ms,
         "heuristic_call_equity_samples": heuristic_call_equity_samples,
         "heuristic_raise_pair": heuristic_raise_pair,
         "heuristic_medium_call": heuristic_medium_call,
@@ -452,6 +484,8 @@ def compare_runs(baseline: dict, candidate: dict) -> dict:
     ):
         if baseline[key] != candidate[key]:
             raise ValueError(f"experiment mismatch: {key}")
+    if baseline.get("mcts_time_budget_ms") != candidate.get("mcts_time_budget_ms"):
+        raise ValueError("experiment mismatch: mcts_time_budget_ms")
     if baseline["version"] != VERSION:
         raise ValueError("unsupported result version")
     expected = {
@@ -532,6 +566,7 @@ def compare_runs(baseline: dict, candidate: dict) -> dict:
         and len(baseline["seeds"]) >= 50
         and baseline["hands"] >= 1000
         and baseline["agent"] == candidate["agent"]
+        and baseline.get("mcts_time_budget_ms") is None
     )
     passed = (
         overall_summary["mean_difference"] >= 0.05
@@ -543,6 +578,7 @@ def compare_runs(baseline: dict, candidate: dict) -> dict:
         "candidate": candidate["label"],
         "baseline_mcts_rollout": baseline.get("mcts_rollout", "random"),
         "candidate_mcts_rollout": candidate.get("mcts_rollout", "random"),
+        "mcts_time_budget_ms": baseline.get("mcts_time_budget_ms"),
         "baseline_heuristic_call_equity_samples": baseline.get(
             "heuristic_call_equity_samples", 0
         ),
@@ -587,6 +623,7 @@ def compare_runs(baseline: dict, candidate: dict) -> dict:
             "at_least_50_seeds": len(baseline["seeds"]) >= 50,
             "at_least_1000_hands": baseline["hands"] >= 1000,
             "same_agent_key": baseline["agent"] == candidate["agent"],
+            "deterministic_iteration_budget": baseline.get("mcts_time_budget_ms") is None,
         },
         "limitations": [
             "Confidence intervals are unadjusted for multiple opponent mixes.",
@@ -596,6 +633,7 @@ def compare_runs(baseline: dict, candidate: dict) -> dict:
             "The fixed balanced schedule does not eliminate time-order effects.",
             "Different agent types are exploratory comparisons, not version acceptance.",
             "Decision timings are wall-clock observations and may vary between runs.",
+            "Timed searches depend on system load and are not eligible for deterministic acceptance.",
         ],
     }
 
@@ -613,6 +651,8 @@ def replay_decisions(
     """Evaluate captured decisions with restored or fresh agent state."""
     if result["version"] != VERSION:
         raise ValueError("unsupported experiment result")
+    if result.get("mcts_time_budget_ms") is not None:
+        raise ValueError("timed MCTS decisions cannot be deterministically replayed")
     if agent_key not in agent_catalog("holdem"):
         raise ValueError(f"unsupported Hold'em agent: {agent_key}")
     if not label.strip():
@@ -856,6 +896,7 @@ def main() -> None:
     run_parser.add_argument("--adapt-window", type=int, default=8)
     run_parser.add_argument("--capture-decisions", type=int, default=0)
     run_parser.add_argument("--mcts-rollout", choices=("random", "heuristic"), default="random")
+    run_parser.add_argument("--mcts-time-budget-ms", type=float)
     run_parser.add_argument("--heuristic-call-equity-samples", type=int, default=0)
     run_parser.add_argument("--heuristic-raise-pair", type=float)
     run_parser.add_argument("--heuristic-medium-call", type=float)
@@ -905,6 +946,7 @@ def main() -> None:
             args.heuristic_price_sensitive_medium_call,
             args.heuristic_late_position_medium_raise,
             args.heuristic_board_pair_medium_raise,
+            args.mcts_time_budget_ms,
         )
     elif args.command == "compare":
         result = compare_runs(_read(args.baseline), _read(args.candidate))

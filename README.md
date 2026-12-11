@@ -196,6 +196,17 @@ heuristic` ile secin. [Bagimsiz kabul olcumu](docs/MCTS_ROLLOUT_ACCEPTANCE.md)
 12 iterasyonlu deneyde olumlu bulundu; urun varsayilani 400 iterasyonda ve
 esit maliyette olculmediginden `random` olarak korunur.
 
+Deneysel `run --agent mcts --mcts-time-budget-ms 10` yalniz hedef MCTS'in
+her kararindaki aramayi ayni 10 ms saat butcesiyle sinirlar; bu modda
+`--search-iterations` hedef ajanda kullanilmaz. Baslamis simulasyon
+tamamlanir ve en az bir simulasyon yapilir, dolayisiyla gercek sure butceyi
+asabilir. Kosular, tamamlanan simulasyon ve arama karari sayisini, mevcut
+karar surelerini ve toplam karar suresi butceyi asan karar sayisini raporlar.
+Saat ve sistem yuku nedeniyle bu kosular
+deterministik degildir; karar yakalama/tekrar ve deterministik kabul icin
+kullanilamaz (`insufficient`). Esit nominal butce, esit gercek CPU maliyeti
+veya gecikme garantisi degildir; sure ve asimlari ayrica inceleyin.
+
 Heuristic icin deneysel postflop call filtresi
 `run --agent heuristic --heuristic-call-equity-samples 16` ile hedef ajana
 uygulanir. Ajan, normal profiline gore call sececegi postflop kararinda Monte

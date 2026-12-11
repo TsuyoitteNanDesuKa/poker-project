@@ -100,6 +100,28 @@ def test_heuristic_profile_validates_probabilities():
         HeuristicProfile(call=(0.0, 0.5))
 
 
+def test_mcts_time_budget_completes_at_least_one_iteration(monkeypatch):
+    from poker.agents import mcts
+
+    times = iter((0.0, 0.001, 0.003))
+    monkeypatch.setattr(mcts, "perf_counter", lambda: next(times))
+    agent = MCTSAgent(time_budget_ms=2)
+    state = KUHN.state_from_deal(kuhn_deal(13, 11))
+    assert agent.act(state, 0, random.Random(7)) in state.legal_actions()
+    assert agent.timed_decisions == 1
+    assert agent.timed_iterations == 2
+    assert "2 ms" in agent.rationale(state, 0, Action.check())
+
+    times = iter((0.0, 1.0))
+    monkeypatch.setattr(mcts, "perf_counter", lambda: next(times))
+    agent = MCTSAgent(time_budget_ms=0.1)
+    assert agent.act(state, 0, random.Random(7)) in state.legal_actions()
+    assert agent.timed_iterations == 1
+    for value in (0, -1, float("nan"), float("inf"), True):
+        with pytest.raises(ValueError, match="positive finite"):
+            MCTSAgent(time_budget_ms=value)
+
+
 def test_heuristic_medium_call_responds_to_pot_odds_only_when_enabled():
     state = SimpleNamespace(pot=4, to_call=1)
     profile = HeuristicProfile()

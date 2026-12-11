@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass, field
+from time import perf_counter
 from typing import Literal
 
 from poker.agents.base import BaseAgent
@@ -44,10 +45,20 @@ class MCTSAgent(BaseAgent):
     iterations: int = 400
     exploration: float = EXPLORATION
     rollout_policy: Literal["random", "heuristic"] = "random"
+    time_budget_ms: float | None = None
+    timed_iterations: int = field(default=0, init=False)
+    timed_decisions: int = field(default=0, init=False)
 
     def __post_init__(self) -> None:
         if self.rollout_policy not in ("random", "heuristic"):
             raise ValueError(f"Unknown MCTS rollout policy: {self.rollout_policy}")
+        if self.time_budget_ms is not None and (
+            isinstance(self.time_budget_ms, bool)
+            or not isinstance(self.time_budget_ms, (int, float))
+            or not math.isfinite(self.time_budget_ms)
+            or self.time_budget_ms <= 0
+        ):
+            raise ValueError("MCTS time budget must be a positive finite number of milliseconds")
 
     def act(self, state: LimitPokerState, player: int, rng: random.Random) -> Action:
         legal = state.legal_actions()
@@ -72,12 +83,25 @@ class MCTSAgent(BaseAgent):
                 return game.sample_consistent_deal(state, player, rng)
 
         root = _Node()
-        for _ in range(self.iterations):
+        deadline = (
+            perf_counter() + self.time_budget_ms / 1000
+            if self.time_budget_ms is not None else None
+        )
+        completed = 0
+        while (
+            completed < self.iterations if deadline is None
+            else completed == 0 or perf_counter() < deadline
+        ):
             deal = sample_deal()
             det = game.state_from_deal(deal, state.history)
             value = self._simulate(root, det, player, rng)
             root.visits += 1
             root.total += value
+            completed += 1
+
+        if deadline is not None:
+            self.timed_iterations += completed
+            self.timed_decisions += 1
 
         if not root.children:  # pragma: no cover - savunma amacli
             return legal[0]
@@ -150,6 +174,12 @@ class MCTSAgent(BaseAgent):
         return state.returns()[player]
 
     def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
+        if self.time_budget_ms is not None:
+            return (
+                f"Used a {self.time_budget_ms:g} ms search budget, sampling hidden cards "
+                f"from deals consistent with the observation and evaluating "
+                f"{self.rollout_policy} rollouts."
+            )
         return (
             f"Ran {self.iterations} simulations, sampling hidden cards from deals "
             f"consistent with the observation and evaluating {self.rollout_policy} rollouts."

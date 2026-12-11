@@ -137,6 +137,12 @@ def test_acceptance_requires_test_split_all_mix_thresholds_and_sample_size(plan)
     report = experiment.compare_runs(template, candidate)
     assert report["overall"]["mean_difference"] == pytest.approx(0.15)
     assert report["acceptance"] == "pass"
+    timed_baseline = copy.deepcopy(template)
+    timed_candidate = copy.deepcopy(candidate)
+    timed_baseline["mcts_time_budget_ms"] = timed_candidate["mcts_time_budget_ms"] = 10
+    timed_report = experiment.compare_runs(timed_baseline, timed_candidate)
+    assert timed_report["acceptance"] == "insufficient"
+    assert not timed_report["acceptance_requirements"]["deterministic_iteration_budget"]
     for row in candidate["runs"]:
         if row["mix_index"] == 1:
             row["net"][0] = -0.06 * 1056
@@ -261,6 +267,44 @@ def test_experiment_compares_only_target_mcts_rollout_on_same_scenarios(plan):
         experiment.run_plan(plan, "development", "random", "bad", mcts_rollout="heuristic")
     with pytest.raises(ValueError, match="unknown MCTS"):
         experiment.run_plan(plan, "development", "mcts", "bad", mcts_rollout="invalid")
+
+
+def test_timed_mcts_experiment_is_target_only_and_not_replayable(monkeypatch):
+    plan = experiment.create_plan([1, 2], [11, 12], 96, [["mcts", "random", "random"]])
+    configured = []
+    original_configure = experiment._configure_agent
+
+    def record(*args, **kwargs):
+        agent, tuner = original_configure(*args, **kwargs)
+        configured.append(agent)
+        return agent, tuner
+
+    monkeypatch.setattr(experiment, "_configure_agent", record)
+    result = experiment.run_plan(
+        plan, "development", "mcts", "timed", search_iterations=1,
+        mcts_time_budget_ms=0.001,
+    )
+    assert configured[0].time_budget_ms == 0.001
+    assert configured[1].time_budget_ms is None
+    assert result["mcts_time_budget_ms"] == 0.001
+    assert all(0 < row["timed_decisions"] <= row["timed_iterations"] for row in result["runs"])
+    assert all(0 <= row["decisions_over_budget"] <= row["decisions"] for row in result["runs"])
+    report = experiment.compare_runs(result, result)
+    assert report["mcts_time_budget_ms"] == 0.001
+    assert report["acceptance"] == "insufficient"
+    with pytest.raises(ValueError, match="cannot be deterministically replayed"):
+        experiment.replay_decisions(result, "mcts", "replay")
+    with pytest.raises(ValueError, match="cannot be captured"):
+        experiment.run_plan(
+            plan, "development", "mcts", "capture", capture_decisions=1,
+            mcts_time_budget_ms=1,
+        )
+    with pytest.raises(ValueError, match="requires the mcts agent"):
+        experiment.run_plan(plan, "development", "random", "bad", mcts_time_budget_ms=1)
+    mismatch = copy.deepcopy(result)
+    mismatch["mcts_time_budget_ms"] = 2
+    with pytest.raises(ValueError, match="mcts_time_budget_ms"):
+        experiment.compare_runs(result, mismatch)
 
 
 def test_experiment_rollout_setting_does_not_change_mcts_opponent(monkeypatch):
