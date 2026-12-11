@@ -255,3 +255,40 @@ Full per-seed development runs and comparison:
 [baseline](../data/ai_testing/heuristic_pair_raise_dev_baseline.json),
 [candidate](../data/ai_testing/heuristic_pair_raise_dev_candidate.json), and
 [comparison](../data/ai_testing/heuristic_pair_raise_dev_comparison.json).
+
+## Heuristic medium-call development screen
+
+A separate hypothesis increased only the target heuristic's medium-strength
+call probability from 0.40 to 0.55. The motivation was that a single static
+continuation probability might be too restrictive for the middle bucket; this
+candidate adds no Monte Carlo computation. It does not change call behavior
+for low/high buckets or any opponent.
+
+The paired development screen used 50 seeds (89000-89049), 1,056 hands per
+seed, and the same three opponent mixes. Baseline and candidate used the same
+`heuristic` key, source commit `c608901`, plan, and adaptation window; each
+completed 150 seed/mix runs. The test split was not run.
+
+Candidate-minus-baseline net chips per hand (95% CIs use 50 paired seed means):
+
+| Opponent mix | Baseline | Candidate | Difference |
+| --- | ---: | ---: | ---: |
+| heuristic / random / tight-passive | +4.343 | +3.915 | -0.428 [-2.212, +1.356] |
+| loose-aggressive / random / heuristic | +1.079 | +1.627 | +0.548 [-0.693, +1.789] |
+| opponent-model / tight-passive / random | +1.945 | +3.709 | +1.764 [-0.006, +3.534] |
+| Equal-weighted overall | +2.456 | +3.084 | +0.628 [-0.367, +1.623] |
+
+The aggregate difference was positive for 28/50 seed means, but its confidence
+interval includes zero. The effect also varied across mixes, so this is not a
+robust development signal for promotion to held-out testing. Keep the
+0.55 setting as an experiment-only override; the default remains 0.40. The
+candidate decision cost was close to baseline (mean 0.062 vs 0.058 ms), but
+these wall-clock timings are not a latency test.
+
+Development runs and comparison:
+[baseline](../data/ai_testing/heuristic_medium_call_dev_baseline.json),
+[candidate](../data/ai_testing/heuristic_medium_call_dev_candidate.json), and
+[comparison](../data/ai_testing/heuristic_medium_call_dev_comparison.json).
+No captured private-card scenarios or final-test results are included. Select
+a materially different hypothesis on development data before reserving a new
+held-out test split.
