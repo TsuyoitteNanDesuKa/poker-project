@@ -295,7 +295,10 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    karsilastirmasi](docs/AI_ROBUSTNESS_DRIFT.md#heuristic-medium-call-development-screen)
    nedeniyle final teste alinmadi. Pot-odds'a duyarli medium-call hipotezi de
    50 gelistirme tohumunda olumsuz sonuc verdi; [gelistirme taramasi](docs/AI_ROBUSTNESS_DRIFT.md#heuristic-pot-odds-sensitive-medium-call-development-screen)
-   sonrasinda ayrilmis test araligi calistirilmadi.
+   sonrasinda ayrilmis test araligi calistirilmadi. Preflop gec-pozisyon
+   medium-raise hipotezi pozitif ama belirsiz sonuc verdi; [gelistirme
+   taramasi](docs/AI_ROBUSTNESS_DRIFT.md#heuristic-late-position-medium-raise-development-screen)
+   nedeniyle test araligi calistirilmadi.
 3. [x] **Adaptif ajan testleri** (4.1.1, 4.1.3): Ayni baslangic durumu ve
    kontrollu rakip davranisiyla ogrenme penceresi, parametre sinirlari, rakip
    degisimi, ogrenmenin devam etmesi ve kayit/yukleme sonrasi deterministik

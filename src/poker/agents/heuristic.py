@@ -65,6 +65,7 @@ class HeuristicAgent(BaseAgent):
     profile: HeuristicProfile = field(default_factory=HeuristicProfile)
     call_equity_samples: int = 0
     price_sensitive_medium_call: bool = False
+    late_position_medium_raise: bool = False
 
     def __post_init__(self) -> None:
         if (
@@ -75,6 +76,8 @@ class HeuristicAgent(BaseAgent):
             raise ValueError("call_equity_samples must be a non-negative integer")
         if not isinstance(self.price_sensitive_medium_call, bool):
             raise ValueError("price_sensitive_medium_call must be a boolean")
+        if not isinstance(self.late_position_medium_raise, bool):
+            raise ValueError("late_position_medium_raise must be a boolean")
 
     def hand_strength(self, state: LimitPokerState, player: int) -> tuple[float, bool]:
         """El gucunu 0..1 araligina indirger; ikinci deger cift mi bilgisini verir."""
@@ -162,6 +165,32 @@ class HeuristicAgent(BaseAgent):
             return 0.10
         return probability
 
+    def _raise_probability(
+        self,
+        state: LimitPokerState,
+        player: int,
+        bucket: int,
+        is_pair: bool,
+        profile: HeuristicProfile,
+    ) -> float:
+        if is_pair:
+            return profile.raise_pair
+
+        probability = profile.aggression[bucket]
+        if (
+            not self.late_position_medium_raise
+            or state.rules.showdown != "five_of_seven"
+            or state.round_index != 0
+            or bucket != 1
+        ):
+            return probability
+
+        first_actor = state.rules.first_actor(0, state.deal.button)
+        action_order = (player - first_actor) % state.rules.num_players
+        if action_order >= state.rules.num_players // 2:
+            return min(1.0, probability + 0.20)
+        return probability
+
     def act(self, state: LimitPokerState, player: int, rng: random.Random) -> Action:
         return self.act_with_profile(state, player, rng, self.profile)
 
@@ -184,7 +213,7 @@ class HeuristicAgent(BaseAgent):
         folds = [a for a in legal if a.kind is ActionKind.FOLD]
 
         if aggressive:
-            p_raise = profile.raise_pair if is_pair else profile.aggression[bucket]
+            p_raise = self._raise_probability(state, player, bucket, is_pair, profile)
             if rng.random() < p_raise:
                 return aggressive[-1]  # en buyuk yukseltme
             if calls and rng.random() < self._call_probability(state, bucket, profile):

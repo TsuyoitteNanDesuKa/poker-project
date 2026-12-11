@@ -118,6 +118,32 @@ def test_heuristic_medium_call_responds_to_pot_odds_only_when_enabled():
     ) == profile.call[1]
 
 
+def test_heuristic_late_position_medium_raise_is_preflop_only():
+    rules = SimpleNamespace(
+        showdown="five_of_seven",
+        num_players=4,
+        first_actor=lambda round_index, button: (button + 2) % 4,
+    )
+    state = SimpleNamespace(
+        rules=rules, round_index=0, deal=SimpleNamespace(button=0)
+    )
+    profile = HeuristicProfile()
+    baseline = HeuristicAgent()
+    candidate = HeuristicAgent(late_position_medium_raise=True)
+
+    assert baseline._raise_probability(state, 0, 1, False, profile) == pytest.approx(0.45)
+    assert candidate._raise_probability(state, 2, 1, False, profile) == pytest.approx(0.45)
+    assert candidate._raise_probability(state, 0, 1, False, profile) == pytest.approx(0.65)
+    assert candidate._raise_probability(state, 0, 0, False, profile) == profile.aggression[0]
+    assert candidate._raise_probability(state, 0, 1, True, profile) == profile.raise_pair
+    postflop = SimpleNamespace(
+        rules=rules, round_index=1, deal=SimpleNamespace(button=0)
+    )
+    assert candidate._raise_probability(
+        postflop, 0, 1, False, profile
+    ) == pytest.approx(0.45)
+
+
 def test_heuristic_call_equity_filter_folds_below_pot_odds(monkeypatch):
     from poker.agents import heuristic
 
@@ -158,6 +184,8 @@ def test_heuristic_call_equity_filter_folds_below_pot_odds(monkeypatch):
         HeuristicAgent(call_equity_samples=-1)
     with pytest.raises(ValueError, match="must be a boolean"):
         HeuristicAgent(price_sensitive_medium_call=1)
+    with pytest.raises(ValueError, match="must be a boolean"):
+        HeuristicAgent(late_position_medium_raise=1)
 
 
 def test_heuristic_raises_with_strong_hand_more_often():

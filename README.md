@@ -219,6 +219,12 @@ denenebilir: hedef heuristic, medium strength elde pot odds en fazla 0.20 ise
 mevcut olasiligi korunur. Yalniz hedef ajana uygulanir ve varsayilan olarak
 kapalidir; once gelistirme split'inde sinayin.
 
+Preflop pozisyon hipotezi `--heuristic-late-position-medium-raise` ile
+denenebilir: hedef heuristic'in, çift olmayan medium-strength ellerde raise
+olasiligi motorun preflop aksiyon sirasindaki son yarisinda profil degerinden
+0.20 yuksek olur. Diger pozisyonlar, el kovalar ve rakipler degismez; override
+varsayilan olarak kapalidir.
+
 #### Back-to-back karar incelemesi
 
 Istenirse baseline kosusunda her tohum/karmadan ilk N hedef ajan karari

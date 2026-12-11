@@ -476,6 +476,49 @@ def test_price_sensitive_medium_call_is_target_only_and_replays(plan, monkeypatc
         )
 
 
+def test_late_position_medium_raise_is_target_only_and_replays(plan, monkeypatch):
+    plan = experiment.create_plan(
+        [1, 2], [11, 12], 96, [["heuristic", "heuristic", "random"]]
+    )
+    configured = []
+    original_configure = experiment._configure_agent
+
+    def record(*args, **kwargs):
+        agent, tuner = original_configure(*args, **kwargs)
+        configured.append(agent)
+        return agent, tuner
+
+    monkeypatch.setattr(experiment, "_configure_agent", record)
+    candidate = experiment.run_plan(
+        plan,
+        "development",
+        "heuristic",
+        "late-position-medium-raise",
+        capture_decisions=4,
+        heuristic_late_position_medium_raise=True,
+    )
+    assert [
+        getattr(agent, "late_position_medium_raise", False)
+        for agent in configured[:4]
+    ] == [True, False, False, False]
+    assert candidate["heuristic_late_position_medium_raise"] is True
+
+    replay = experiment.replay_decisions(candidate, "heuristic", "replay")
+    assert replay["heuristic_late_position_medium_raise"] is True
+    report = experiment.compare_decisions(replay, replay)
+    assert report["baseline_heuristic_late_position_medium_raise"] is True
+    assert report["candidate_heuristic_late_position_medium_raise"] is True
+
+    with pytest.raises(ValueError, match="requires the heuristic agent"):
+        experiment.run_plan(
+            plan,
+            "development",
+            "random",
+            "invalid",
+            heuristic_late_position_medium_raise=True,
+        )
+
+
 @pytest.mark.parametrize(
     "development,test,hands,opponents",
     [

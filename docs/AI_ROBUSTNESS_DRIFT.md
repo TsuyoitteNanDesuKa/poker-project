@@ -330,3 +330,40 @@ Development runs and comparison:
 [candidate](../data/ai_testing/heuristic_price_sensitive_medium_call_dev_candidate.json),
 and
 [comparison](../data/ai_testing/heuristic_price_sensitive_medium_call_dev_comparison.json).
+
+## Heuristic late-position medium-raise development screen
+
+The next hypothesis increased only the target heuristic's raise probability
+for non-pair, medium-strength preflop hands by 0.20 in the latter half of the
+engine's preflop action order. With the default profile, this changes the
+probability from 0.45 to 0.65. The first actor anchors the position order;
+pair handling, other positions, postflop decisions, and opponents are
+unchanged. This remains an experiment-only override.
+
+The paired development screen used 50 new seeds (93000-93049), 1,056 hands
+per seed, and the same three opponent mixes. Both variants used the same
+pre-recorded plan; each completed 150 seed/mix runs. A separate seed range
+(94000-94049) was reserved in the plan but not run. No private-card scenarios
+were captured.
+
+Candidate-minus-baseline net chips per hand (95% CIs use 50 paired seed means):
+
+| Opponent mix | Baseline | Candidate | Difference |
+| --- | ---: | ---: | ---: |
+| heuristic / random / tight-passive | +2.542 | +3.347 | +0.805 [-0.697, +2.308] |
+| loose-aggressive / random / heuristic | +1.955 | +2.320 | +0.365 [-0.996, +1.726] |
+| opponent-model / tight-passive / random | +2.692 | +2.587 | -0.105 [-1.495, +1.286] |
+| Equal-weighted overall | +2.396 | +2.752 | +0.355 [-0.492, +1.202] |
+
+The overall paired difference was positive for 28/50 seed means. All three
+opponent-mix confidence intervals include zero, so the positive point estimate
+is not a consistent development signal for promotion. Do not run the reserved
+test split or enable the override by default. Mean decision times were 0.067
+ms for baseline and 0.065 ms for candidate; these observations are not a
+latency test.
+
+Development runs and comparison:
+[baseline](../data/ai_testing/heuristic_late_position_medium_raise_dev_baseline.json),
+[candidate](../data/ai_testing/heuristic_late_position_medium_raise_dev_candidate.json),
+and
+[comparison](../data/ai_testing/heuristic_late_position_medium_raise_dev_comparison.json).
