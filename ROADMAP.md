@@ -287,7 +287,10 @@ Kuhn/Leduc yalnizca ic arastirma ve test oracle'i olarak kalir.
    kullanilmamis test tohumlariyla yeniden degerlendirilmelidir. Ilk 10 test
    tohumu uzerindeki yalniz betimsel aksiyon dilimi analizi, [medium el
    kovasinda yogun mudahaleyi](docs/AI_ROBUSTNESS_DRIFT.md#post-hoc-action-slice-diagnostic)
-   gosterir; aday seciminde bu test tohumlari kullanilmaz.
+   gosterir; aday seciminde bu test tohumlari kullanilmaz. `raise_pair=0.70`
+   tek degiskenli gelistirme adayi da 50 tohumda baseline'dan dusuk sonuc
+   verdi; [gelistirme taramasi](docs/AI_ROBUSTNESS_DRIFT.md#heuristic-pair-raise-development-screen)
+   sonrasi held-out test yapilmadi.
 3. [x] **Adaptif ajan testleri** (4.1.1, 4.1.3): Ayni baslangic durumu ve
    kontrollu rakip davranisiyla ogrenme penceresi, parametre sinirlari, rakip
    degisimi, ogrenmenin devam etmesi ve kayit/yukleme sonrasi deterministik

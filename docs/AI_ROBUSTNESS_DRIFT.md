@@ -220,3 +220,38 @@ comparison failed, its decision cost rose substantially, and the post-hoc
 slice analysis cannot reverse that result. A new heuristic hypothesis must
 be selected on a separate development experiment and evaluated with fresh
 held-out seeds.
+
+## Heuristic pair-raise development screen
+
+The next single-variable hypothesis was to lower `raise_pair` from 1.0 to
+0.70. In the current policy, any hand marked as a pair takes the aggressive
+action whenever it is available, regardless of pair rank or board context.
+The experimental override changes only the target heuristic; default
+opponents and product behavior are unchanged.
+
+The comparison used a newly generated plan with 50 development seeds
+(86000-86049), 1,056 hands per seed, and the same three opponent mixes as
+above. The baseline and candidate used the same `heuristic` key, code commit
+`c1ad829`, deal plan, adaptation window, and RNG scheme. Each variant completed
+150 seed/mix runs. No private-card scenarios were captured. The plan's
+independent test split was not run.
+
+Candidate-minus-baseline net chips per hand (95% CIs use 50 paired seed means):
+
+| Opponent mix | Baseline | Candidate | Difference |
+| --- | ---: | ---: | ---: |
+| heuristic / random / tight-passive | +4.067 | +1.349 | -2.718 [-4.486, -0.951] |
+| loose-aggressive / random / heuristic | +2.580 | +0.783 | -1.797 [-3.671, +0.077] |
+| opponent-model / tight-passive / random | +2.406 | -0.027 | -2.433 [-3.981, -0.885] |
+| Equal-weighted overall | +3.018 | +0.702 | -2.316 [-3.358, -1.274] |
+
+The equal-weighted difference was negative for 38/50 seed means, and every
+opponent mix had a negative mean difference. This development screen rejects
+the candidate; no held-out test run is warranted. Keep the override as an
+experiment capability only, and do not deploy the profile change. A different
+hypothesis is required before reserving fresh final-test seeds.
+
+Full per-seed development runs and comparison:
+[baseline](../data/ai_testing/heuristic_pair_raise_dev_baseline.json),
+[candidate](../data/ai_testing/heuristic_pair_raise_dev_candidate.json), and
+[comparison](../data/ai_testing/heuristic_pair_raise_dev_comparison.json).
