@@ -15,6 +15,7 @@ from poker.core.cards import standard_deck
 from poker.core.actions import Action, ActionKind
 from poker.core.cards import Card, Suit
 from poker.core.engine import Deal, IllegalActionError, PokerRules
+from poker.core.equity import estimate_equity
 from poker.core.games import HOLDEM
 
 S, H, D, C = Suit.SPADES, Suit.HEARTS, Suit.DIAMONDS, Suit.CLUBS
@@ -150,6 +151,30 @@ def _passive(state):
         if action.kind in (ActionKind.CHECK, ActionKind.CALL):
             return action
     raise AssertionError("pasif aksiyon yok")
+
+
+@pytest.mark.parametrize(
+    ("board", "hole_cards", "expected"),
+    [
+        (
+            (card(14, S), card(13, S), card(12, S), card(11, S), card(10, S)),
+            (card(2, H), card(3, D)),
+            0.25,
+        ),
+        (
+            (card(13, S), card(12, S), card(11, S), card(10, S), card(2, H)),
+            (card(14, S), card(3, D)),
+            1.0,
+        ),
+    ],
+)
+def test_river_equity_counts_repeated_wins_and_splits(board, hole_cards, expected):
+    deal = holdem_deal(hole_cards, (card(4, H), card(5, D)), board)
+    state = HOLDEM.state_from_deal(deal)
+    while state.round_index < 3:
+        state = state.apply(_passive(state))
+
+    assert estimate_equity(state, 0, samples=8, seed=7) == pytest.approx(expected)
 
 
 def test_board_reveals_progressively():
