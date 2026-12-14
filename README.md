@@ -62,6 +62,23 @@ sonuclar standart mutasyon skoruna dahil edilmez; ayrica incelenmelidir. Kosu,
 A-3-4-5 dizisini yanlislikla straight sayabilecek bir mutasyonu ortaya cikardi;
 regresyon testi eklendi ve ilgili mutant yeniden kosuda olduruldu.
 
+River equity icin dort oyunculu kesin beraberlik ve galibiyet testleri
+eklendikten sonra onceki dort secilmis mutant yeniden calistirildi ve
+tamami olduruldu: [Linux CI sonucu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49372364183).
+Bu 4/4 sonucu tum cekirdegin mutasyon skoru degildir; onceki hayatta kalan,
+supheli ve testsiz mutantlarin kalan kismi henuz yeniden sinanmamistir.
+Hedefli [mutation workflow](.github/workflows/mutation.yml) yalniz ilgili
+dosyalar degistiginde veya elle calisir; ozet ve artifact raporlar, mutasyon
+skoru icin gecis esigi uygulamaz. Olculen ilk basarili is 2 dakika 35 saniye
+surmustur. `mutmut` calistirmak icin Linux onerilir.
+
+Ilk incelemede 55-58 numarali river equity mutantlari gercek hesaplama testi
+acigi olarak; `returns` 3-5 numarali mutantlar hata mesaji degisiklikleri
+olarak siniflandirildi. `returns` 25-27 savunma dalinin mesajini degistirir;
+equity 21, 25, 27 ve 28 ise river optimizasyonunu kapatir ve islevsel
+esdegerlikleri/performans etkileri ayrica dogrulanmalidir. Numaralar mutmut
+3.10.0 ve ilgili kaynak surumu icindir.
+
 ---
 
 ## Nasil kullanilir?

@@ -33,7 +33,17 @@ jobs:
           for number in 55 56 57 58; do
             python -m mutmut show "poker.core.equity.x_estimate_equity__mutmut_${number}"
           done | tee mutation-results.log
+          grep -Fq -- '-                equity += 1.0 / len(winners)' mutation-results.log
+          for expression in '= 1.0 / len(winners)' '-= 1.0 / len(winners)' \
+            '+= 1.0 * len(winners)' '+= 2.0 / len(winners)'; do
+            grep -Fq -- "+                equity ${expression}" mutation-results.log
+          done
           python -m mutmut export-cicd-stats
+          {
+            echo '## River equity: four selected mutants'
+            echo 'Reporting only; other generated mutants were not tested.'
+            grep '^# poker.core.equity' mutation-results.log
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload mutation results
         if: always()
         uses: actions/upload-artifact@v4
