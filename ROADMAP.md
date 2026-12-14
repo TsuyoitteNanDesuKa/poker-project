@@ -185,7 +185,8 @@ tek basina guclenme kaniti degildir; Faz 4 eslesmis kabul olcumu gereklidir.
 - [x] Kombinatoryal (pairwise) kapsama
 - [x] Karar tablosu ve durum gecis kapsami
 - [x] Istatistiksel anlamlilik (guven araligi)
-- [x] CI (Python 3.12/3.13/3.14, kapsam esigi %85)
+- [ ] CI (Python 3.12/3.13/3.14, kapsam esigi %85): test paketi import
+  duzeltmesinden sonra uc GitHub Actions isi de basariyla tamamlanmali.
 - [x] Cok tohumlu ajan kiyaslamasi (bagimsiz kosular, tohum bazli %95 GA)
 - [x] Mutation testing (`mutmut`) ile cekirdek test gucu olcumu; ilk tam kosu
   971 mutanttan 538 oldurulen, 307 hayatta kalan, 125 supheli ve 1 testsiz sonuc
