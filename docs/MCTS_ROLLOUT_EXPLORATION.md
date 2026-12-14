@@ -169,3 +169,52 @@ python -m poker.match.experiment compare --baseline random.json --candidate heur
 Sureli kosu tekrarinda sonuc ve sureler degisir. Yeni aday seciminde bu
 gelistirme verisi kullaniliyorsa bagimsiz, kullanilmamis test plani
 olusturulmalidir; test sinifi ve en az 50 x 1000 el kosullari korunmalidir.
+
+## Max-n dugum secimi: 400 iterasyon gelistirme taramasi
+
+MCTS'in cok oyunculu agac secimi icin `max_n` politikasi gelistirme
+verisinde, urun varsayilani olan 400 iterasyonla sinandi. Baseline her
+rakibi hedef oyuncunun getirisini dusurmeye calisan bir koalisyon gibi
+modeller (`coalition`); aday ise her agac dugumunde siradaki oyuncunun kendi
+beklenen getirisini en yuksek yapan aksiyonu secer (`max_n`). Random rollout,
+adaptasyon penceresi, plan ve arama butcesi sabit tutuldu; yalniz hedef MCTS
+secim politikasi degistirildi.
+
+- Tohumlar 100100-100107; her tohum/karmada 192 el. Iki karma: random,
+  heuristic, tight_passive ve random, opponent_model, bandit.
+- Dengeli, eslesmis planla politika basina 16 kosu / 3072 el yapildi.
+  Genel olcum, her karma agirligina esit olacak sekilde seed seviyesinde
+  eslesti.
+- Gelistirmeden bagimsiz aday secimine gecis kapisi onceden belirlendi:
+  genel fark en az +0.05 fis/el, genel %95 GA alt siniri > 0 ve her
+  karmaninin alt siniri >= -0.05 olmaliydi.
+- Iki kosu da commit `400a40a3748f1f9242767097984fd29bad4fb884` ve ayni
+  calisma agaci diff/hash ozetiyle yapildi. Kaynak diff SHA-256
+  `d85d12e11d7c8bd84d427d16f44907c302ac30fad2b1ca842643beda0d1c1553`;
+  Python kaynak SHA-256
+  `4d39938e0dc0dc1c5bfd332143cbf6d65b41503e3069b67442d47259c490a08a`.
+- Araliklar sekiz eslesmis tohum ortalamasinda normal yaklasimdir; az tohum
+  ve coklu karma karsilastirmalari nedeniyle kesifsel ve belirsizdir.
+
+| Olcum | coalition baseline | max_n aday | max_n - coalition |
+| --- | ---: | ---: | ---: |
+| Karma 1, fis/el | -0.777 | -1.086 | -0.309 [-0.787, +0.169] |
+| Karma 2, fis/el | -0.588 | -1.076 | -0.488 [-1.170, +0.194] |
+| Esit agirlikli genel, fis/el | -0.682 | -1.081 | -0.399 [-0.708, -0.089] |
+
+Ongorulen ilerletme kosulu saglanmadi: genel fark negatiftir, %95 GA sifirin
+altindadir ve iki karmanin da nokta tahmini negatiftir. Bu nedenle test
+tohumlari calistirilmadi; max-n guclenme gostermedi ve varsayilan
+`coalition` olarak kalir. Bu gelistirme sonucu Phase 4 Hold'em gucunun
+bagimsiz kabul olcumunun yerine gecmez.
+
+Baseline 4025 hedef karari ve toplam 970.7 saniye, aday 4700 karari ve
+1009.6 saniye kaydetti. Karar-basi ortalama sureler sirasiyla 239.3 ms ve
+213.2 ms, kosu p95 medyanlari 395.2 ms ve 457.2 ms idi. Karar sayilari ve
+oyun yollari farkli oldugu, sureler wall-clock oldugu icin surelerden
+algoritmanin maliyet avantaji cikarilamaz.
+
+Tekrar uretim plani gizli dagitimlari icerir; olcumde kullanilan JSON plan
+ve sonuc dosyalari oturumun ozel dosyalarinda tutulmustur. Yeni gelistirme
+tohumlariyla tekrar icin yukaridaki tohum araligini, 192 eli, iki rakip
+karmasini ve her kosuda `--search-iterations 400` secenegini kullanin.

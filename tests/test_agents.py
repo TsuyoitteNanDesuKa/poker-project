@@ -111,6 +111,7 @@ def test_mcts_time_budget_completes_at_least_one_iteration(monkeypatch):
     assert agent.timed_decisions == 1
     assert agent.timed_iterations == 2
     assert "2 ms" in agent.rationale(state, 0, Action.check())
+    assert "coalition selection" in agent.rationale(state, 0, Action.check())
 
     times = iter((0.0, 1.0))
     monkeypatch.setattr(mcts, "perf_counter", lambda: next(times))
@@ -120,6 +121,33 @@ def test_mcts_time_budget_completes_at_least_one_iteration(monkeypatch):
     for value in (0, -1, float("nan"), float("inf"), True):
         with pytest.raises(ValueError, match="positive finite"):
             MCTSAgent(time_budget_ms=value)
+
+
+def test_mcts_max_n_selection_uses_acting_players_own_utility():
+    from poker.agents.mcts import _Node
+
+    actions = (Action.check(), Action.bet(2))
+    node = _Node(4)
+    node.visits = 2
+    left = _Node(4)
+    left.visits = 1
+    left.total = [3.0, -1.0, -2.0, 0.0]
+    right = _Node(4)
+    right.visits = 1
+    right.total = [-1.0, -3.0, 4.0, 0.0]
+    node.children = dict(zip(actions, (left, right)))
+
+    coalition = MCTSAgent(selection_policy="coalition")._select(
+        node, acting_player=1, root_player=0, rng=random.Random(1)
+    )
+    max_n = MCTSAgent(selection_policy="max_n")._select(
+        node, acting_player=1, root_player=0, rng=random.Random(1)
+    )
+
+    assert coalition == actions[1]
+    assert max_n == actions[0]
+    with pytest.raises(ValueError, match="Unknown MCTS selection"):
+        MCTSAgent(selection_policy="invalid")
 
 
 def test_heuristic_medium_call_responds_to_pot_odds_only_when_enabled():
@@ -511,15 +539,17 @@ def test_mcts_heuristic_rollout_uses_current_players_and_is_reproducible(monkeyp
     monkeypatch.setattr(HeuristicAgent, "act", observe)
     state = HOLDEM.initial_state(random.Random(17), button=0)
     agent = MCTSAgent(iterations=6, rollout_policy="heuristic")
-    first = agent._rollout(state, 2, random.Random(12))
+    first = agent._rollout(state, random.Random(12))
     first_calls = calls[:]
     calls.clear()
-    assert agent._rollout(state, 2, random.Random(12)) == first
+    assert agent._rollout(state, random.Random(12)) == first
     assert calls == first_calls
     assert len(set(calls)) >= 2
+    assert len(first) == 4
+    assert sum(first) == pytest.approx(0.0)
     assert "heuristic rollouts" in agent.rationale(state, 2, state.legal_actions()[0])
     calls.clear()
-    MCTSAgent(iterations=6)._rollout(state, 2, random.Random(12))
+    MCTSAgent(iterations=6)._rollout(state, random.Random(12))
     assert calls == []
     with pytest.raises(ValueError, match="rollout policy"):
         MCTSAgent(rollout_policy="invalid")

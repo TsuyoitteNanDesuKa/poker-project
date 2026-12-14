@@ -28,9 +28,9 @@ EXPLORATION = 1.4
 class _Node:
     __slots__ = ("visits", "total", "children")
 
-    def __init__(self) -> None:
+    def __init__(self, player_count: int) -> None:
         self.visits = 0
-        self.total = 0.0
+        self.total = [0.0] * player_count
         self.children: dict[Action, "_Node"] = {}
 
 
@@ -45,6 +45,7 @@ class MCTSAgent(BaseAgent):
     iterations: int = 400
     exploration: float = EXPLORATION
     rollout_policy: Literal["random", "heuristic"] = "random"
+    selection_policy: Literal["coalition", "max_n"] = "coalition"
     time_budget_ms: float | None = None
     timed_iterations: int = field(default=0, init=False)
     timed_decisions: int = field(default=0, init=False)
@@ -52,6 +53,8 @@ class MCTSAgent(BaseAgent):
     def __post_init__(self) -> None:
         if self.rollout_policy not in ("random", "heuristic"):
             raise ValueError(f"Unknown MCTS rollout policy: {self.rollout_policy}")
+        if self.selection_policy not in ("coalition", "max_n"):
+            raise ValueError(f"Unknown MCTS selection policy: {self.selection_policy}")
         if self.time_budget_ms is not None and (
             isinstance(self.time_budget_ms, bool)
             or not isinstance(self.time_budget_ms, (int, float))
@@ -82,7 +85,7 @@ class MCTSAgent(BaseAgent):
             def sample_deal() -> object:
                 return game.sample_consistent_deal(state, player, rng)
 
-        root = _Node()
+        root = _Node(state.rules.num_players)
         deadline = (
             perf_counter() + self.time_budget_ms / 1000
             if self.time_budget_ms is not None else None
@@ -96,7 +99,8 @@ class MCTSAgent(BaseAgent):
             det = game.state_from_deal(deal, state.history)
             value = self._simulate(root, det, player, rng)
             root.visits += 1
-            root.total += value
+            for index, utility in enumerate(value):
+                root.total[index] += utility
             completed += 1
 
         if deadline is not None:
@@ -110,8 +114,8 @@ class MCTSAgent(BaseAgent):
     # -- yardimcilar ----------------------------------------------------
     def _simulate(
         self, node: _Node, state: LimitPokerState, player: int, rng: random.Random
-    ) -> float:
-        """Bir simulasyon yurutur ve ``player`` acisindan degeri dondurur.
+    ) -> tuple[float, ...]:
+        """Return each player's utility for one simulation.
 
         Istatistik guncellemesi **cagiran tarafta, cocuk dugume** yapilir:
         her ziyaret cocugun ``visits``/``total`` degerini artirir. (Onceki
@@ -119,31 +123,32 @@ class MCTSAgent(BaseAgent):
         Kok dugumun sayaci ``act`` icinde tutulur.
         """
         if state.is_terminal:
-            return state.returns()[player]
+            return state.returns()
 
         legal = state.legal_actions()
         if not node.children:
             for action in legal:
-                node.children[action] = _Node()
+                node.children[action] = _Node(state.rules.num_players)
             action = legal[rng.randrange(len(legal))]
         else:
-            maximizing = state.current_player() == player
-            action = self._select(node, maximizing, rng)
+            action = self._select(node, state.current_player(), player, rng)
 
         child = node.children[action]
         next_state = state.apply(action)
         if child.visits == 0:
-            value = self._rollout(next_state, player, rng)
+            value = self._rollout(next_state, rng)
         else:
             value = self._simulate(child, next_state, player, rng)
 
         child.visits += 1
-        child.total += value
+        for index, utility in enumerate(value):
+            child.total[index] += utility
         return value
 
-    def _select(self, node: _Node, maximizing: bool, rng: random.Random) -> Action:
-        """UCT secimi. Rakip dugumlerinde (``maximizing=False``) sifir toplamli
-        oyunda rakip bizim degerimizi **dusurmek** ister."""
+    def _select(
+        self, node: _Node, acting_player: int, root_player: int, rng: random.Random
+    ) -> Action:
+        """Select by own utility (max-n) or treat opponents as a coalition."""
         unvisited = [a for a, child in node.children.items() if child.visits == 0]
         if unvisited:
             return unvisited[rng.randrange(len(unvisited))]
@@ -152,8 +157,11 @@ class MCTSAgent(BaseAgent):
         best_action: Action | None = None
         best_score = float("-inf")
         for action, child in node.children.items():
-            mean = child.total / child.visits
-            exploit = mean if maximizing else -mean
+            if self.selection_policy == "max_n":
+                exploit = child.total[acting_player] / child.visits
+            else:
+                root_value = child.total[root_player] / child.visits
+                exploit = root_value if acting_player == root_player else -root_value
             bonus = self.exploration * math.sqrt(log_n / child.visits)
             score = exploit + bonus
             if score > best_score:
@@ -162,7 +170,7 @@ class MCTSAgent(BaseAgent):
         assert best_action is not None
         return best_action
 
-    def _rollout(self, state: LimitPokerState, player: int, rng: random.Random) -> float:
+    def _rollout(self, state: LimitPokerState, rng: random.Random) -> tuple[float, ...]:
         heuristic = HeuristicAgent() if self.rollout_policy == "heuristic" else None
         while not state.is_terminal:
             if heuristic is None:
@@ -171,16 +179,18 @@ class MCTSAgent(BaseAgent):
             else:
                 action = heuristic.act(state, state.current_player(), rng)
             state = state.apply(action)
-        return state.returns()[player]
+        return state.returns()
 
     def rationale(self, state: LimitPokerState, player: int, action: Action) -> str:
         if self.time_budget_ms is not None:
             return (
                 f"Used a {self.time_budget_ms:g} ms search budget, sampling hidden cards "
-                f"from deals consistent with the observation and evaluating "
+                f"with {self.selection_policy} selection from deals consistent with "
+                f"the observation and evaluating "
                 f"{self.rollout_policy} rollouts."
             )
         return (
-            f"Ran {self.iterations} simulations, sampling hidden cards from deals "
-            f"consistent with the observation and evaluating {self.rollout_policy} rollouts."
+            f"Ran {self.iterations} simulations with {self.selection_policy} selection, "
+            f"sampling hidden cards from deals consistent with the observation and "
+            f"evaluating {self.rollout_policy} rollouts."
         )

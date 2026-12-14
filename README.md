@@ -198,6 +198,15 @@ esit gercek maliyette yeterince olculmediginden `random` olarak korunur.
 Sonraki [iterasyon ve nominal sure butceli tarama](docs/MCTS_ROLLOUT_EXPLORATION.md#farkli-iterasyon-ve-nominal-sure-butceleri-gelistirme-taramasi)
 400 iterasyonda guc kaniti saglamaz.
 
+Dort oyunculu arama secimi icin `run --agent mcts
+--mcts-selection-policy max_n` deneysel kipini kullanin. Bu kipte her karar
+dugumu, siradaki oyuncunun kendi beklenen getirisini en yuksek yapan aksiyonu
+secer; mevcut `coalition` secimi rakipleri hedef getiriyi azaltan tek taraf
+gibi modeller. Varsayilan `coalition` degismez. Karsilastirmayi ayni plan,
+rollout ve 400 iterasyon butcesiyle gelistirme verisinde yapin; `max_n`
+sonuclari kaydedilir ve `replay-decisions --mcts-selection-policy max_n`
+ile tekrar oynatilabilir.
+
 Deneysel `run --agent mcts --mcts-time-budget-ms 10` yalniz hedef MCTS'in
 her kararindaki aramayi ayni 10 ms saat butcesiyle sinirlar; bu modda
 `--search-iterations` hedef ajanda kullanilmaz. Baslamis simulasyon

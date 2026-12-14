@@ -246,27 +246,38 @@ def test_experiment_compares_only_target_mcts_rollout_on_same_scenarios(plan):
     candidate = experiment.run_plan(
         plan, "development", "mcts", "heuristic",
         search_iterations=4, capture_decisions=8, mcts_rollout="heuristic",
+        mcts_selection_policy="max_n",
     )
     report = experiment.compare_runs(baseline, candidate)
     assert report["baseline_mcts_rollout"] == "random"
     assert report["candidate_mcts_rollout"] == "heuristic"
+    assert report["baseline_mcts_selection_policy"] == "coalition"
+    assert report["candidate_mcts_selection_policy"] == "max_n"
     assert report["acceptance"] == "insufficient"
     before = experiment.replay_decisions(baseline, "mcts", "random")
     after = experiment.replay_decisions(
-        baseline, "mcts", "heuristic", mcts_rollout="heuristic"
+        baseline, "mcts", "heuristic", mcts_rollout="heuristic",
+        mcts_selection_policy="max_n",
     )
     assert all(row["action"] == row["original_action"] for row in before["decisions"])
     comparison = experiment.compare_decisions(before, after)
     assert comparison["baseline_mcts_rollout"] == "random"
     assert comparison["candidate_mcts_rollout"] == "heuristic"
+    assert comparison["baseline_mcts_selection_policy"] == "coalition"
+    assert comparison["candidate_mcts_selection_policy"] == "max_n"
     candidate_replay = experiment.replay_decisions(candidate, "mcts", "candidate")
     assert all(row["action"] == row["original_action"] for row in candidate_replay["decisions"])
     fresh_other = experiment.replay_decisions(candidate, "random", "other", "fresh")
     assert fresh_other["mcts_rollout"] == "random"
+    assert fresh_other["mcts_selection_policy"] == "coalition"
     with pytest.raises(ValueError, match="requires the mcts agent"):
         experiment.run_plan(plan, "development", "random", "bad", mcts_rollout="heuristic")
     with pytest.raises(ValueError, match="unknown MCTS"):
         experiment.run_plan(plan, "development", "mcts", "bad", mcts_rollout="invalid")
+    with pytest.raises(ValueError, match="requires the mcts agent"):
+        experiment.run_plan(
+            plan, "development", "random", "bad", mcts_selection_policy="max_n"
+        )
 
 
 def test_timed_mcts_experiment_is_target_only_and_not_replayable(monkeypatch):
