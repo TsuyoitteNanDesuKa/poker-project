@@ -17,10 +17,13 @@ on:
       - .github/workflows/mutation.yml
       - pyproject.toml
       - src/poker/core/cards.py
+      - src/poker/core/actions.py
       - src/poker/core/engine.py
       - src/poker/core/equity.py
+      - src/poker/core/hand_eval.py
       - tests/test_cards.py
       - tests/test_engine.py
+      - tests/test_hand_eval.py
       - tests/test_holdem.py
 
 jobs:
@@ -67,17 +70,48 @@ jobs:
             'poker.core.engine.xǁPokerRulesǁ__post_init____mutmut_114' \
             'poker.core.engine.xǁPokerRulesǁ__post_init____mutmut_115' \
             'poker.core.engine.xǁPokerRulesǁ__post_init____mutmut_116' \
+            'poker.core.engine.xǁPokerRulesǁ__post_init____mutmut_31' \
             'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_1' \
             'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_3' \
             'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_6' \
+            'poker.core.engine.xǁPokerRulesǁbase_bet__mutmut_3' \
+            'poker.core.engine.xǁPokerRulesǁbase_bet__mutmut_4' \
+            'poker.core.engine.xǁPokerRulesǁbase_bet__mutmut_5' \
+            'poker.core.engine.xǁPokerRulesǁfirst_actor__mutmut_1' \
+            'poker.core.engine.xǁPokerRulesǁfirst_actor__mutmut_6' \
+            'poker.core.engine.xǁPokerRulesǁstarting_contributions__mutmut_1' \
+            'poker.core.engine.xǁDealǁhole_cards__mutmut_4' \
+            'poker.core.engine.xǁLimitPokerStateǁshowdown_winner__mutmut_3' \
+            'poker.core.engine.xǁLimitPokerǁsample_consistent_deal__mutmut_13' \
+            'poker.core.engine.xǁLimitPokerǁinitial_state__mutmut_5' \
+            'poker.core.engine.xǁLimitPokerǁinitial_state__mutmut_17' \
             poker.core.equity.x_estimate_equity__mutmut_2 \
             poker.core.equity.x_estimate_equity__mutmut_3 \
             poker.core.equity.x_estimate_equity__mutmut_4 \
+            poker.core.equity.x_estimate_equity__mutmut_1 \
             poker.core.equity.x_estimate_equity__mutmut_10 \
+            poker.core.equity.x_estimate_equity__mutmut_65 \
             poker.core.equity.x_estimate_equity__mutmut_55 \
             poker.core.equity.x_estimate_equity__mutmut_56 \
             poker.core.equity.x_estimate_equity__mutmut_57 \
-            poker.core.equity.x_estimate_equity__mutmut_58 | tee mutation-run.log
+            poker.core.equity.x_estimate_equity__mutmut_58 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_35 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_52 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_57 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_59 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_62 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_64 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_65 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_66 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_67 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_85 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_99 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_101 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_103 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_104 \
+            poker.core.hand_eval.x__straight_high__mutmut_3 \
+            poker.core.actions.xǁActionǁcall__mutmut_4 \
+            poker.core.actions.xǁActionǁraise_to__mutmut_4 | tee mutation-run.log
           : > mutation-results.log
           for number in 5 10 15; do
             python -m mutmut show "poker.core.cards.x_kuhn_deck__mutmut_${number}" >> mutation-results.log
@@ -93,13 +127,42 @@ jobs:
           for number in 17 18 27 30 69 74 91 92 93 114 115 116; do
             python -m mutmut show "poker.core.engine.xǁPokerRulesǁ__post_init____mutmut_${number}" >> mutation-results.log
           done
-          for number in 2 3 4 10 55 56 57 58; do
+          for number in 2 3 4 10 55 56 57 58 1 65; do
             python -m mutmut show "poker.core.equity.x_estimate_equity__mutmut_${number}"
           done >> mutation-results.log
           for mutant in \
+            'poker.core.engine.xǁPokerRulesǁ__post_init____mutmut_31' \
             'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_1' \
             'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_3' \
-            'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_6'; do
+            'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_6' \
+            'poker.core.engine.xǁPokerRulesǁbase_bet__mutmut_3' \
+            'poker.core.engine.xǁPokerRulesǁbase_bet__mutmut_4' \
+            'poker.core.engine.xǁPokerRulesǁbase_bet__mutmut_5' \
+            'poker.core.engine.xǁPokerRulesǁfirst_actor__mutmut_1' \
+            'poker.core.engine.xǁPokerRulesǁfirst_actor__mutmut_6' \
+            'poker.core.engine.xǁPokerRulesǁstarting_contributions__mutmut_1' \
+            'poker.core.engine.xǁDealǁhole_cards__mutmut_4' \
+            'poker.core.engine.xǁLimitPokerStateǁshowdown_winner__mutmut_3' \
+            'poker.core.engine.xǁLimitPokerǁsample_consistent_deal__mutmut_13' \
+            'poker.core.engine.xǁLimitPokerǁinitial_state__mutmut_5' \
+            'poker.core.engine.xǁLimitPokerǁinitial_state__mutmut_17' \
+            'poker.core.hand_eval.x_evaluate_five__mutmut_35' \
+            'poker.core.hand_eval.x_evaluate_five__mutmut_52' \
+            'poker.core.hand_eval.x_evaluate_five__mutmut_57' \
+            'poker.core.hand_eval.x_evaluate_five__mutmut_59' \
+            'poker.core.hand_eval.x_evaluate_five__mutmut_62' \
+            'poker.core.hand_eval.x_evaluate_five__mutmut_64' \
+            'poker.core.hand_eval.x_evaluate_five__mutmut_65' \
+            'poker.core.hand_eval.x_evaluate_five__mutmut_66' \
+            'poker.core.hand_eval.x_evaluate_five__mutmut_67' \
+            'poker.core.hand_eval.x_evaluate_five__mutmut_85' \
+            'poker.core.hand_eval.x_evaluate_five__mutmut_99' \
+            'poker.core.hand_eval.x_evaluate_five__mutmut_101' \
+            'poker.core.hand_eval.x_evaluate_five__mutmut_103' \
+            'poker.core.hand_eval.x_evaluate_five__mutmut_104' \
+            'poker.core.hand_eval.x__straight_high__mutmut_3' \
+            'poker.core.actions.xǁActionǁcall__mutmut_4' \
+            'poker.core.actions.xǁActionǁraise_to__mutmut_4'; do
             python -m mutmut show "$mutant" >> mutation-results.log
           done
           cat mutation-results.log
@@ -111,6 +174,40 @@ jobs:
           done
           for number in 17 18 27 30 69 74 91 92 93 114 115 116; do
             grep -Fq "# poker.core.engine.xǁPokerRulesǁ__post_init____mutmut_${number}: killed" mutation-results.log
+          done
+          for mutant in \
+            'poker.core.engine.xǁPokerRulesǁ__post_init____mutmut_31' \
+            'poker.core.engine.xǁPokerRulesǁbase_bet__mutmut_3' \
+            'poker.core.engine.xǁPokerRulesǁbase_bet__mutmut_4' \
+            'poker.core.engine.xǁPokerRulesǁbase_bet__mutmut_5' \
+            'poker.core.engine.xǁPokerRulesǁfirst_actor__mutmut_1' \
+            'poker.core.engine.xǁPokerRulesǁfirst_actor__mutmut_6' \
+            'poker.core.engine.xǁPokerRulesǁstarting_contributions__mutmut_1' \
+            'poker.core.engine.xǁDealǁhole_cards__mutmut_4' \
+            'poker.core.engine.xǁLimitPokerStateǁshowdown_winner__mutmut_3' \
+            'poker.core.engine.xǁLimitPokerǁsample_consistent_deal__mutmut_13' \
+            'poker.core.engine.xǁLimitPokerǁinitial_state__mutmut_5' \
+            'poker.core.engine.xǁLimitPokerǁinitial_state__mutmut_17' \
+            poker.core.equity.x_estimate_equity__mutmut_1 \
+            poker.core.equity.x_estimate_equity__mutmut_65 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_35 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_52 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_57 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_59 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_62 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_64 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_65 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_66 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_67 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_85 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_99 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_101 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_103 \
+            poker.core.hand_eval.x_evaluate_five__mutmut_104 \
+            poker.core.hand_eval.x__straight_high__mutmut_3 \
+            'poker.core.actions.xǁActionǁcall__mutmut_4' \
+            'poker.core.actions.xǁActionǁraise_to__mutmut_4'; do
+            grep -Fq "# ${mutant}: killed" mutation-results.log
           done
           for mutant in \
             poker.core.cards.x_kuhn_deck__mutmut_5 \
@@ -139,7 +236,7 @@ jobs:
           done
           python -m mutmut export-cicd-stats
           {
-            echo '## Poker core: thirty-eight selected historical mutants'
+            echo '## Poker core: sixty-nine selected mutants'
             echo 'Reporting only; other generated mutants were not tested.'
             grep '^# poker.core' mutation-results.log
           } >> "$GITHUB_STEP_SUMMARY"
@@ -177,21 +274,25 @@ jobs:
           python -m mutmut results | tee mutation-results.txt
           python -m mutmut export-cicd-stats
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          from collections import Counter
+          import json
           from pathlib import Path
 
-          statuses = Counter(
-              line.rsplit(": ", 1)[1].strip()
-              for line in Path("mutation-results.txt").read_text().splitlines()
-              if ": " in line
-          )
+          stats = json.loads(Path(".mutmut-cache/mutmut-cicd-stats.json").read_text())
           print("## Full mutation campaign")
-          print("Current result census from the full core run:")
+          print("Current full-core result census:")
           print()
-          for status, count in sorted(statuses.items()):
-              print(f"- {status}: {count}")
+          for status in (
+              "killed",
+              "survived",
+              "suspicious",
+              "no_tests",
+              "timeout",
+              "skipped",
+              "segfault",
+          ):
+              print(f"- {status}: {stats.get(status, 0)}")
           print()
-          print(f"Total reported mutants: {sum(statuses.values())}")
+          print(f"Total mutants: {stats['total']}")
           PY
       - name: Upload full mutation results
         if: always()

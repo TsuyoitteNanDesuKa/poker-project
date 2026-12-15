@@ -14,10 +14,11 @@ import pytest
 from poker.core.cards import standard_deck
 from poker.core.actions import Action, ActionKind
 from poker.core.cards import Card, Suit
-from poker.core.engine import Deal, IllegalActionError, PokerRules
+from poker.core.engine import Deal, IllegalActionError, LimitPoker, PokerRules
 from poker.core import equity
 from poker.core.equity import estimate_equity
-from poker.core.games import HOLDEM
+from poker.core.games import HOLDEM, LEDUC
+from tests.helpers import leduc_deal
 
 S, H, D, C = Suit.SPADES, Suit.HEARTS, Suit.DIAMONDS, Suit.CLUBS
 
@@ -272,6 +273,7 @@ def test_board_tie_splits_pot_between_all_four_players():
         for _ in range(4):
             state = state.apply(Action.check())
     assert state.showdown_winners() == (0, 1, 2, 3)
+    assert state.showdown_winner() is None
     assert state.returns() == pytest.approx((0.0, 0.0, 0.0, 0.0))
 
 
@@ -370,7 +372,55 @@ def test_sample_consistent_deal_respects_observation():
         deal = HOLDEM.sample_consistent_deal(state, 0, rng)
         assert deal.hole_cards(0) == own
         assert deal.public[:3] == revealed
+        assert len(deal.private) == 8
+        assert len(deal.public) == 5
         assert len(set(deal.private + deal.public)) == 13  # 8 ozel + 5 board
+
+
+def test_initial_state_creates_rng_when_omitted():
+    state = HOLDEM.initial_state()
+    assert len(state.deal.private) == 8
+    assert len(state.deal.public) == 5
+
+
+def test_initial_state_uses_rng_to_choose_default_button():
+    class FixedButtonRandom:
+        def shuffle(self, values):
+            pass
+
+        def randrange(self, stop):
+            return stop - 1
+
+    state = HOLDEM.initial_state(FixedButtonRandom())
+    assert state.deal.button == HOLDEM.num_players - 1
+
+
+def test_equity_uses_default_sample_count(monkeypatch):
+    state = HOLDEM.initial_state(random.Random(41), button=0)
+    calls = 0
+    sample_deal = LimitPoker.sample_consistent_deal
+
+    def count_samples(game, state, viewer, rng):
+        nonlocal calls
+        calls += 1
+        return sample_deal(game, state, viewer, rng)
+
+    monkeypatch.setattr(LimitPoker, "sample_consistent_deal", count_samples)
+    estimate_equity(state, 0, seed=13)
+
+    assert calls == 400
+
+
+def test_equity_splits_ties_in_enumerated_nonriver_game(monkeypatch):
+    deal = leduc_deal(13, 13, 12)
+    state = LEDUC.state_from_deal(deal)
+    monkeypatch.setattr(
+        LimitPoker,
+        "consistent_deals",
+        lambda game, observed_state, viewer: (deal,),
+    )
+
+    assert estimate_equity(state, 0, samples=1) == pytest.approx(0.5)
 
 
 def test_enumerate_deals_is_rejected_for_holdem():

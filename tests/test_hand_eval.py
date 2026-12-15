@@ -85,6 +85,25 @@ def test_ace_three_four_five_without_deuce_is_not_a_straight():
     assert evaluate_five(hand("AS 3H 4D 5C 7S")) == (HIGH_CARD, 14, 7, 5, 4, 3)
 
 
+def test_ace_two_four_five_six_is_not_a_wheel():
+    assert evaluate_five(hand("AS 2H 4D 5C 6S")) == (HIGH_CARD, 14, 6, 5, 4, 2)
+
+
+@pytest.mark.parametrize(
+    ("spec", "expected"),
+    [
+        ("7S 7H 7D 7C 2S", (FOUR_OF_A_KIND, 7, 2)),
+        ("7S 7H 7D 3C 3S", (FULL_HOUSE, 7, 3)),
+        ("7S 7H 7D KC 2S", (THREE_OF_A_KIND, 7, 13, 2)),
+        ("7S 7H 3D 3C AS", (TWO_PAIR, 7, 3, 14)),
+        ("7S 7H KD 9C 2S", (ONE_PAIR, 7, 13, 9, 2)),
+        ("AS JH 8D 5C 2S", (HIGH_CARD, 14, 11, 8, 5, 2)),
+    ],
+)
+def test_evaluate_five_returns_complete_tiebreak_score(spec, expected):
+    assert evaluate_five(hand(spec)) == expected
+
+
 def test_pair_kicker_matters():
     assert evaluate_five(hand("7S 7H AC 9C 2S")) > evaluate_five(hand("7S 7H KC 9C 2S"))
 

@@ -11,7 +11,7 @@ from dataclasses import replace
 import pytest
 
 from poker.core.actions import Action, ActionKind
-from poker.core.engine import IllegalActionError, PokerRules, replay_history
+from poker.core.engine import Deal, IllegalActionError, PokerRules, replay_history
 from poker.core.games import HOLDEM, KUHN, LEDUC
 from tests.helpers import iter_tree, kuhn_deal, leduc_deal
 
@@ -99,6 +99,10 @@ def test_rules_allow_equal_blinds_and_repeated_public_card_counts():
     assert rules.blinds == (2, 2)
 
 
+def test_rules_accept_smallest_positive_bet_size():
+    assert replace(KUHN.rules, bet_sizes=(1,)).bet_sizes == (1,)
+
+
 def test_rules_allow_deck_with_exactly_enough_cards():
     needed = (
         HOLDEM.rules.player_count * HOLDEM.rules.cards_per_player
@@ -119,6 +123,34 @@ def test_starting_bets_follow_blinds_and_button():
         assert HOLDEM.rules.starting_bets(button) == tuple(expected)
 
     assert HOLDEM.rules.starting_bets() == (1, 2, 0, 0)
+
+
+def test_blind_contributions_base_bet_and_default_first_actor():
+    assert HOLDEM.rules.starting_contributions() == (1, 2, 0, 0)
+    assert [HOLDEM.rules.base_bet(round_index) for round_index in range(4)] == [
+        2,
+        0,
+        0,
+        0,
+    ]
+    assert HOLDEM.rules.first_actor(0) == 2
+    no_schedule = replace(KUHN.rules, first_to_act=None)
+    assert no_schedule.first_actor(0) == 0
+
+
+def test_deal_hole_cards_rejects_player_equal_to_player_count():
+    deal = Deal(
+        private=tuple(HOLDEM.rules.deck[:8]),
+        cards_per_player=2,
+        num_players=4,
+    )
+    with pytest.raises(IndexError):
+        deal.hole_cards(deal.num_players)
+
+
+def test_action_constructors_preserve_call_and_raise_amounts():
+    assert Action.call(3).amount == 3
+    assert Action.raise_to(5).amount == 5
 
 
 # --- yasal aksiyon kurallari (karar tablosu) ---------------------------
