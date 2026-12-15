@@ -6,6 +6,8 @@ tablosu (decision table)** tekniklerinin motor uzerindeki karsiligidir.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from poker.core.actions import Action, ActionKind
@@ -59,6 +61,51 @@ def test_rules_validate_configuration():
             deck=tuple(KUHN.rules.deck),
             showdown="pair",  # public kart yok -> gecersiz
         )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"blinds": (0, 2)},
+        {"bet_sizes": (0,)},
+        {"first_to_act": (4, 0, 0, 0)},
+        {"public_cards_by_round": (0, 4, 3, 5)},
+        {"deck": tuple(HOLDEM.rules.deck[:12])},
+    ],
+)
+def test_rules_reject_invalid_boundary_configuration(changes):
+    with pytest.raises(ValueError):
+        replace(HOLDEM.rules, **changes)
+
+
+def test_rules_reject_empty_bet_sizes():
+    with pytest.raises(ValueError):
+        replace(
+            KUHN.rules,
+            bet_sizes=(),
+            first_to_act=None,
+            public_cards_by_round=None,
+            round_names=None,
+        )
+
+
+def test_rules_allow_equal_blinds_and_repeated_public_card_counts():
+    rules = replace(
+        HOLDEM.rules,
+        blinds=(2, 2),
+        public_cards_by_round=(0, 3, 3, 5),
+        first_to_act=(0, 0, 0, 0),
+    )
+    assert rules.blinds == (2, 2)
+
+
+def test_rules_allow_deck_with_exactly_enough_cards():
+    needed = (
+        HOLDEM.rules.player_count * HOLDEM.rules.cards_per_player
+        + HOLDEM.rules.public_cards
+    )
+    rules = replace(HOLDEM.rules, deck=HOLDEM.rules.deck[:needed])
+    assert len(rules.deck) == needed
 
 
 def test_starting_bets_follow_blinds_and_button():
