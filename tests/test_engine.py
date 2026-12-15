@@ -30,6 +30,14 @@ def test_deal_requires_two_private_cards():
         Deal(private=(KUHN.rules.deck[0],))
 
 
+@pytest.mark.parametrize("button", [-1, 2])
+def test_deal_rejects_button_outside_player_range(button):
+    from poker.core.engine import Deal
+
+    with pytest.raises(ValueError, match="button"):
+        Deal(private=tuple(KUHN.rules.deck[:2]), button=button)
+
+
 def test_rules_validate_configuration():
     with pytest.raises(ValueError):
         PokerRules(

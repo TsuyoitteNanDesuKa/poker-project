@@ -7,8 +7,10 @@ on:
     paths:
       - .github/workflows/mutation.yml
       - pyproject.toml
+      - src/poker/core/cards.py
       - src/poker/core/engine.py
       - src/poker/core/equity.py
+      - tests/test_cards.py
       - tests/test_engine.py
       - tests/test_holdem.py
 
@@ -28,6 +30,21 @@ jobs:
         run: |
           set -o pipefail
           python -m mutmut run --max-children 2 \
+            poker.core.cards.x_kuhn_deck__mutmut_5 \
+            poker.core.cards.x_kuhn_deck__mutmut_10 \
+            poker.core.cards.x_kuhn_deck__mutmut_15 \
+            poker.core.cards.x_leduc_deck__mutmut_5 \
+            poker.core.cards.x_leduc_deck__mutmut_10 \
+            poker.core.cards.x_leduc_deck__mutmut_15 \
+            poker.core.cards.x_leduc_deck__mutmut_20 \
+            poker.core.cards.x_leduc_deck__mutmut_25 \
+            poker.core.cards.x_leduc_deck__mutmut_30 \
+            'poker.core.cards.xǁDeckǁdraw__mutmut_1' \
+            'poker.core.cards.xǁDeckǁdraw__mutmut_2' \
+            'poker.core.cards.xǁDeckǁdraw__mutmut_3' \
+            'poker.core.cards.xǁDeckǁdraw__mutmut_7' \
+            'poker.core.cards.xǁDeckǁ__init____mutmut_9' \
+            'poker.core.engine.xǁDealǁ__post_init____mutmut_14' \
             'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_1' \
             'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_3' \
             'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_6' \
@@ -39,9 +56,21 @@ jobs:
             poker.core.equity.x_estimate_equity__mutmut_56 \
             poker.core.equity.x_estimate_equity__mutmut_57 \
             poker.core.equity.x_estimate_equity__mutmut_58 | tee mutation-run.log
+          : > mutation-results.log
+          for number in 5 10 15; do
+            python -m mutmut show "poker.core.cards.x_kuhn_deck__mutmut_${number}" >> mutation-results.log
+          done
+          for number in 5 10 15 20 25 30; do
+            python -m mutmut show "poker.core.cards.x_leduc_deck__mutmut_${number}" >> mutation-results.log
+          done
+          for number in 1 2 3 7; do
+            python -m mutmut show "poker.core.cards.xǁDeckǁdraw__mutmut_${number}" >> mutation-results.log
+          done
+          python -m mutmut show 'poker.core.cards.xǁDeckǁ__init____mutmut_9' >> mutation-results.log
+          python -m mutmut show 'poker.core.engine.xǁDealǁ__post_init____mutmut_14' >> mutation-results.log
           for number in 2 3 4 10 55 56 57 58; do
             python -m mutmut show "poker.core.equity.x_estimate_equity__mutmut_${number}"
-          done > mutation-results.log
+          done >> mutation-results.log
           for mutant in \
             'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_1' \
             'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_3' \
@@ -55,6 +84,24 @@ jobs:
           for number in 1 3 6; do
             grep -Fq "# poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_${number}: killed" mutation-results.log
           done
+          for mutant in \
+            poker.core.cards.x_kuhn_deck__mutmut_5 \
+            poker.core.cards.x_kuhn_deck__mutmut_10 \
+            poker.core.cards.x_kuhn_deck__mutmut_15 \
+            poker.core.cards.x_leduc_deck__mutmut_5 \
+            poker.core.cards.x_leduc_deck__mutmut_10 \
+            poker.core.cards.x_leduc_deck__mutmut_15 \
+            poker.core.cards.x_leduc_deck__mutmut_20 \
+            poker.core.cards.x_leduc_deck__mutmut_25 \
+            poker.core.cards.x_leduc_deck__mutmut_30 \
+            'poker.core.cards.xǁDeckǁdraw__mutmut_1' \
+            'poker.core.cards.xǁDeckǁdraw__mutmut_2' \
+            'poker.core.cards.xǁDeckǁdraw__mutmut_3' \
+            'poker.core.cards.xǁDeckǁdraw__mutmut_7' \
+            'poker.core.cards.xǁDeckǁ__init____mutmut_9' \
+            'poker.core.engine.xǁDealǁ__post_init____mutmut_14'; do
+            grep -Fq "# ${mutant}: killed" mutation-results.log
+          done
           grep -Fq -- '-    rng = random.Random(seed)' mutation-results.log
           grep -Fq -- '+    rng = random.Random(None)' mutation-results.log
           grep -Fq -- '-                equity += 1.0 / len(winners)' mutation-results.log
@@ -64,9 +111,9 @@ jobs:
           done
           python -m mutmut export-cicd-stats
           {
-            echo '## Poker core: eleven selected historical mutants'
+            echo '## Poker core: twenty-six selected historical mutants'
             echo 'Reporting only; other generated mutants were not tested.'
-            grep '^# poker.core.equity' mutation-results.log
+            grep '^# poker.core' mutation-results.log
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload mutation results
         if: always()

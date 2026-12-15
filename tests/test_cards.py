@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from collections import Counter
 
 import pytest
 
@@ -56,6 +57,17 @@ def test_deck_sizes():
     assert len(leduc_deck()) == 6
 
 
+def test_kuhn_deck_contains_one_jack_queen_and_king():
+    assert [card.rank for card in kuhn_deck()] == [11, 12, 13]
+
+
+def test_leduc_deck_contains_two_distinct_cards_of_each_rank():
+    deck = leduc_deck()
+
+    assert Counter(card.rank for card in deck) == {11: 2, 12: 2, 13: 2}
+    assert len(set(deck)) == 6
+
+
 def test_deck_has_no_duplicates():
     deck = standard_deck()
     assert len(set(deck)) == len(deck)
@@ -78,6 +90,38 @@ def test_deck_draw_removes_cards_and_validates_count():
         deck.draw(5)
     with pytest.raises(ValueError):
         deck.draw(-1)
+
+
+def test_deck_draw_defaults_to_one_card():
+    deck = Deck(kuhn_deck(), random.Random(1))
+
+    assert deck.draw() == [kuhn_deck()[0]]
+    assert len(deck) == 2
+
+
+def test_deck_draw_zero_returns_no_cards_without_mutating_deck():
+    deck = Deck(kuhn_deck(), random.Random(1))
+    before = deck.cards
+
+    assert deck.draw(0) == []
+    assert deck.cards == before
+
+
+def test_deck_can_draw_all_remaining_cards():
+    deck = Deck(kuhn_deck(), random.Random(1))
+    expected = list(deck.cards)
+
+    assert deck.draw(len(deck)) == expected
+    assert len(deck) == 0
+
+
+def test_deck_without_injected_rng_can_shuffle():
+    deck = Deck(kuhn_deck())
+
+    deck.shuffle()
+
+    assert len(deck) == 3
+    assert set(deck.cards) == set(kuhn_deck())
 
 
 def test_deck_rejects_duplicate_cards():
