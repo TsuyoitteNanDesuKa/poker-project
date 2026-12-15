@@ -192,11 +192,11 @@ tek basina guclenme kaniti degildir; Faz 4 eslesmis kabul olcumu gereklidir.
   971 mutanttan 538 oldurulen, 307 hayatta kalan, 125 supheli ve 1 testsiz sonuc
   verdi. Tekerlek straight sinir durumu icin yakalanan eksiklik regresyon testiyle
   duzeltildi; supheli ve hayatta kalan mutantlar incelenecek iyilestirme havuzudur.
-- [ ] Mutasyon iyilestirme havuzunu risk sirasiyla degerlendir: river equity'de
-  secilen dort eski mutant yeni regresyon testleriyle
-  [yeniden kosuldu ve olduruldu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49372364183);
-  hedefli CI raporu eklendi. Kalan hayatta kalan, supheli ve testsiz mutantlar
-  icin guncel durum ve esdegerlik henuz incelenmedi.
+- [ ] Mutasyon iyilestirme havuzunu risk sirasiyla degerlendir: equity
+  hesaplama, seed ve ornek sayisi sinirlarindan secilen sekiz eski mutant
+  regresyon testleriyle [yeniden kosuldu ve olduruldu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49613574152);
+  hedefli CI yalniz bu sekiz secimi raporlar. Kalan hayatta kalan, supheli ve
+  testsiz mutantlar icin guncel durum ve esdegerlik henuz incelenmedi.
 - [x] Ozellik tabanli (property-based) testler (`hypothesis`)
 - [ ] **ISTQB CT-PT uyumlu k6 performans testi (dusuk oncelik):** Resmi
   [ISTQB CT-PT syllabus v1.0 (2018)](https://istqb.org/?sdm_process_download=1&download_id=3591)
