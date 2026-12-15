@@ -10,7 +10,7 @@ import pytest
 
 from poker.core.actions import Action, ActionKind
 from poker.core.engine import IllegalActionError, PokerRules, replay_history
-from poker.core.games import KUHN, LEDUC
+from poker.core.games import HOLDEM, KUHN, LEDUC
 from tests.helpers import iter_tree, kuhn_deal, leduc_deal
 
 
@@ -51,6 +51,19 @@ def test_rules_validate_configuration():
             deck=tuple(KUHN.rules.deck),
             showdown="pair",  # public kart yok -> gecersiz
         )
+
+
+def test_starting_bets_follow_blinds_and_button():
+    assert KUHN.rules.starting_bets() == (0, 0)
+    assert LEDUC.rules.starting_bets() == (0, 0)
+
+    for button in range(HOLDEM.rules.num_players):
+        expected = [0] * HOLDEM.rules.num_players
+        expected[button] = HOLDEM.rules.blinds[0]
+        expected[(button + 1) % HOLDEM.rules.num_players] = HOLDEM.rules.blinds[1]
+        assert HOLDEM.rules.starting_bets(button) == tuple(expected)
+
+    assert HOLDEM.rules.starting_bets() == (1, 2, 0, 0)
 
 
 # --- yasal aksiyon kurallari (karar tablosu) ---------------------------

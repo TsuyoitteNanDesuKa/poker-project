@@ -7,7 +7,9 @@ on:
     paths:
       - .github/workflows/mutation.yml
       - pyproject.toml
+      - src/poker/core/engine.py
       - src/poker/core/equity.py
+      - tests/test_engine.py
       - tests/test_holdem.py
 
 jobs:
@@ -26,6 +28,9 @@ jobs:
         run: |
           set -o pipefail
           python -m mutmut run --max-children 2 \
+            'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_1' \
+            'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_3' \
+            'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_6' \
             poker.core.equity.x_estimate_equity__mutmut_2 \
             poker.core.equity.x_estimate_equity__mutmut_3 \
             poker.core.equity.x_estimate_equity__mutmut_4 \
@@ -36,9 +41,19 @@ jobs:
             poker.core.equity.x_estimate_equity__mutmut_58 | tee mutation-run.log
           for number in 2 3 4 10 55 56 57 58; do
             python -m mutmut show "poker.core.equity.x_estimate_equity__mutmut_${number}"
-          done | tee mutation-results.log
+          done > mutation-results.log
+          for mutant in \
+            'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_1' \
+            'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_3' \
+            'poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_6'; do
+            python -m mutmut show "$mutant" >> mutation-results.log
+          done
+          cat mutation-results.log
           for number in 2 3 4 10 55 56 57 58; do
             grep -Fq "# poker.core.equity.x_estimate_equity__mutmut_${number}: killed" mutation-results.log
+          done
+          for number in 1 3 6; do
+            grep -Fq "# poker.core.engine.xǁPokerRulesǁstarting_bets__mutmut_${number}: killed" mutation-results.log
           done
           grep -Fq -- '-    rng = random.Random(seed)' mutation-results.log
           grep -Fq -- '+    rng = random.Random(None)' mutation-results.log
@@ -49,7 +64,7 @@ jobs:
           done
           python -m mutmut export-cicd-stats
           {
-            echo '## Equity: eight selected historical mutants'
+            echo '## Poker core: eleven selected historical mutants'
             echo 'Reporting only; other generated mutants were not tested.'
             grep '^# poker.core.equity' mutation-results.log
           } >> "$GITHUB_STEP_SUMMARY"
