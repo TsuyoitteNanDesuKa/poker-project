@@ -86,9 +86,9 @@ yoksayip sistem rastgeleligine geciyordu; mutant 2 varsayilan seed'i 0'dan 1'e
 ceviriyordu. Ornekleyiciye hem varsayilan hem acik seed'in iletilmesini
 dogruladik. Sinir testleri de `samples=0`'in reddini ve `samples=1`'in
 gecerliligini korur. Deste rank dagilimlari, draw sinirlari, varsayilan RNG,
-gecersiz button araligi ve Hold'em/ante baslangic bahisleri de kapsama
-alindiktan sonra hedefli CI, **26 secilmis davranissal mutantin** her birinin
-oldurulmesini zorunlu kildi: [guncel kosu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49621064347).
+gecersiz button araligi, Hold'em/ante baslangic bahisleri ve PokerRules
+yapilandirma sinirlari da kapsama alindiktan sonra hedefli CI, **38 secilmis
+davranissal mutantin** her birinin oldurulmesini zorunlu kilar: [guncel kosu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49624654186).
 Bu hedefli secim tum 971 mutantin yeniden calistirildigi veya kalan havuzun
 siniflandirildigi anlamina gelmez.
 

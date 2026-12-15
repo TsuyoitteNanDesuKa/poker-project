@@ -194,8 +194,8 @@ tek basina guclenme kaniti degildir; Faz 4 eslesmis kabul olcumu gereklidir.
   duzeltildi; supheli ve hayatta kalan mutantlar incelenecek iyilestirme havuzudur.
 - [ ] Mutasyon iyilestirme havuzunu risk sirasiyla degerlendir: equity
   hesaplama/seed/ornek sinirlari, deste dagilim ve cekim sinirlari, gecersiz
-  button ve baslangic blind kurallarindan secilen 26 eski mutant regresyon
-  testleriyle [yeniden kosuldu ve olduruldu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49621064347);
+  button, baslangic blind ve PokerRules yapilandirma sinirlarindan secilen 38
+  eski mutant regresyon testleriyle [yeniden kosuldu ve olduruldu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49624654186);
   hedefli CI yalniz bu secimleri raporlar. Kalan hayatta kalan, supheli ve
   testsiz mutantlar icin guncel durum ve esdegerlik henuz incelenmedi.
 - [x] Ozellik tabanli (property-based) testler (`hypothesis`)
