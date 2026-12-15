@@ -67,7 +67,7 @@ def test_rules_validate_configuration():
     "changes",
     [
         {"blinds": (0, 2)},
-        {"bet_sizes": (0,)},
+        {"bet_sizes": (0, 0, 0, 0)},
         {"first_to_act": (4, 0, 0, 0)},
         {"public_cards_by_round": (0, 4, 3, 5)},
         {"deck": tuple(HOLDEM.rules.deck[:12])},
