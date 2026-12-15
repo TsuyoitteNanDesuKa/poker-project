@@ -73,18 +73,23 @@ skoru icin gecis esigi uygulamaz. Olculen ilk basarili is 2 dakika 35 saniye
 surmustur. `mutmut` calistirmak icin Linux onerilir.
 
 Ilk incelemede 55-58 numarali river equity mutantlari gercek hesaplama testi
-acigi olarak; `returns` 3-5 numarali mutantlar hata mesaji degisiklikleri
-olarak siniflandirildi. `returns` 25-27 savunma dalinin mesajini degistirir;
-equity 21, 25, 27 ve 28 ise river optimizasyonunu kapatir ve islevsel
-esdegerlikleri/performans etkileri ayrica dogrulanmalidir. Numaralar mutmut
-3.10.0 ve ilgili kaynak surumu icindir.
+acigi olarak; `returns` 3-5 ve `apply` 3-4 numarali mutantlar hata mesaji
+degisiklikleri olarak siniflandirildi. `returns` 25-27 savunma dalinin mesajini
+degistirir; equity 21, 25, 27 ve 28 river optimizasyonunu kapatir ve islevsel
+esdegerlikleri/performans etkileri ayrica dogrulanmalidir. `starting_bets`
+1, 3 ve 6 mutantlari ise varsayilan button ve blind olmayan oyunlarda
+baslangic bahislerini degistiriyordu; bu kurallar dogrudan test ediliyor.
+Numaralar mutmut 3.10.0 ve ilgili kaynak surumu icindir.
 
 Ardindan ayni tarihsel cache'deki `estimate_equity` mutant 10, saglanan seed'i
 yoksayip sistem rastgeleligine geciyordu; mutant 2 varsayilan seed'i 0'dan 1'e
 ceviriyordu. Ornekleyiciye hem varsayilan hem acik seed'in iletilmesini
 dogruladik. Sinir testleri de `samples=0`'in reddini ve `samples=1`'in
-gecerliligini korur. Hedefli CI artik bu sekiz secilmis, anlamli mutantin
-her birinin oldurulmesini zorunlu kilar.
+gecerliligini korur. Hold'em ve ante oyunlari icin `starting_bets` testi de
+eklenince hedefli CI, **11 secilmis davranissal mutantin** her birinin
+oldurulmesini zorunlu kildi: [guncel kosu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49616714584).
+Bu hedefli secim tum 971 mutantin yeniden calistirildigi veya kalan havuzun
+siniflandirildigi anlamina gelmez.
 
 ---
 
