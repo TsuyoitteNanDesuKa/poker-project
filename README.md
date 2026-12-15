@@ -79,6 +79,13 @@ equity 21, 25, 27 ve 28 ise river optimizasyonunu kapatir ve islevsel
 esdegerlikleri/performans etkileri ayrica dogrulanmalidir. Numaralar mutmut
 3.10.0 ve ilgili kaynak surumu icindir.
 
+Ardindan ayni tarihsel cache'deki `estimate_equity` mutant 10, saglanan seed'i
+yoksayip sistem rastgeleligine geciyordu; mutant 2 varsayilan seed'i 0'dan 1'e
+ceviriyordu. Ornekleyiciye hem varsayilan hem acik seed'in iletilmesini
+dogruladik. Sinir testleri de `samples=0`'in reddini ve `samples=1`'in
+gecerliligini korur. Hedefli CI artik bu sekiz secilmis, anlamli mutantin
+her birinin oldurulmesini zorunlu kilar.
+
 ---
 
 ## Nasil kullanilir?

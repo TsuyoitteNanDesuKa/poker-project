@@ -15,6 +15,7 @@ from poker.core.cards import standard_deck
 from poker.core.actions import Action, ActionKind
 from poker.core.cards import Card, Suit
 from poker.core.engine import Deal, IllegalActionError, PokerRules
+from poker.core import equity
 from poker.core.equity import estimate_equity
 from poker.core.games import HOLDEM
 
@@ -175,6 +176,32 @@ def test_river_equity_counts_repeated_wins_and_splits(board, hole_cards, expecte
         state = state.apply(_passive(state))
 
     assert estimate_equity(state, 0, samples=8, seed=7) == pytest.approx(expected)
+
+
+def test_equity_forwards_seed_to_hidden_deal_sampler(monkeypatch):
+    state = HOLDEM.initial_state(random.Random(41), button=0)
+    provided_seeds = []
+    python_random = random.Random
+
+    class SeedRecordingRandom(python_random):
+        def __init__(self, seed=None):
+            provided_seeds.append(seed)
+            super().__init__(seed)
+
+    monkeypatch.setattr(equity.random, "Random", SeedRecordingRandom)
+
+    estimate_equity(state, 0, samples=1)
+    estimate_equity(state, 0, samples=1, seed=37)
+
+    assert provided_seeds == [0, 37]
+
+
+@pytest.mark.parametrize("samples", [0, -1])
+def test_equity_rejects_nonpositive_sample_count(samples):
+    state = HOLDEM.initial_state(random.Random(41), button=0)
+
+    with pytest.raises(ValueError, match="samples"):
+        estimate_equity(state, 0, samples=samples)
 
 
 def test_board_reveals_progressively():
