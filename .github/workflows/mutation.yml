@@ -2,6 +2,15 @@ name: Targeted mutation testing
 
 on:
   workflow_dispatch:
+    inputs:
+      campaign:
+        description: Mutation campaign scope
+        required: true
+        type: choice
+        options:
+          - targeted
+          - full
+        default: targeted
   push:
     branches: [main, master]
     paths:
@@ -16,6 +25,7 @@ on:
 
 jobs:
   poker-core:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.campaign == 'targeted' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -141,6 +151,56 @@ jobs:
           path: |
             mutation-run.log
             mutation-results.log
+            .mutmut-cache/mutmut-cicd-stats.json
+          include-hidden-files: true
+          if-no-files-found: warn
+
+  full-poker-core:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.campaign == 'full' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: python -m pip install -e ".[dev]" "mutmut==3.10.0"
+      - name: Run full mutation campaign
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m mutmut run --max-children 2 2>&1 | tee mutation-run.log
+      - name: Report full mutation results
+        shell: bash
+        run: |
+          python -m mutmut results | tee mutation-results.txt
+          python -m mutmut export-cicd-stats
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          from collections import Counter
+          from pathlib import Path
+
+          statuses = Counter(
+              line.rsplit(": ", 1)[1].strip()
+              for line in Path("mutation-results.txt").read_text().splitlines()
+              if ": " in line
+          )
+          print("## Full mutation campaign")
+          print("Current result census from the full core run:")
+          print()
+          for status, count in sorted(statuses.items()):
+              print(f"- {status}: {count}")
+          print()
+          print(f"Total reported mutants: {sum(statuses.values())}")
+          PY
+      - name: Upload full mutation results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-core-mutation-results
+          path: |
+            mutation-run.log
+            mutation-results.txt
             .mutmut-cache/mutmut-cicd-stats.json
           include-hidden-files: true
           if-no-files-found: warn
