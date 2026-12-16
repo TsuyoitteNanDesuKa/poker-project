@@ -363,6 +363,27 @@ def test_information_set_contains_both_hole_cards_and_suits():
     assert "A♥A♠" not in info  # sira sabit olmali
 
 
+def test_information_set_hides_opponent_cards_and_unrevealed_board():
+    own = (card(14, S), card(13, H))
+    state = HOLDEM.state_from_deal(
+        holdem_deal(own, (card(2, C), card(3, D)), BOARD_Q)
+    )
+    different_opponent = HOLDEM.state_from_deal(
+        holdem_deal(own, (card(4, H), card(6, D)), BOARD_Q)
+    )
+    different_board = HOLDEM.state_from_deal(
+        holdem_deal(
+            own,
+            (card(2, C), card(3, D)),
+            (card(10, C), card(9, H), card(8, D), card(7, S), card(6, C)),
+        )
+    )
+
+    information_set = state.information_set(0)
+    assert different_opponent.information_set(0) == information_set
+    assert different_board.information_set(0) == information_set
+
+
 def test_sample_consistent_deal_respects_observation():
     state = _check_preflop(HOLDEM.initial_state(random.Random(8), button=0))
     revealed = state.revealed_public_cards

@@ -85,6 +85,10 @@ jobs:
             'poker.core.engine.xǁLimitPokerǁsample_consistent_deal__mutmut_13' \
             'poker.core.engine.xǁLimitPokerǁinitial_state__mutmut_5' \
             'poker.core.engine.xǁLimitPokerǁinitial_state__mutmut_17' \
+            'poker.core.engine.xǁLimitPokerStateǁinformation_set__mutmut_7' \
+            'poker.core.engine.xǁLimitPokerStateǁinformation_set__mutmut_9' \
+            'poker.core.engine.xǁLimitPokerStateǁinformation_set__mutmut_14' \
+            'poker.core.engine.xǁLimitPokerStateǁinformation_set__mutmut_18' \
             poker.core.equity.x_estimate_equity__mutmut_2 \
             poker.core.equity.x_estimate_equity__mutmut_3 \
             poker.core.equity.x_estimate_equity__mutmut_4 \
@@ -144,6 +148,10 @@ jobs:
             'poker.core.engine.xǁLimitPokerǁsample_consistent_deal__mutmut_13' \
             'poker.core.engine.xǁLimitPokerǁinitial_state__mutmut_5' \
             'poker.core.engine.xǁLimitPokerǁinitial_state__mutmut_17' \
+            'poker.core.engine.xǁLimitPokerStateǁinformation_set__mutmut_7' \
+            'poker.core.engine.xǁLimitPokerStateǁinformation_set__mutmut_9' \
+            'poker.core.engine.xǁLimitPokerStateǁinformation_set__mutmut_14' \
+            'poker.core.engine.xǁLimitPokerStateǁinformation_set__mutmut_18' \
             'poker.core.hand_eval.x_evaluate_five__mutmut_35' \
             'poker.core.hand_eval.x_evaluate_five__mutmut_52' \
             'poker.core.hand_eval.x_evaluate_five__mutmut_57' \
@@ -184,6 +192,10 @@ jobs:
             'poker.core.engine.xǁLimitPokerǁsample_consistent_deal__mutmut_13' \
             'poker.core.engine.xǁLimitPokerǁinitial_state__mutmut_5' \
             'poker.core.engine.xǁLimitPokerǁinitial_state__mutmut_17' \
+            'poker.core.engine.xǁLimitPokerStateǁinformation_set__mutmut_7' \
+            'poker.core.engine.xǁLimitPokerStateǁinformation_set__mutmut_9' \
+            'poker.core.engine.xǁLimitPokerStateǁinformation_set__mutmut_14' \
+            'poker.core.engine.xǁLimitPokerStateǁinformation_set__mutmut_18' \
             poker.core.equity.x_estimate_equity__mutmut_1 \
             poker.core.equity.x_estimate_equity__mutmut_65 \
             poker.core.hand_eval.x_evaluate_five__mutmut_35 \
@@ -230,7 +242,7 @@ jobs:
           done
           python -m mutmut export-cicd-stats
           {
-            echo '## Poker core: sixty-seven selected mutants'
+            echo '## Poker core: seventy-one selected mutants'
             echo 'Two equivalent five-card kicker-slice mutants are excluded.'
             echo 'Reporting only; other generated mutants were not tested.'
             grep '^# poker.core' mutation-results.log
