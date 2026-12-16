@@ -62,6 +62,13 @@ sonuclar standart mutasyon skoruna dahil edilmez; ayrica incelenmelidir. Kosu,
 A-3-4-5 dizisini yanlislikla straight sayabilecek bir mutasyonu ortaya cikardi;
 regresyon testi eklendi ve ilgili mutant yeniden kosuda olduruldu.
 
+`mutmut==3.10.0` ile yapilan sonraki tam taramada (kaynak snapshot'i
+`de59cd9`, [GitHub Actions](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49627256710))
+971 mutantin 729'u olduruldu, 241'i hayatta kaldi ve 1'i testsiz kaldi. Bu
+tarama, `6fa6632` commit'indeki son yuksek risk regresyon testlerinden once
+alinmistir; 3.9.0 kosusuyla veya sonradan eklenen testlerle dogrudan skor
+karsilastirmasi olarak kullanilmamalidir.
+
 River equity icin dort oyunculu kesin beraberlik ve galibiyet testleri
 eklendikten sonra onceki dort secilmis mutant yeniden calistirildi ve
 tamami olduruldu: [Linux CI sonucu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49372364183).
@@ -87,10 +94,15 @@ ceviriyordu. Ornekleyiciye hem varsayilan hem acik seed'in iletilmesini
 dogruladik. Sinir testleri de `samples=0`'in reddini ve `samples=1`'in
 gecerliligini korur. Deste rank dagilimlari, draw sinirlari, varsayilan RNG,
 gecersiz button araligi, Hold'em/ante baslangic bahisleri ve PokerRules
-yapilandirma sinirlari da kapsama alindiktan sonra hedefli CI, **38 secilmis
-davranissal mutantin** her birinin oldurulmesini zorunlu kilar: [guncel kosu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49624654186).
-Bu hedefli secim tum 971 mutantin yeniden calistirildigi veya kalan havuzun
-siniflandirildigi anlamina gelmez.
+yapilandirma sinirlari icin onceki **38 secilmis davranissal mutantin** tamami
+olduruldu ([kosu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49624654186)).
+Sonraki yuksek risk regresyonlari, Hold'em ornekleyicisinin yalniz gereken
+kadar kart cekmesini de dogrular. Guncel hedefli CI, **67 secilmis davranissal
+mutantin tamamini** oldurmustur ([kosu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49867925077)).
+Bes kartlik `evaluate_five` fonksiyonunda mevcut kicker sayisini asan iki
+slice mutant'i esdeger oldugu icin bu zorunlu secime dahil degildir. Hedefli
+sonuc, tum 971 mutantin tekrar calistirildigi veya kalan survivor havuzunun
+tamamen siniflandirildigi anlamina gelmez.
 
 ---
 

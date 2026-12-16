@@ -191,13 +191,20 @@ tek basina guclenme kaniti degildir; Faz 4 eslesmis kabul olcumu gereklidir.
 - [x] Mutation testing (`mutmut`) ile cekirdek test gucu olcumu; ilk tam kosu
   971 mutanttan 538 oldurulen, 307 hayatta kalan, 125 supheli ve 1 testsiz sonuc
   verdi. Tekerlek straight sinir durumu icin yakalanan eksiklik regresyon testiyle
-  duzeltildi; supheli ve hayatta kalan mutantlar incelenecek iyilestirme havuzudur.
+  duzeltildi. `mutmut==3.10.0` ile sonraki tam taramada (kaynak snapshot'i
+  `de59cd9`) 971 mutanttan 729'u olduruldu, 241'i hayatta kaldi ve 1'i testsiz
+  kaldi; bu olcum son yuksek risk testlerinden once alinmistir ve yeni tam kosu
+  yerine guncel hedefli regresyon kosusu kullanilmistir.
 - [ ] Mutasyon iyilestirme havuzunu risk sirasiyla degerlendir: equity
   hesaplama/seed/ornek sinirlari, deste dagilim ve cekim sinirlari, gecersiz
   button, baslangic blind ve PokerRules yapilandirma sinirlarindan secilen 38
   eski mutant regresyon testleriyle [yeniden kosuldu ve olduruldu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49624654186);
-  hedefli CI yalniz bu secimleri raporlar. Kalan hayatta kalan, supheli ve
-  testsiz mutantlar icin guncel durum ve esdegerlik henuz incelenmedi.
+  ek yuksek risk testleriyle secim 67 davranissal mutanta genisletildi ve
+  [tamami hedefli CI'da olduruldu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49867925077).
+  Bes kartlik el degerlendiricide uygulanamayan iki kicker-slice mutant'i
+  esdeger olarak disarida tutuldu. Bu hedefli kosu tam 971 mutantlik survivor
+  sayimini guncellemez; kalan havuzun guncel durumu ve esdegerligi henuz
+  tamamen siniflandirilmadi.
 - [x] Ozellik tabanli (property-based) testler (`hypothesis`)
 - [ ] **ISTQB CT-PT uyumlu k6 performans testi (dusuk oncelik):** Resmi
   [ISTQB CT-PT syllabus v1.0 (2018)](https://istqb.org/?sdm_process_download=1&download_id=3591)
