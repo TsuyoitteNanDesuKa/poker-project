@@ -103,12 +103,10 @@ jobs:
             poker.core.hand_eval.x_evaluate_five__mutmut_64 \
             poker.core.hand_eval.x_evaluate_five__mutmut_65 \
             poker.core.hand_eval.x_evaluate_five__mutmut_66 \
-            poker.core.hand_eval.x_evaluate_five__mutmut_67 \
             poker.core.hand_eval.x_evaluate_five__mutmut_85 \
             poker.core.hand_eval.x_evaluate_five__mutmut_99 \
             poker.core.hand_eval.x_evaluate_five__mutmut_101 \
             poker.core.hand_eval.x_evaluate_five__mutmut_103 \
-            poker.core.hand_eval.x_evaluate_five__mutmut_104 \
             poker.core.hand_eval.x__straight_high__mutmut_3 \
             poker.core.actions.xǁActionǁcall__mutmut_4 \
             poker.core.actions.xǁActionǁraise_to__mutmut_4 | tee mutation-run.log
@@ -154,12 +152,10 @@ jobs:
             'poker.core.hand_eval.x_evaluate_five__mutmut_64' \
             'poker.core.hand_eval.x_evaluate_five__mutmut_65' \
             'poker.core.hand_eval.x_evaluate_five__mutmut_66' \
-            'poker.core.hand_eval.x_evaluate_five__mutmut_67' \
             'poker.core.hand_eval.x_evaluate_five__mutmut_85' \
             'poker.core.hand_eval.x_evaluate_five__mutmut_99' \
             'poker.core.hand_eval.x_evaluate_five__mutmut_101' \
             'poker.core.hand_eval.x_evaluate_five__mutmut_103' \
-            'poker.core.hand_eval.x_evaluate_five__mutmut_104' \
             'poker.core.hand_eval.x__straight_high__mutmut_3' \
             'poker.core.actions.xǁActionǁcall__mutmut_4' \
             'poker.core.actions.xǁActionǁraise_to__mutmut_4'; do
@@ -198,12 +194,10 @@ jobs:
             poker.core.hand_eval.x_evaluate_five__mutmut_64 \
             poker.core.hand_eval.x_evaluate_five__mutmut_65 \
             poker.core.hand_eval.x_evaluate_five__mutmut_66 \
-            poker.core.hand_eval.x_evaluate_five__mutmut_67 \
             poker.core.hand_eval.x_evaluate_five__mutmut_85 \
             poker.core.hand_eval.x_evaluate_five__mutmut_99 \
             poker.core.hand_eval.x_evaluate_five__mutmut_101 \
             poker.core.hand_eval.x_evaluate_five__mutmut_103 \
-            poker.core.hand_eval.x_evaluate_five__mutmut_104 \
             poker.core.hand_eval.x__straight_high__mutmut_3 \
             'poker.core.actions.xǁActionǁcall__mutmut_4' \
             'poker.core.actions.xǁActionǁraise_to__mutmut_4'; do
@@ -236,7 +230,8 @@ jobs:
           done
           python -m mutmut export-cicd-stats
           {
-            echo '## Poker core: sixty-nine selected mutants'
+            echo '## Poker core: sixty-seven selected mutants'
+            echo 'Two equivalent five-card kicker-slice mutants are excluded.'
             echo 'Reporting only; other generated mutants were not tested.'
             grep '^# poker.core' mutation-results.log
           } >> "$GITHUB_STEP_SUMMARY"

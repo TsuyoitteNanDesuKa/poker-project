@@ -377,6 +377,26 @@ def test_sample_consistent_deal_respects_observation():
         assert len(set(deal.private + deal.public)) == 13  # 8 ozel + 5 board
 
 
+def test_sample_consistent_deal_draws_only_needed_cards():
+    state = _check_preflop(HOLDEM.initial_state(random.Random(8), button=0))
+    requested_counts = []
+    python_random = random.Random
+
+    class SampleRecordingRandom(python_random):
+        def sample(self, population, k, *, counts=None):
+            requested_counts.append(k)
+            return super().sample(population, k, counts=counts)
+
+    HOLDEM.sample_consistent_deal(state, 0, SampleRecordingRandom(11))
+
+    expected_count = (
+        (HOLDEM.rules.num_players - 1) * HOLDEM.rules.cards_per_player
+        + HOLDEM.rules.public_cards
+        - len(state.revealed_public_cards)
+    )
+    assert requested_counts == [expected_count]
+
+
 def test_initial_state_creates_rng_when_omitted():
     state = HOLDEM.initial_state()
     assert len(state.deal.private) == 8
