@@ -194,17 +194,19 @@ tek basina guclenme kaniti degildir; Faz 4 eslesmis kabul olcumu gereklidir.
   duzeltildi. `mutmut==3.10.0` ile sonraki tam taramada (kaynak snapshot'i
   `de59cd9`) 971 mutanttan 729'u olduruldu, 241'i hayatta kaldi ve 1'i testsiz
   kaldi; bu olcum son yuksek risk testlerinden once alinmistir ve yeni tam kosu
-  yerine guncel hedefli regresyon kosusu kullanilmistir.
+  yerine guncel hedefli regresyon kosusu kullanilmistir. Survivor dagilimi:
+  engine 158 (55 `describe`, 54 `PokerRules.__post_init__`), hand_eval 47,
+  cards 15, equity 10, actions 9, games 2. Testsiz mutant `hand_category`
+  basit bir skor accessor'udur; dusuk riskli oldugundan test eklenmedi.
 - [ ] Mutasyon iyilestirme havuzunu risk sirasiyla degerlendir: equity
   hesaplama/seed/ornek sinirlari, deste dagilim ve cekim sinirlari, gecersiz
   button, baslangic blind ve PokerRules yapilandirma sinirlarindan secilen 38
   eski mutant regresyon testleriyle [yeniden kosuldu ve olduruldu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49624654186);
-  ek yuksek risk testleriyle secim 67 davranissal mutanta genisletildi ve
-  [tamami hedefli CI'da olduruldu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49867925077).
-  Bes kartlik el degerlendiricide uygulanamayan iki kicker-slice mutant'i
-  esdeger olarak disarida tutuldu. Bu hedefli kosu tam 971 mutantlik survivor
-  sayimini guncellemez; kalan havuzun guncel durumu ve esdegerligi henuz
-  tamamen siniflandirilmadi.
+  ek yuksek risk ve bilgi-kumesi regresyonlariyla secim 69 davranissal mutanta
+  genisletildi ve [tamami hedefli CI'da olduruldu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49872541275).
+  Dort semantik olarak esdeger slice/encoding mutant'i disarida birakildi.
+  Bu hedefli kosu tam 971 mutantlik survivor sayimini guncellemez; kalan
+  havuzun guncel durumu ve esdegerligi henuz tamamen siniflandirilmadi.
 - [x] Ozellik tabanli (property-based) testler (`hypothesis`)
 - [ ] **ISTQB CT-PT uyumlu k6 performans testi (dusuk oncelik):** Resmi
   [ISTQB CT-PT syllabus v1.0 (2018)](https://istqb.org/?sdm_process_download=1&download_id=3591)

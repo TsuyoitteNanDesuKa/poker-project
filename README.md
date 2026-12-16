@@ -64,8 +64,13 @@ regresyon testi eklendi ve ilgili mutant yeniden kosuda olduruldu.
 
 `mutmut==3.10.0` ile yapilan sonraki tam taramada (kaynak snapshot'i
 `de59cd9`, [GitHub Actions](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49627256710))
-971 mutantin 729'u olduruldu, 241'i hayatta kaldi ve 1'i testsiz kaldi. Bu
-tarama, `6fa6632` commit'indeki son yuksek risk regresyon testlerinden once
+971 mutantin 729'u olduruldu, 241'i hayatta kaldi ve 1'i testsiz kaldi
+(basit `hand_category` accessor'u). Survivor'larin 158'i `engine`, 47'si
+`hand_eval`, 15'i `cards`, 10'u `equity`, 9'u `actions`, 2'si `games`
+modulundeydi. `engine` grubunda 55 `describe` sunum mutasyonu ve 54
+`PokerRules.__post_init__` yapilandirma mutasyonu bulunuyordu; bu dagilim
+yalnizca ilk risk triage'idir, her mutantin semantik siniflandirmasi degildir.
+Tarama, `6fa6632` commit'indeki son yuksek risk regresyon testlerinden once
 alinmistir; 3.9.0 kosusuyla veya sonradan eklenen testlerle dogrudan skor
 karsilastirmasi olarak kullanilmamalidir.
 
@@ -97,12 +102,15 @@ gecersiz button araligi, Hold'em/ante baslangic bahisleri ve PokerRules
 yapilandirma sinirlari icin onceki **38 secilmis davranissal mutantin** tamami
 olduruldu ([kosu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49624654186)).
 Sonraki yuksek risk regresyonlari, Hold'em ornekleyicisinin yalniz gereken
-kadar kart cekmesini de dogrular. Guncel hedefli CI, **67 secilmis davranissal
-mutantin tamamini** oldurmustur ([kosu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49867925077)).
-Bes kartlik `evaluate_five` fonksiyonunda mevcut kicker sayisini asan iki
-slice mutant'i esdeger oldugu icin bu zorunlu secime dahil degildir. Hedefli
-sonuc, tum 971 mutantin tekrar calistirildigi veya kalan survivor havuzunun
-tamamen siniflandirildigi anlamina gelmez.
+kadar kart cekmesini ve bilgi kumesinin rakip kartlarini gizlerken acilmis
+board'u yansitmasini dogrular. Guncel hedefli CI, **69 secilmis davranissal
+mutantin tamamini** oldurmustur ([kosu](https://github.com/TsuyoitteNanDesuKa/poker-project/actions/runs/49872541275)).
+Dort semantik olarak esdeger mutant zorunlu secimin disindadir: bes kartlik
+`evaluate_five`'ta bulunamayacak kicker'lari isteyen iki slice degisikligi;
+Leduc'te tek public kart nedeniyle hic kullanilmayan bir ayirici; ve aksiyon
+kodlari arasina ayirici koysa da bilgi kumesi gruplamasini degistirmeyen bir
+kodlama degisikligi. Hedefli sonuc, tum 971 mutantin tekrar calistirildigi veya
+kalan survivor havuzunun tamamen siniflandirildigi anlamina gelmez.
 
 ---
 
